@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pisco Sour: Blending Distillation and Demonstrations for End-to-End Driving - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Pisco Sour，一种端到端驾驶模型的后训练方案，将特权强化学习教师（Pisco）的在线蒸馏与人类驾驶示范（Sour）混合 针对行为克隆在闭环部署中因状态覆盖有限导致复合错误，以及端到端强化学习在传感器仿真中探索成本过高、奖励函数难以覆盖驾驶规范的问题 通过特权教师在任意状态下提供轨迹监督，并混合人类示范以恢复交通规则和驾驶习惯" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.37909">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-27">2026-11-27</time></p>
+        <h1 class="article-title">Pisco Sour: Blending Distillation and Demonstrations for End-to-End Driving</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.37909" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.37909" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Pisco Sour，一种端到端驾驶模型的后训练方案，将特权强化学习教师（Pisco）的在线蒸馏与人类驾驶示范（Sour）混合</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2611.37909.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2611.37909.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2611.37909.webp" alt="Pisco Sour: Blending Distillation and Demonstrations for End-to-End Driving 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者主要来自 NVIDIA</p>
+        <ul class="article-facts"><li>arXiv 2611.37909</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>NVIDIA</strong></li><li>其他机构包括 <strong>KE:SAI</strong>、<strong>ELLIS Institute Tübingen</strong>、<strong>EPFL</strong></li><li>还包括 <strong>University of Tübingen / Tübingen AI Center</strong> 和 <strong>Stanford University</strong></li><li>部分工作由作者在 <strong>NVIDIA</strong> 实习期间完成</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Pisco Sour</strong>，一种端到端驾驶模型的后训练方案，将特权强化学习教师（<strong>Pisco</strong>）的在线蒸馏与人类驾驶示范（<strong>Sour</strong>）混合</li><li>针对行为克隆在闭环部署中因状态覆盖有限导致复合错误，以及端到端强化学习在传感器仿真中探索成本过高、奖励函数难以覆盖驾驶规范的问题</li><li>通过特权教师在任意状态下提供轨迹监督，并混合人类示范以恢复交通规则和驾驶习惯</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Pisco Sour</strong> 后训练策略：适用于 <strong>68M 参数 TransFuser</strong> 和 <strong>10B 参数 VLA FlashDrive</strong>，将每违规行驶距离分别从 <strong>1.7 km 提升到 3.1 km</strong> 和从 <strong>0.9 km 提升到 5.6 km</strong></li><li>系统比较用于蒸馏的 RL 教师：包括语义相机栅格、BEV 栅格和向量输入自博弈等方式；验证了仅从语义相机栅格训练强 RL 教师可行，但在本设置中未证明相机视角比 BEV 教师更易蒸馏</li><li>分析 <strong>Sour</strong> 混合效果：人类示范部分恢复教师输入与奖励未覆盖的交通规则和驾驶习惯；同时发现仿真与真实数据的域差异会限制记录相机日志上的效果</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>学生策略</strong>：预训练端到端驾驶模型（如 TransFuser、FlashDrive），在仿真中闭环运行并预测未来轨迹</li><li><strong>特权教师</strong>：在轻量级包围盒和地图仿真中，用 <strong>PPO</strong> 训练 6.2M 参数 RL 策略，观察语义相机栅格或 BEV 栅格，训练 1B 环境步</li><li><strong>Pisco 在线蒸馏</strong>：在每个学生访问状态复制到教师仿真器中，展开教师 20 步（2 秒）生成目标轨迹，对学生预测的前 20 个航点计算损失；学生每次更新仅使用当前策略产生的在线对</li><li><strong>Sour 人类示范混合</strong>：在每次更新中按比例 f 加入人类驾驶示范对，总损失为 (1-f) × Pisco 损失 + f × BC 损失，默认 f=0.5</li><li><strong>Pisco+ 数据聚合变体</strong>：类似 DAgger，跨轮次聚合教师标注数据，并初始加入人类示范</li><li>传感器仿真中的蒸馏比教师训练少用约 <strong>700 倍</strong>环境交互</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>教师训练：<strong>nuPlan</strong> 训练集 100k 场景 + <strong>NuRec</strong> 16,070 场景（与蒸馏场景不重叠）</li><li>学生蒸馏/评估：<strong>AlpaSim</strong> 中 1,761 个 NuRec 训练场景用于后训练；官方 <strong>Val441</strong>（441 个 NuRec 重建，各 20 秒）用于评估</li><li>人类示范数据：<strong>PAI-AV</strong> 和 <strong>nuPlan</strong> 记录，用于 BC 预训练与 Sour 混合</li><li>模型规模：教师 <strong>6.2M</strong> 参数；学生 <strong>TransFuser 68M</strong>、<strong>FlashDrive 10B</strong>，其中 FlashDrive 仅训练 2.3B flow-matching 头，采用 4-bit 权重和 8-bit 激活量化</li><li>计算资源：闭环训练总计约 <strong>1.4M 环境步</strong>（教师训练为 <strong>1B 环境步</strong>）；论文未明确列出 GPU/TPU 型号与数量</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>AlpaSim</strong> 官方 <strong>Val441</strong> 基准，含 441 个 NuRec 神经重建场景</li><li>主要指标：<strong>AlpaSim score</strong>（0–1）、<strong>每违规里程（km/inf）</strong>、故障率（at-fault collision、off-road、corridor exits）、平均进度、2 秒 ADE（在 NuRec 渲染与真实 PAI-AV 帧上）</li><li><strong>TransFuser</strong>：基础分数 <strong>69.9%</strong>、km/inf <strong>1.70</strong>；<strong>Pisco Sour</strong> 达到分数 <strong>86.9%</strong>、km/inf <strong>3.11</strong>；<strong>Pisco</strong> 为 83.8%、2.08</li><li><strong>FlashDrive</strong>：基础分数 <strong>59.3%</strong>、km/inf <strong>0.88</strong>；<strong>Pisco Sour</strong> 达到分数 <strong>83.5%</strong>、km/inf <strong>5.58</strong>；<strong>Pisco+</strong> 曾达到 km/inf <strong>5.95</strong>、分数 81.6</li><li><strong>Pisco</strong> 大幅降低 FlashDrive 的 off-road（13.4% → 2.3%），并提升 TransFuser 进度（70.1% → 85.0%）</li><li><strong>Pisco Sour</strong> 保持与预训练学生相当的低 ADE（如 FlashDrive 0.23 vs 基础 0.22；TransFuser 0.35 vs 基础 0.34），表明人类驾驶风格被保留</li><li>相比 SFT 和 RoaD，Pisco/Pisco Sour 在两个学生模型上均获得更稳健的闭环分数与更低的关键故障率</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.37948/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CogACT2: Pretraining Simple Vision-Language-Action Models for Strong and Generalizable Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.37870/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Parvulus: A 10M-Scale World Action Model for Robot Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

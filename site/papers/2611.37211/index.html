@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Long-horizon Compositional Manipulation via Meta-Network Dynamic Adaptation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 SPELL（Skill-level Parameter Encoding framework for Long-horizon Learning），一个面向长时程组合操作的权重空间自适应框架 针对现有 VLA 策略在长时程任务中难以识别、排序并执行多种技能的挑战，通过组合任务特定的 LoRA 适配器实现未见过的任务组合 在部署时不使用目标任务的行动标签，也不进行梯度更新，仅依据语言指令与视觉演示生成子任务级适配器并动态切换" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.37211">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-27">2026-11-27</time></p>
+        <h1 class="article-title">Long-horizon Compositional Manipulation via Meta-Network Dynamic Adaptation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.37211" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.37211" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 SPELL（Skill-level Parameter Encoding framework for Long-horizon Learning），一个面向长时程组合操作的权重空间自适应框架</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2611.37211.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2611.37211.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2611.37211.webp" alt="Long-horizon Compositional Manipulation via Meta-Network Dynamic Adaptation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者主要来自 ItalAI、Sapienza University of Rome（意大利罗马大学）</p>
+        <ul class="article-facts"><li>arXiv 2611.37211</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>ItalAI</strong>、<strong>Sapienza University of Rome（意大利罗马大学）</strong></li><li><strong>Andrea Roberti</strong> 来自 <strong>University of Verona（意大利维罗纳大学）</strong></li><li>标注 *Equal contribution 与 †Corresponding author 的作者为 <strong>Andrea Roberti</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>SPELL</strong>（Skill-level Parameter Encoding framework for Long-horizon Learning），一个面向长时程组合操作的权重空间自适应框架</li><li>针对现有 VLA 策略在长时程任务中难以识别、排序并执行多种技能的挑战，通过组合任务特定的 LoRA 适配器实现未见过的任务组合</li><li>在部署时不使用目标任务的行动标签，也不进行梯度更新，仅依据语言指令与视觉演示生成子任务级适配器并动态切换</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>SPELL</strong> 框架：在冻结 VLA 模型上，通过元网络生成技能级低秩适配器，并在长时程执行中动态逐个激活</li><li>证明仅使用单一任务专家适配器训练（无需组合任务演示），元网络能够聚合来自 <strong>CALVIN、LIBERO、DROID</strong> 等异构来源的专家监督，实现留出组合任务的执行</li><li>在 <strong>CALVIN、LIBERO-10、Isaac Sim</strong> 和真实 <strong>Franka Emika Panda</strong> 平台上完成基准测试，验证技能级适配器组合优于单一策略与非组合式适配器生成</li><li>设计了基于 completion score 的终止头（termination head）机制，实现子任务完成检测与适配器自动切换，并引入可选的 bridge reset 策略降低分布漂移</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基础 VLA 策略采用冻结的 <strong>π₀.₅</strong> 模型；对每个技能独立训练 rank-16 LoRA（α=16）专家，应用于所有线性模块，使用 PEFT 实现</li><li>元网络为 5 层 3D CNN（核大小 7，隐藏维度 512，输入维度 2048-D），输入任务证据（语言指令 + 视觉演示）的编码，输出 LoRA 更新、层尺度统计量与终止头参数</li><li>终止头为残差 MLP（LayerNorm + 两层 GELU MLP + Dropout + LayerNorm + sigmoid 输出），以归一化轨迹进度进行稠密监督训练</li><li>执行时逐子任务生成适配器并注入冻结主干，达到阈值 δ=0.9 时切换至下一个子任务；训练使用 AdamW，学习率 1e-4，权重衰减 0.1，梯度裁剪 1.0，训练 5000 步</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>源专家数据集：<strong>LIBERO-Goal (10)、LIBERO-Object (10)、LIBERO-Spatial (10)、LIBERO-90 (76)、CALVIN-ABC (343)、DROID (149)</strong></li><li>评测数据集：<strong>CALVIN-D、LIBERO-10、Isaac Sim</strong> 及真实 Franka Emika Panda 操作场景</li><li>基础模型为 <strong>π₀.₅</strong>；LoRA 秩为 16，α=16；元网络规模约为 5 层 CNN + MLP，参数量未在论文中明确给出</li><li>训练资源方面论文未明确说明 GPU/TPU 型号与数量；训练基于 AdamW 优化器，终止头 1000 步，元网络 5000 步</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>CALVIN (ABC→D)</strong> 上，SPELL 达到平均执行长度 <strong>4.58</strong>，优于 FLOWER（4.53）、π₀.₅（4.42）、WIZARD（4.11）；在 SR₅ 上达到 <strong>0.86</strong>，较 FLOWER 和 π₀.₅ 高出 8 和 9 个百分点</li><li>在 <strong>LIBERO-10</strong> 上，SPELL 的 Avg(8) 为 <strong>0.62</strong>、Avg(10) 为 <strong>0.50</strong>，显著优于最强基线 InSpire（0.29/0.25）、π₀.₅（0.24/0.20）和 WIZARD（0.02/0.01）</li><li>在 <strong>Isaac Sim</strong> 的状态依赖组合任务中，SPELL 平均全序列成功率为 <strong>0.41</strong>，相比 adapted π₀.₅ 的 <strong>0.29</strong> 提升 12 个百分点；三个组合分别提升至 0.62/0.24/0.36（基线 0.48/0.18/0.20）</li><li>在真实 <strong>Franka Emika Panda</strong> 操作中，SPELL 的 SR₁/SR₂/SR₃ 为 <strong>0.87/0.53/0.27</strong>，相比 adapted π₀.₅ 的 0.57/0.27/0.10 有明显提升，Mean SR 从 0.31 提升至 <strong>0.56</strong></li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.37278/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Contact Is Not Capture: Benchmarking and Learning Stable Acquisition of Free-Floating Objects in Space</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.37173/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Imagination Needs the Right History: World-Action Models versus VLAs for Long-Horizon Dexterous Bimanual Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

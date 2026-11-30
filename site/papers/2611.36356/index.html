@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ChangeWAM: Bidirectional Change Guidance for World-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 ChangeWAM 框架，通过变化预测实现 世界模型与动作模型之间的双向引导 解决现有世界-动作模型（WAM）中世界专家与动作专家交互方式不明确、对未来变化利用不足的问题 目标是让预测的 世界变化指导动作生成，同时让动作假设推断的 机器人运动指导未来视频预测，提升机器人操作的泛化能力" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36356">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">ChangeWAM: Bidirectional Change Guidance for World-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36356" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36356" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 ChangeWAM 框架，通过变化预测实现 世界模型与动作模型之间的双向引导</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">ChangeWAM: Bidirectional Change Guidance for World-Action Models</p>
+</div></figure>
+        <p class="article-unit">作者主要来自 上海人工智能实验室（Shanghai AI Laboratory）</p>
+        <ul class="article-facts"><li>arXiv 2611.36356</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>上海人工智能实验室（Shanghai AI Laboratory）</strong></li><li>还包括 <strong>同济大学</strong>、<strong>浙江大学</strong>、<strong>上海交通大学</strong> 与 <strong>中国人民大学</strong></li><li>通讯作者为 <strong>Qingsong Yao</strong> 和 <strong>Haoyu Guo</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>ChangeWAM</strong> 框架，通过变化预测实现 <strong>世界模型与动作模型之间的双向引导</strong></li><li>解决现有世界-动作模型（WAM）中世界专家与动作专家交互方式不明确、对未来变化利用不足的问题</li><li>目标是让预测的 <strong>世界变化指导动作生成</strong>，同时让动作假设推断的 <strong>机器人运动指导未来视频预测</strong>，提升机器人操作的泛化能力</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>ChangeWAM</strong>，以变化预测为核心连接世界预测与动作生成</li><li>设计 <strong>world-change tokens</strong>，预测视频差分、深度差分和末端执行器运动，为动作生成提供操控相关的变化特征</li><li>设计 <strong>action-effect tokens</strong>，从当前动作假设推断机器人运动，为未来视频预测提供动作引导</li><li>提出 <strong>预测特征对齐与反馈机制</strong>，使动作生成在推理时无需生成未来视频即可受益于视频侧的预测知识</li><li>在 <strong>LIBERO-Plus、LIBERO-Pro、RoboTwin 2.0</strong> 三个 OOD 基准上验证，作为插件应用于多种 WAM 均带来一致提升</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>以 <strong>Fast-WAM</strong> 结构为基础，保留视频和动作 flow-matching 去噪目标</li><li>在视频专家中加入 <strong>world-change tokens</strong>，通过注意力与当前观测交互，并用视频差分、深度差分和机器人运动变化进行监督</li><li>在动作专家中加入 <strong>action-effect tokens</strong>，读取动作假设并预测末端执行器运动，通过交叉注意力注入视频预测</li><li>引入 <strong>predictive tokens</strong> 对当前观测、世界变化和未来视频特征进行门控聚合，并以 stop-gradient 对齐 action-effect tokens，再反馈回动作注意力</li><li>推理时仅使用缓存的动作相关特征，不进行未来视频生成</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong> 演示训练，在 <strong>LIBERO-Plus</strong> 和 <strong>LIBERO-Pro</strong> 上评估；LIBERO-Plus 含 10,030 个测试场景，LIBERO-Pro 含 8,000 个 episode、160 个任务变体</li><li>使用 <strong>RoboTwin 2.0</strong> 的 2,500 条 clean 演示（50 个双臂任务），在随机场景和未见指令下评估</li><li>使用冻结的 <strong>Pi3X</strong> 教师生成深度目标；机器人运动目标由记录的状态或 ALOHA–AgileX 运动学模型得到</li><li>训练配置：LIBERO 为 25,000 更新、全局 batch 128；RoboTwin 2.0 为 21,480 更新、全局 batch 256；学习率 1e-4、BF16</li><li>论文未明确给出模型参数量和 GPU 资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>LIBERO-Plus、LIBERO-Pro、RoboTwin 2.0 clean-to-random</strong>；指标为成功率</li><li>将 ChangeWAM 加入 <strong>Fast-WAM</strong> 后，LIBERO-Plus 提升 29.36 个百分点，LIBERO-Pro 提升 8.35 个百分点</li><li>将 ChangeWAM 加入 <strong>4D-WAM</strong> 后，LIBERO-Plus 提升 11.13 个百分点，LIBERO-Pro 提升 3.93 个百分点；RoboTwin 2.0 clean-to-random 提升 18.76 个百分点</li><li>加入 <strong>InternW0-Δ</strong> 后，LIBERO-Plus 提升 1.15 个百分点，LIBERO-Pro 提升 0.81 个百分点</li><li>在 LIBERO-Plus 与 4D-WAM、Track4Action、DreamWAM、WSA1-L 等辅助监督方法对比中，ChangeWAM 平均成功率 79.02%，优于所有对比方法</li><li>消融实验显示：逐步加入视频变化监督、深度变化监督、机器人运动监督、动作效应注入、特征对齐与反馈，成功率从 69.00% 逐级提升至 80.13%</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36361/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SAVE-WAM: Speculative Action Verification with Environment Feedback for Asynchronous World-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36267/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Do Inference Optimisations Survive the Closed Loop? A Cross-Layer Time-Budget Analysis of SmolVLA with Jetson Orin Nano Inference</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

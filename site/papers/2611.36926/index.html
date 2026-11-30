@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GroundedDream: Aligning Physical Dynamics in World Models for Policy Optimization - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 GroundedDream，一个基于物理动力学对齐（Physical Dynamics Alignment, PDA）的视频世界模型后训练框架 解决生成式世界模型“视觉逼真但物理结果预测不准”的问题，尤其是多视频块自回归推理中的误差累积 核心思想：在预测性潜空间中使用条件判别器，将世界模型的多块 rollout 与共享初始观测、指令和动作的参考轨迹对齐，使世界模型更适合策略评估与优化" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36926">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-27">2026-11-27</time></p>
+        <h1 class="article-title">GroundedDream: Aligning Physical Dynamics in World Models for Policy Optimization</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36926" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36926" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 GroundedDream，一个基于物理动力学对齐（Physical Dynamics Alignment, PDA）的视频世界模型后训练框架</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">GroundedDream: Aligning Physical Dynamics in World Models for Policy Optimization</p>
+</div></figure>
+        <p class="article-unit">香港科技大学（The Hong Kong University of Science and Tech…</p>
+        <ul class="article-facts"><li>arXiv 2611.36926</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>香港科技大学</strong>（The Hong Kong University of Science and Technology）：Hui Liu、Fangqi Zhu、Junhao Li、Xiaoyi Pang、Huang Jiarui、Zhuo Han、Yue Lin、Ying Chen、Xuanzhi Feng、Jie ZHANG、Song Guo</li><li><strong>香港中文大学（深圳）</strong>（The Chinese University of Hong Kong, Shenzhen）：Hongrui Yin</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>GroundedDream</strong>，一个基于物理动力学对齐（Physical Dynamics Alignment, PDA）的视频世界模型后训练框架</li><li>解决生成式世界模型“视觉逼真但物理结果预测不准”的问题，尤其是多视频块自回归推理中的误差累积</li><li>核心思想：在预测性潜空间中使用条件判别器，将世界模型的多块 rollout 与共享初始观测、指令和动作的参考轨迹对齐，使世界模型更适合策略评估与优化</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>PDA</strong>：在冻结的 <strong>V-JEPA 2</strong> 预测性潜空间中，通过条件判别器对齐生成轨迹与参考轨迹，强调场景物理变化而非像素外观</li><li>设计可微的条件轨迹级判别器，直接估计并最小化 Wasserstein 距离，为每个视频块提供独立梯度，避免基于标量奖励的 RL 式粗粒度更新</li><li>构建统一的策略评估与优化框架：将对齐后的世界模型冻结为想象环境，支持 <strong>VLA</strong> 和 <strong>WAM</strong> 的闭环 rollout、奖励评分、组相对优势策略更新</li><li>对 <strong>WAM</strong> 实现视觉与动作组件的联合优化，动作转移梯度可穿过共享生成骨干和视觉输入投影</li><li>在 <strong>LIBERO</strong> 仿真和四个真实机器人任务上验证，显著提升长时域预测物理正确性、策略评估准确性和基于模型的 RL 策略性能</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>世界模型从 <strong>Cosmos 3 Edge</strong> 初始化，并结合示范数据与策略 rollout 数据进行自回归自 rollout 训练，缓解训练-推理分布不匹配</li><li>使用冻结的 <strong>V-JEPA 2</strong> 编码器提取多视角观测特征，在保留时空 token 网格的同时按通道拼接，并进行通道级标准化</li><li>条件判别器以初始观测特征、任务指令、完整动作序列为条件，训练目标为带梯度惩罚的 Wasserstein 判别损失</li><li>世界模型更新目标为最大化判别器对生成轨迹的评分，同时保留 self-rollout flow matching 损失以维持视觉保真度</li><li>策略评估采用分块闭环 rollout，由独立冻结的奖励模型对时间窗口打分，并通过阈值计算预测成功率</li><li>策略优化采用 <strong>GRPO/Flow-GRPO</strong> 风格的组相对优势与裁剪重要性比，对 WAM 通过缓存视频和动作潜变量重算动作转移概率并反传梯度</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>LIBERO-Spatial</strong> 和 <strong>LIBERO-Long</strong></li><li>真实机器人任务：四个操作任务（如放置、炉灶与摩卡壶等）</li><li>基础模型：世界模型初始化自 <strong>Cosmos 3 Edge</strong>；预测性特征编码器为冻结的 <strong>V-JEPA 2</strong>；视觉 VAE 冻结；奖励模型独立训练</li><li>策略类型：包括 <strong>WAM</strong> 和两个 <strong>VLA</strong> 策略</li><li>训练硬件：论文正文未明确列出 GPU/TPU 规格与数量</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>视觉质量指标：LPIPS、FID、FVD、SSIM、PSNR（前视图与手腕视图）</li><li>物理保真度指标：动作序列排序 <strong>AUROC</strong> 和物体中心定位误差（像素）</li><li>主要基线：<strong>Unaligned world model</strong>、<strong>Ctrl-World</strong>、<strong>Self Forcing (DMD)</strong></li><li>Q1 预测质量：GroundedDream（4 个训练块）达到 AUROC <strong>0.849</strong>，相比 Unaligned 的 <strong>0.712</strong> 显著提升；物体中心误差从 <strong>9.02</strong> 降至 <strong>5.47</strong> 像素（降低 <strong>39.4%</strong>）</li><li>Q1 视觉质量：前视图 LPIPS <strong>0.061</strong>、FID <strong>8.96</strong>、FVD <strong>35.77</strong>，优于基线；手腕视图 LPIPS <strong>0.198</strong>、FID <strong>30.80</strong>、FVD <strong>85.64</strong></li><li>Q2 策略评估：想象环境中的成功率估计与模拟器实际成功率一致性更高，策略检查点排名保持更好</li><li>Q3 策略优化：在 WAM 和两个 VLA 上，基于 GroundedDream 的 RL 策略均优于其他世界模型；真实机器人成功率相较初始 SFT 策略提升 <strong>20.0 个百分点</strong>，相较 Unaligned 世界模型中的 RL 提升 <strong>12.0 个百分点</strong></li><li>消融实验：移除轨迹对齐、使用块级对齐替代联合对齐、去除判别器动作条件、将 V-JEPA 2 特征替换为 VideoMAE 或 VAE 潜变量，均导致性能下降，验证了完整 PDA 设计的有效性</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.37013/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Beyond Global Instructions: Stage-Aware Coordination for Long-Horizon VLA Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36815/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SAGE-3D: Semantic-Aware 3D Representations for Generalizable Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

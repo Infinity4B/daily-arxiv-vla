@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SeGo-WAM: Does Action Need Appearance? Semantics and Geometry Suffice - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 SeGo-WAM，一种世界动作模型 (WAM)，探讨动作生成是否需要外观 (appearance) 信息。 受灵长类视觉“what/where”双通路假说启发，提出假设：动作仅需要当前和预测的语义 (semantics) 与几何 (geometry)，外观仅作为学习信号而非动作输入。 通过将外观、语义和几何分别建模为 RGB、DINOv3 和度量深度隐变量，并在共享视频扩散 Transformer 中分离它们，验证了该假设。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.35609">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">SeGo-WAM: Does Action Need Appearance? Semantics and Geometry Suffice</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.35609" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.35609" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 SeGo-WAM，一种世界动作模型 (WAM)，探讨动作生成是否需要外观 (appearance) 信息。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">SeGo-WAM: Does Action Need Appearance? Semantics and Geometry Suffice</p>
+</div></figure>
+        <p class="article-unit">吉林大学 (Jilin University)</p>
+        <ul class="article-facts"><li>arXiv 2611.35609</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>吉林大学 (Jilin University)</strong></li><li><strong>腾讯机器人 X (Tencent Robotics X)</strong></li><li><strong>清华大学 (Tsinghua University)</strong></li><li><strong>地平线机器人 (Horizon Robotics)</strong></li><li><strong>腾讯 ARC Lab (Tencent ARC Lab)</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>SeGo-WAM</strong>，一种世界动作模型 (WAM)，探讨动作生成是否需要外观 (appearance) 信息。</li><li>受灵长类视觉“what/where”双通路假说启发，提出假设：动作仅需要当前和预测的语义 (semantics) 与几何 (geometry)，外观仅作为学习信号而非动作输入。</li><li>通过将外观、语义和几何分别建模为 RGB、DINOv3 和度量深度隐变量，并在共享视频扩散 Transformer 中分离它们，验证了该假设。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别并解耦 WAM 中外观的两个角色：动作专家读取的内容与世界模型预测的目标，并提出基于双通路假说的假设：动作仅需语义和几何，外观作为学习信号。</li><li>提出 <strong>SeGo-WAM</strong> 架构，在共享视频 DiT 中隔离 RGB 外观隐变量与动作专家，实现单阶段训练，并在部署时省略 RGB 生成流而不改变动作。</li><li>通过受控实验验证假设：向动作暴露外观或移除外观预测均降低随机化场景成功率，证明语义和几何已足够。</li><li>在 <strong>RoboTwin-C2R</strong>、<strong>RoboTwin-Full</strong>、<strong>LIBERO</strong> 和 <strong>LIBERO-Plus</strong> 基准上取得领先结果，尤其是在 clean-to-random 迁移上优于需要额外预训练的方法。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用共享视频 DiT 同时建模三条流：RGB 外观流、DINOv3 语义流和度量深度几何流，各流通过独立的 VAE 编码为 48 通道隐变量。</li><li>引入<strong>模态路由的密集混合专家 (MoE)</strong> 替代晚期层的 FFN，为不同模态提供专门容量，并保持预训练初始化。</li><li>通过<strong>可见性掩码</strong>隔离外观流：动作专家仅关注当前和预测的语义与深度，外观流不与其他流交互，但 RGB 预测损失通过共享参数反向传播塑造语义和几何表征。</li><li>初始化自 <strong>Wan2.2-TI2V-5B</strong> 视频生成器，动作 DiT 由同源权重插值得到；所有流共享 flow-matching 目标，单阶段联合训练，无需 embodied 动作预训练。</li><li>部署时移除 RGB 生成流和其 VAE，仅保留语义提取和深度估计（真实世界使用视频深度估计），动作预测保持数值不变。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用数据集：<strong>RoboTwin 2.0</strong>（50 个双手任务，含 clean 和 randomized 场景）、<strong>LIBERO</strong>（四个 10 任务套件）、<strong>LIBERO-Plus</strong>（7 种扰动维度，10,030 trials）。</li><li>模型规模：基于 5B 参数的 <strong>Wan2.2</strong> 预训练视频生成器；具体参数总量未在摘要中明确，但动作 DiT 通过缩小宽度初始化，整体架构包含共享世界 DiT 和动作 DiT。</li><li>训练资源：文中未明确列出 GPU/TPU 类型和数量，但单阶段联合训练可能使用大规模 GPU 集群（推断）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>RoboTwin-C2R</strong>（clean-to-random 迁移）、<strong>RoboTwin-Full</strong>（clean+random 训练）、<strong>LIBERO</strong> 和 <strong>LIBERO-Plus</strong>；评价指标为任务成功率。</li><li>在 <strong>RoboTwin-C2R</strong> 上，Easy 场景成功率达 <strong>91.04%</strong>（最高），Hard 场景达 <strong>55.20%</strong>（领先 PrismWAM 2.04 个百分点，OpenWAM-α 6.50 个百分点），平均 <strong>73.12%</strong>。</li><li>在 <strong>RoboTwin-Full</strong> 上，平均成功率 <strong>94.06%</strong>，Easy <strong>94.54%</strong>，Hard <strong>93.58%</strong>，均列第一。</li><li>在 <strong>LIBERO</strong> 上平均成功率 <strong>99.3%</strong>；在 <strong>LIBERO-Plus</strong> 上 trial-weighted 成功率 <strong>79.70%</strong>（仅次于部分使用更多预训练的方法）。</li><li>消融实验表明：向动作专家暴露当前 RGB 使 Hard 成功率从 55.20% 降至 45.16%，移除 RGB 预测分支降至 42.04%，验证了假设 H1 和 H2。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.35684/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Boundary Fragility in Chunked Robot Manipulation and Post-Training</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35605/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">What Transfers in Robot Learning? Taxonomy and Evidence from Domain Randomization to VLA Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

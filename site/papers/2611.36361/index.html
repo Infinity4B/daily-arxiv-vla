@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SAVE-WAM: Speculative Action Verification with Environment Feedback for Asynchronous World-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对异步世界动作模型（World-Action Models）在机器人操控中的推理延迟问题，提出一种训练免费的后生成反馈机制 SAVE-WAM。 核心要解决的问题：异步推理虽然能通过重叠生成与执行来降低延迟，但由于动作在生成时缺乏来自执行期最新观测的反馈，导致动作轨迹与同步推理产生偏差并累计误差。 SAVE-WAM 受语言模型中推测解码的启发，将异步生成的动作视为“推测性草稿”，利用环境反馈进行验证，在偏差过大时触发重规划，从而将异步推理转变为闭环过程。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36361">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">SAVE-WAM: Speculative Action Verification with Environment Feedback for Asynchronous World-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36361" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36361" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对异步世界动作模型（World-Action Models）在机器人操控中的推理延迟问题，提出一种训练免费的后生成反馈机制 SAVE-WAM。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">SAVE-WAM: Speculative Action Verification with Environment Feedback for Asynchronous World-Action Models</p>
+</div></figure>
+        <p class="article-unit">清华大学（Tsinghua University）</p>
+        <ul class="article-facts"><li>arXiv 2611.36361</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong>（Tsinghua University）</li><li><strong>Striding AI</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>异步世界动作模型（World-Action Models）</strong>在机器人操控中的推理延迟问题，提出一种训练免费的后生成反馈机制 <strong>SAVE-WAM</strong>。</li><li>核心要解决的问题：异步推理虽然能通过重叠生成与执行来降低延迟，但由于动作在生成时缺乏来自执行期最新观测的反馈，导致动作轨迹与同步推理产生偏差并累计误差。</li><li>SAVE-WAM 受语言模型中推测解码的启发，将异步生成的动作视为“推测性草稿”，利用环境反馈进行验证，在偏差过大时触发重规划，从而将异步推理转变为闭环过程。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>草稿-验证（draft-and-verify）机制</strong>，将真实环境反馈引入异步推理，并设计轻量级验证模块和超前验证机制以最小化额外开销。</li><li>SAVE-WAM 作为即插即用模块，可兼容现有异步推理方法，提供可调节的成功率-效率权衡，并支持更大动作块（chunk），提高动作生成吞吐量。</li><li>在 <strong>LingBot-VA</strong> 和 <strong>FastWAM</strong> 两个骨干上验证，在 RoboTwin 基准上成功率显著提升，同时在真实机器人任务上实现最高 <strong>1.55×</strong> 端到端加速，匹配同步执行的成功率。</li><li>通过理论分析（定理 1）证明单步验证得分可控制动作误差，并提供经验证据（AUROC 约 0.896 和 0.900）验证近似门控的有效性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>反馈门控动作执行（Feedback-Gated Action Execution）</strong>：将动作提案与动作承诺解耦，策略生成草稿动作块，验证器根据新观测决定是否执行或丢弃并重规划。</li><li><strong>低成本草稿验证（Low-Cost Draft Verification）</strong>：使用固定的噪声水平 τ，只进行一次向量场评估计算单步速度残差，避免完整的去噪推理；动作维度按位置、旋转、夹爪分组，使用加权得分（权重 0.65 : 0.20 : 0.15）和固定阈值 0.004 进行接受判定。</li><li><strong>推测性超前验证（Speculative Ahead Verification）</strong>：将大提案块分为小验证段（例如 H=64, h=16），在当前段执行期间并行验证下一段，通过 2h 步的验证窗口保持时间对齐，确保验证延迟不超过段执行时间 T_h，从而不增加停顿。</li><li>整个机制训练免费，可叠加在现有异步推理框架（如 FDM、RTC）之上。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集/基准：<strong>RoboTwin 2.0</strong>（包含 50 个任务，分干净设定 E 和随机设定 H），以及真实机器人任务（悬挂杯子、放置罐子到篮子等）。</li><li>模型骨干：<strong>LingBot-VA</strong>（结合 FDM 异步推理）和 <strong>FastWAM</strong>（结合 RTC 异步推理）。</li><li>验证器使用与骨干相同的向量场模型，只进行单步评估，因此不引入额外模型参数。</li><li>论文未明确列出训练 GPU/TPU 资源，但强调方法本身是训练免费的。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：RoboTwin 模拟基准（50 个任务）和真实双臂机器人平台。</li><li>主要指标：成功率（SR %）、执行块大小（Chunk）、平均完成时间（Time）、平均模型推理时间（T_inf）、延迟重叠率（latency overlap）。</li><li>关键实验结果：</li></ul>
+<p> - 在 LingBot-VA + FDM 上，<strong>Hanging Mug</strong> 成功率从未验证异步的 2% 提升到 42%，整体平均成功率从 82.76% 提升到 92.76%。</p>
+<p> - SAVE-WAM 保留了约 73.8% 的延迟重叠，在接近同步成功率的前提下显著降低完成时间（例如平均时间从 97.97s 降至 91.43s）。</p>
+<p> - 验证机制支持将动作块大小提升高达 <strong>1.97×</strong> 而不损失任务成功率，在真实机器人任务上实现最高 <strong>1.55×</strong> 端到端加速。</p>
+<p> - 在 FastWAM + RTC 上，SAVE-WAM 也在 <strong>Move Stapler Pad</strong> 和 <strong>Put Object Cabinet</strong> 等任务上提升成功率（例如 78%→90%, 76%→78%），同时保持较低推理时间。</p>
+<p> - 与自适应动作分块（AAC）基线相比，SAVE-WAM 在多数任务上获得更高或相当的成功率，且推理时间更低。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36423/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Do Navigation VLA Models Ground What They Are Told? An Empirical Audit of Landmark-Vision Alignment in VLN</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36356/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ChangeWAM: Bidirectional Change Guidance for World-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

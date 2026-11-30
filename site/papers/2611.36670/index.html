@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LEAF: Do Agent-as-Policy Robots Notice and Fix Their Own Failures? - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 LEAF（Learning From Failure Benchmark）基准，用于评测作为机器人策略的通用多模态智能体能否注意到并修复自己的执行失败。 现有基准存在三个缺口：混淆干净执行与恢复、从存储的失败状态初始化而绕过失败检测与诊断阶段、多次尝试成功可能仅源于重复采样而非从失败中学习。 LEAF 通过 40 个围绕隐藏陷阱设计的操作任务，迫使智能体通过自身物理交互推断失败原因并自主恢复。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36670">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">LEAF: Do Agent-as-Policy Robots Notice and Fix Their Own Failures?</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36670" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36670" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 LEAF（Learning From Failure Benchmark）基准，用于评测作为机器人策略的通用多模态智能体能否注意到并修复自己的执行失败。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">LEAF: Do Agent-as-Policy Robots Notice and Fix Their Own Failures?</p>
+</div></figure>
+        <p class="article-unit">The Chinese University of Hong Kong, Shenzhen</p>
+        <ul class="article-facts"><li>arXiv 2611.36670</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>The Chinese University of Hong Kong, Shenzhen</strong></li><li><strong>COCOMatrix</strong></li><li><strong>Tsinghua University</strong></li><li><strong>University of California, San Diego</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>LEAF</strong>（<strong>Lea</strong>rning From <strong>F</strong>ailure Benchmark）基准，用于评测作为机器人策略的通用多模态智能体能否注意到并修复自己的执行失败。</li><li>现有基准存在三个缺口：混淆干净执行与恢复、从存储的失败状态初始化而绕过失败检测与诊断阶段、多次尝试成功可能仅源于重复采样而非从失败中学习。</li><li>LEAF 通过 40 个围绕隐藏陷阱设计的操作任务，迫使智能体通过自身物理交互推断失败原因并自主恢复。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>构建 LEAF 基准与重放数据集</strong>：包含 40 个任务、5 类单因失败机制（L1–L5）和长时程链式陷阱（L6），开源超过 <strong>600 万</strong>标记重放帧，涵盖失败与恢复轨迹及智能体推理过程。</li><li><strong>提出优先评估自主恢复的协议</strong>：细粒度事件评估器区分<strong>干净成功（CS）</strong>、<strong>尝试内恢复（IR）</strong>、<strong>跨尝试恢复（XR）</strong>和<strong>失败（F）</strong>；报告首试成功率 <strong>A₁</strong>，三次尝试成功率 <strong>A₃</strong>，并配以记忆重置对照以隔离经验驱动增益。</li><li><strong>系统性实证分析诊断与执行瓶颈</strong>：发现前沿模型的瓶颈在于因果诊断，较弱模型诊断与执行均受限；揭示子目标回归和错误完成声明模式；量化保留交互历史相对于无记忆重试的增益，并据此设计提示级机器人框架 <strong>LEAF-Lite</strong>，在受控比较中取得最高首试与三次尝试成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>任务设计</strong>：每个任务包含一个从静态外观难以识别的隐藏陷阱，需通过物理交互暴露。40 个任务分为 L1 执行偏移、L2 扰动状态需恢复、L3 不可行策略（如受阻抓取）、L4 错误几何判断、L5 错误物理判断、L6 长时程多陷阱链式任务；每个任务配有两个脚本化参考策略验证可解性与陷阱触发。</li><li><strong>统一交互协议</strong>：智能体通过三个 <strong>MCP</strong> 工具（<code>robot</code>、<code>shell</code>、<code>view_images</code>）与环境交互；<code>robot</code> 提供 <code>move_eef</code>、<code>observe</code>、<code>finish</code> 原语；每次命令后写入两个 512×512 RGB 图像和本体感觉状态。尝试内错误持续存在，智能体需自主检测并修复；失败后重置同一实例，最多三次尝试；部分 L2 任务从当前状态继续。</li><li><strong>评估架构与隔离</strong>：任务、MCP 工具、评分固定，可互换智能体与机器人框架；每集在沙箱中运行，仅暴露工作区、状态目录和工具套接字，防止奖励黑客或特权信息泄露。</li><li><strong>细粒度指标</strong>：特权评估器记录陷阱激活、子目标完成/回归/恢复，将每次运行归为 CS、IR、XR、F 四类；主要指标 <strong>A₁ = CS + IR</strong>，次要指标 <strong>A₃ = A₁ + XR</strong>，历史增益 <strong>Δ_hist</strong> 为保留历史与记忆重置条件下 A₃ 之差。</li><li><strong>LEAF-Lite</strong>：提示级机器人框架，基于三条原则：执行小规模可逆探针验证物理假设；跟踪并反复检查已完成子目标；失败后记录事实性笔记并在重试时改变至少一个明确的物理选择而非微调参数。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LEAF 基准</strong>：40 个操作任务，每任务采样 3 个实例，共 <strong>120 个评估实例</strong>；使用 <strong>LIBERO</strong> 场景、<strong>robosuite</strong> 与 <strong>MuJoCo</strong> 仿真，配备 <strong>Franka Panda</strong> 机械臂和并联爪。</li><li><strong>重放数据集</strong>：共 <strong>3303 条轨迹</strong>（1043 成功、2260 失败），覆盖 <strong>2272 次评估运行</strong>，包含 <strong>645 万控制步</strong>、<strong>89.6 模拟小时</strong>的 20 Hz 双视角图像、本体感觉状态与动作，以 <strong>LeRobot</strong> 格式发布。</li><li><strong>被评估模型</strong>：六个智能体即策略模型——<strong>GPT-6 Astra</strong>、<strong>GPT-6.1-Sol</strong>、<strong>DeepSeek V4.1 Flash</strong>、<strong>GPT-5.6-Sol</strong>（运行于 <strong>Codex</strong>），<strong>Claude Opus 5.5</strong>、<strong>Claude Sonnet 5.5</strong>（运行于 <strong>Claude Code</strong>）；四个独立动作策略——VLA 模型 <strong>π₀.₅</strong> 和 <strong>DM0.5-MEM</strong>，WAM 模型 <strong>FastWAM</strong> 和 <strong>OpenWAM-α</strong>。</li><li><strong>训练/微调资源</strong>：VLA/WAM 模型在每任务两个实例的成功轨迹上微调，第三个实例留出测试；论文未明确报告 GPU/TPU 具体型号或数量。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：robosuite + MuJoCo 仿真，120 个实例，所有模型在相同协议、工具和评分下比较；智能体模型允许最多三次尝试和保留历史，记忆重置条件作为对照。</li><li><strong>主要指标</strong>：首试成功率 A₁、三次尝试成功率 A₃、历史增益 Δ_hist、结果分布（CS/IR/XR/F）、每运行总 token 消耗。</li><li><strong>关键实验结果</strong>：</li></ul>
+<p> - <strong>前沿智能体领先</strong>：GPT-6 Astra 的 A₁ 达 50.0%、A₃ 达 86.7%；Claude Opus 5.5 的 A₁ 达 47.5%、A₃ 达 82.5%；微调 VLA/WAM 的最高整体 A₁ 仅 16.1%（DM0.5-MEM 在 L3 上可达 50.0%）。</p>
+<p> - <strong>首试失败集中在隐藏几何/物理和链式陷阱</strong>：两个领先模型在 L1–L3 的 A₁ 为 67–100%，但在 L4 降至 20%、L5 降至 33%、L6 仅 22–28%。</p>
+<p> - <strong>多数首试成功包含尝试内修复</strong>：GPT-6 Astra 的 87%、Opus 5.5 的 68% 首试成功中至少有一次错误修复。</p>
+<p> - <strong>诊断是前沿模型的主要瓶颈</strong>：透露隐藏原因后，Opus 5.5 恢复率从 43% 升至 93%，GPT-6 Astra 从 29% 升至 71%；提供显式修复方案带来的提升与仅披露原因相近。</p>
+<p> - <strong>较弱模型诊断与执行双重受限</strong>：得知原因后 Sonnet 5.5 恢复率仅有 61%，且其首次抓取成功率（30%）远低于 Opus（68%）。</p>
+<p> - <strong>子目标回归恢复不足</strong>：约三分之一到一半的尝试中后续动作破坏已完成步骤，但恢复所有丢失进度的比例仅 10–32%。</p>
+<p> - <strong>错误完成声明普遍</strong>：在视觉细微失败（如 Clear Cover）上，85% 的失败尝试中智能体声称成功；其中 69% 的情况智能体注意到异常却将其合理化。</p>
+<p> - <strong>保留历史一致优于记忆重置</strong>：保留历史使 GPT-6 Astra、Opus 5.5、Sonnet 5.5 的 A₃ 分别提升 24.5、21.6、12.7 个百分点；约 20% 的单因实例仅在保留历史时成功。</p>
+<p> - <strong>外部框架与 LEAF-Lite 比较</strong>：在 gpt-6.1-sol 下，RPent 的 A₃ 达 84.2%，EmbodiedEvo 达 79.2%；<strong>LEAF-Lite</strong> 取得 A₁=52.5%、A₃=90.0%，每运行 token 消耗 3.5M（直接基线为 5.0M），为受控比较中最高成功率且 token 用量降低约 30%。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36676/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">How Much Weight Can Your LLM Bench? Benchmarking Weight-Space Programming on Open Language Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36564/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LEAP: Lean as Policy for Verifiable Robot Control</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

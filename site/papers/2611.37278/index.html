@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Contact Is Not Capture: Benchmarking and Learning Stable Acquisition of Free-Floating Objects in Space - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 AstroBench，一个针对空间零重力环境下自由漂浮物体捕获的模拟基准，重点解决“接触不等于稳定捕获”的问题。 现有地面抓取基准未评估接触后稳定保持，且演示收集存在距离偏差；论文通过分层评估和数据集偏差校正揭示接触与保留之间的差距。 提出 Astro 0 模型，在冻结视觉语言动作模型上加入执行上下文条件化与平衡参考优化，提升对漂移、旋转等动态目标的稳定获取能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.37278">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-27">2026-11-27</time></p>
+        <h1 class="article-title">Contact Is Not Capture: Benchmarking and Learning Stable Acquisition of Free-Floating Objects in Space</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.37278" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.37278" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 AstroBench，一个针对空间零重力环境下自由漂浮物体捕获的模拟基准，重点解决“接触不等于稳定捕获”的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2611.37278.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2611.37278.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2611.37278.webp" alt="Contact Is Not Capture: Benchmarking and Learning Stable Acquisition of Free-Floating Objects in Space 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Astroup Lab（向上跃升（北京）科技有限公司）</p>
+        <ul class="article-facts"><li>arXiv 2611.37278</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Astroup Lab</strong>（向上跃升（北京）科技有限公司）</li><li><strong>北京大学</strong></li><li><strong>哈尔滨工业大学</strong></li><li><strong>中国科学院大学</strong></li><li><strong>山东大学</strong></li><li><strong>中关村实验室</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>AstroBench</strong>，一个针对空间零重力环境下自由漂浮物体捕获的模拟基准，重点解决“接触不等于稳定捕获”的问题。</li><li>现有地面抓取基准未评估接触后稳定保持，且演示收集存在距离偏差；论文通过分层评估和数据集偏差校正揭示接触与保留之间的差距。</li><li>提出 <strong>Astro 0</strong> 模型，在冻结视觉语言动作模型上加入执行上下文条件化与平衡参考优化，提升对漂移、旋转等动态目标的稳定获取能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>构建 <strong>AstroBench</strong> 基准：分离接触、稳定保留和目标丢失三层评估，暴露接触覆盖率高但稳定保留率低的“获取差距”。</li><li>提供包含 <strong>20,000 条成功演示</strong> 的捕获数据集及接受记录，识别并纠正成功过滤导致的距离选择偏差（通过距离分层采样）。</li><li>提出 <strong>Astro 0</strong> 执行感知优化框架，引入 <strong>执行上下文条件化（ECC）</strong> 和 <strong>平衡参考引导优化（BRO）</strong>，在不增加额外交互数据的情况下将稳定保留率提升 4.61 个百分点。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>仿真环境</strong>：使用 Isaac Sim 4.5.0 / Isaac Lab 2.0.0，固定基座臂在太空舱内捕获自由漂浮物体；物理运行 200 Hz，指令 25 Hz，评分 50 Hz，仿真在推理期间持续推进。</li><li><strong>自动收集管道</strong>：基于几何的运动学预测在 80 ms–2 s 内搜索对映抓取位，生成 25 Hz 演示轨迹；保留 20,000 条成功轨迹（接受率 62.5%），并附带接受与失败记录。</li><li><strong>Astro 0 架构</strong>：冻结预训练 VLA（DynamicVLA 的视觉/动作序列）输出参考动作与视觉 token；轻量 actor 每 80 ms 更新两步控制；<strong>ECC</strong> 输入观察年龄、剩余时间、闭合历史；<strong>BRO</strong> 优化确定性 mean action，并对臂和夹爪 MSE 参考误差各赋 1/2 权重。</li><li><strong>训练目标</strong>：仅使用最终稳定保留奖励（12 秒时段结束时二值奖励），允许中途重试再闭合；统一与 Direct RLT 等基线共享冻结主干、执行接口与调参预算。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集名称</strong>：<strong>AstroBench</strong> 捕获数据集，20 个物体组，共 20,000 条成功演示；训练/验证/测试按 800/100/100 每条组划分（总计 16,000/2,000/2,000）。</li><li><strong>模型规模</strong>：未明确参数量；在线 actor 为轻量网络，冻结 VLA 主干（DynamicVLA 参考或 π0.5 适应版）；在线学习使用 <strong>8 块 A100 GPU</strong>、<strong>120,000 个控制步</strong>、每个种子 16,000 条演示。</li><li><strong>评估资源</strong>：标准动态捕获 1,800 试验/模型（3 条动态轨迹 × 600 初始状态 × 3 种子）；接触物理测试 7 个单因子扰动；视觉延迟测试 200 状态/设置 × 3 种子。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：包含 4 条标准轨迹（浮动静止、漂移 0.02 m/s、平移+旋转 0.02 m/s &amp; 0.5 rad/s、快速翻滚 0.05 m/s &amp; 1.0 rad/s）；动态套件聚合后三者；另有直接迁移（100 试验）和泛化套件（新运动组合、新几何实例）。</li><li><strong>主要指标</strong>：稳定保留率（Retention）、首次闭合保留率（FCR）、目标丢失率、接触率、保留/接触比；所有指标基于同一试验集。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 学习模型接触率 95.3–97.7%，但稳定保留率仅 80.1–87.8%；<strong>Astro 0</strong> 达到 87.8%（比 Direct RLT 83.2% 高 4.61 个百分点）。</p>
+<p> - 直接迁移时 π0.5 仅 2/100 成功；RGB 预测基准保留率 72.9%，接触后保留率 77.6%，显著低于 Astro 0 的 89.9%。</p>
+<p> - 距离分层采样使外层四分位保留率从 71.6% 提升至 76.4%（DynamicVLA）及 79.1% 至 83.1%（Astro 0），总体保留率提升 1.28–1.72 个百分点。</p>
+<p> - 160 ms 延迟 + 1 rad/s 旋转下，带观察年龄条件化的 Astro 0 保留率 69.5% 对比无年龄条件化的 58.8%，证明 ECC 对陈旧观测的鲁棒性。</p>
+<p> - 在新几何实例（20 个）和未见的运动组合上，Astro 0 保留率分别达 80.3% 和 86.0%，优于 Direct RLT + ECC。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.37282/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ZEGO: Large-Scale Egocentric Human Manipulation Video Curation from Unconstrained Web Videos</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.37211/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Long-horizon Compositional Manipulation via Meta-Network Dynamic Adaptation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

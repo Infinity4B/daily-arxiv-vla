@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Stage by Stage: Coordinating Vision-Language-Action Policy and Code-as-Policy for Long-Horizon Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 STAGE 执行框架，用于协调 视觉-语言-动作（VLA） 策略与 代码即策略（Code-as-Policy） 程序，以完成长程机器人操作任务。 解决现有分层智能体中执行器重分配与目标转换耦合、以及跨交接执行上下文不一致的问题，实现更细粒度的协作。 在推理时通过全局-局部协调和选择性上下文保留，提升预训练模型在长程操作上的性能，无需额外训练或跨集记忆。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.35981">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">Stage by Stage: Coordinating Vision-Language-Action Policy and Code-as-Policy for Long-Horizon Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.35981" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.35981" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 STAGE 执行框架，用于协调 视觉-语言-动作（VLA） 策略与 代码即策略（Code-as-Policy） 程序，以完成长程机器人操作任务。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Stage by Stage: Coordinating Vision-Language-Action Policy and Code-as-Policy for Long-Horizon Manipulation</p>
+</div></figure>
+        <p class="article-unit">中国科学技术大学（University of Science and Technology of Ch…</p>
+        <ul class="article-facts"><li>arXiv 2611.35981</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>中国科学技术大学</strong>（University of Science and Technology of China）</li><li><strong>上海人工智能实验室</strong>（Shanghai Artificial Intelligence Laboratory）</li><li><strong>上海交通大学</strong>（Shanghai Jiao Tong University）</li><li><strong>Differential Robotics</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>STAGE</strong> 执行框架，用于协调 <strong>视觉-语言-动作（VLA）</strong> 策略与 <strong>代码即策略（Code-as-Policy）</strong> 程序，以完成长程机器人操作任务。</li><li>解决现有分层智能体中<strong>执行器重分配与目标转换耦合</strong>、以及<strong>跨交接执行上下文不一致</strong>的问题，实现更细粒度的协作。</li><li>在推理时通过全局-局部协调和选择性上下文保留，提升预训练模型在长程操作上的性能，无需额外训练或跨集记忆。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>STAGE</strong> 框架，通过<strong>全局-局部协调</strong>和<strong>选择性上下文保留</strong>实现 VLA 与代码的无缝协作。</li><li>在 <strong>LIBERO-PRO</strong> 和 <strong>RoboCasa365</strong> 基准上，STAGE 显著优于独立执行器和强智能体基线，并与递归自我改进方法性能相当且无需预先探索。</li><li>设计<strong>阶段（stage）</strong> 概念，将固定指令和可观测完成条件绑定，使目标转换与执行器切换解耦。</li><li>通过消融实验证明<strong>全局-局部协调</strong>和<strong>选择性上下文保留</strong>分别带来 <strong>17.5</strong> 和 <strong>18.75 个百分点</strong>的性能提升。</li><li>分析揭示<strong>干预及时性与推理成本</strong>之间的权衡，并展示 STAGE 在耦合目标任务中的协调潜力。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>全局-局部协调</strong>：VLM 规划器根据任务进度定义阶段（固定指令 + 完成条件），并决定继续当前阶段、推进新阶段或启动恢复阶段；在执行器切换时不改变阶段目标。</li><li><strong>共享观察间隔</strong>：以物理动作步数为单位（默认 <strong>W=40</strong>）设置规划器审查周期，允许在同一阶段内交错 VLA 动作块和代码原语执行。</li><li><strong>选择性上下文保留</strong>：阶段内跨执行器切换时保留兼容的 VLA 上下文，代码执行后根据后端策略更新上下文；阶段转换时从当前观测重新初始化上下文。</li><li><strong>阶段转换规则</strong>：规划器返回 <code>continue</code>、<code>advance</code> 或 <code>recover</code> 决策，分别对应保留当前阶段、实例化下一子目标或发出纠错合同。</li><li><strong>规划器上下文管理</strong>：维护独立的任务进度记录和近期观测图像，阶段转换时重置视觉上下文但保留文本记录。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>基准数据集</strong>：<strong>LIBERO-PRO</strong>（Long Task 和 Long Swap 子套件，各 10 个任务）和 <strong>RoboCasa365</strong>（Composite Seen 和 Composite Unseen，多任务长程家庭移动操作）。</li><li><strong>VLM 规划器</strong>：主要使用 <strong>GPT-6 Astra</strong>（低推理努力），也测试了 <strong>GPT-5.6 Sol</strong>（中等努力）；所有规划器参数冻结。</li><li><strong>VLA 策略</strong>：LIBERO-PRO 使用 <strong>π_RLinf</strong>（基于 π_0.5 在 LIBERO-130 上微调）；RoboCasa365 使用 <strong>XR-1</strong>（Xiaomi-Robotics-1）和 <strong>RLDX-1</strong>。</li><li><strong>代码即策略程序</strong>：作为第二执行器，与 VLA 共享动作预算。</li><li><strong>训练资源</strong>：论文未明确报告 GPU/TPU 资源；STAGE 为推理时框架，所有模型冻结且无跨集记忆。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：任务成功率（Task SR）、子任务成功率（Subtask SR）、平均成功率（Avg SR），以及执行步数和推理成本。</li><li><strong>LIBERO-PRO</strong>：STAGE 平均成功率达 <strong>80.0%</strong>（Long Task 90.0%，Long Swap 70.0%），超过最强非 RSI 智能体（OpenRUA 75.0%）和复现的 RPent-Hybrid（54.0%）。</li><li><strong>RoboCasa365</strong>：STAGE 在 Composite Unseen 上达到 <strong>53.75%</strong>（XR-1）或 <strong>65.0%</strong> 平均（XR-1 + CaP），相较最强智能体基线提升 <strong>28.1 个百分点</strong>；相较 RPent-Hybrid 提升 <strong>23.75 个百分点</strong>。</li><li><strong>与 RSI 方法对比</strong>：在 LIBERO-PRO 上，STAGE 略超过 HarnessVLA 使用递归自我改进的 <strong>78.5%</strong>，且无需目标任务的预先探索或跨集记忆。</li><li><strong>消融实验</strong>：移除全局-局部协调（固定执行器）导致 Task SR 从 53.75% 降至 <strong>36.25%</strong>；移除选择性上下文保留降至 <strong>35.00%</strong>。</li><li><strong>执行器互补性</strong>：联合 VLA + Code 达到 53.75% Task SR 和 78.50% Subtask SR，优于仅 VLA（45.00%，67.58%）和仅 Code（16.25%，42.08%）。</li><li><strong>审查间隔权衡</strong>：W=80 时保留 <strong>95.3%</strong> 基线成功率，节省 <strong>30.7%</strong> 输出令牌；W=120 时成功率降至 88.4%，令牌节省 38.6%。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36009/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Speculative Action Generation for World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35840/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Anchoring Attention in Clutter: Mask-Guided Latent Distillation for Vision-Language-Action Towards Dexterous Grasping</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

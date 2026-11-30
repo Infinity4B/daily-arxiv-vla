@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How Force Enters Matters: FiLM Conditioning for Behavior-Cloned VLA Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究行为克隆 VLA 策略中输入方式（如何将力信号传递给策略）对策略行为的影响，而非仅信号本身。 在真实机器人吸盘拾取任务中，即使状态包含完整腕部力/力矩（wrench），naive 微调 VLA 仍无法在接触时自行停止，持续下压直至外部安全限制触发。 提出一种条件通路：将力信息从原始状态中屏蔽，改为通过计算的条件向量 \hat{c}（接触、力大小、密封）经 FiLM 层注入状态 token，使力仅通过该唯一显式路径影响动作。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36786">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-27">2026-11-27</time></p>
+        <h1 class="article-title">How Force Enters Matters: FiLM Conditioning for Behavior-Cloned VLA Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36786" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36786" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究行为克隆 VLA 策略中输入方式（如何将力信号传递给策略）对策略行为的影响，而非仅信号本身。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">How Force Enters Matters: FiLM Conditioning for Behavior-Cloned VLA Policies</p>
+</div></figure>
+        <p class="article-unit">作者：Chanho Lee</p>
+        <ul class="article-facts"><li>arXiv 2611.36786</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者：<strong>Chanho Lee</strong></li><li>机构：<strong>LG CNS</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究行为克隆 VLA 策略中输入方式（如何将力信号传递给策略）对策略行为的影响，而非仅信号本身。</li><li>在真实机器人吸盘拾取任务中，即使状态包含完整腕部力/力矩（wrench），naive 微调 VLA 仍无法在接触时自行停止，持续下压直至外部安全限制触发。</li><li>提出一种条件通路：将力信息从原始状态中屏蔽，改为通过计算的条件向量 <strong>\hat{c}</strong>（接触、力大小、密封）经 <strong>FiLM 层</strong>注入状态 token，使力仅通过该唯一显式路径影响动作。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>Drop-in 通路</strong>：无需改变骨干、不增加新信息、不影响模仿误差；\hat{c} 由策略已接收的信号计算，通过身份初始化 FiLM 层注入状态 token；可附接到另一骨干（如 π0）。</li><li><strong>Retrofittable</strong>：可附加到已训练的 naive 策略，继续使用相同演示训练，将该策略饱和的力模板转换为单调制动。</li><li><strong>泛化超出演示</strong>：由于 FiLM 的仿射调制，制动力随力增大而增长，在演示力范围之外仍能停止并后撤；在演示中不存在的堆叠高度上也能成功拾取。</li><li><strong>可测量的因果权威</strong>：通过强制 \hat{c} 进行反事实干预，直接测量条件对动作的因果影响（authority），避免仅依赖任务成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>从已有 wrench 和 seal bit 计算条件向量 <strong>\hat{c}</strong>，包含四个通道：接触（饱和 clip）、力大小（不饱和）、力 z 分量、密封。</li><li>将 \hat{c} 通过 <strong>FiLM 层</strong>（零初始化，从身份开始）调制进入 VLM 骨干的状态 token；同时屏蔽状态中的原始 wrench 维度，确保力只通过 \hat{c} 进入策略。</li><li>设计反事实探针电池：<strong>P1</strong> 条件强制（仅 FiLM 模型）、<strong>P2</strong> 状态移植（适用于所有策略，可路由到不同通路）、<strong>P3</strong> 剂量响应扫掠（测试制动力随力剂量的变化斜率）、<strong>P4</strong> 闭环压力模拟（密封永不出现）、<strong>P5</strong> 实机反事实探针。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>演示数据：<strong>100 个训练 episode</strong>（19,445 帧）和 <strong>6 个验证 episode</strong>（1,169 帧），由脚本专家收集，随机力目标（8–15 N）和后撤，以去相关力与视觉线索。</li><li>平台：<strong>Dexmate Vega-1p</strong> 双臂移动机械手，单头部相机（RGB 和深度）、15 维状态（末端位置/姿态、吸盘命令、密封位、6 维腕部力/力矩）。</li><li>骨干模型：主要在 <strong>SmolVLA</strong> 上进行；在 <strong>π0</strong>（3B 级）上验证泛化性；训练使用同一初始化继续训练，20k 步，选择验证损失最佳检查点。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估指标：<strong>authority</strong>（干预引起的下降动作变化百分比）以及闭环行为（停止、最大穿透深度、接触力）。</li><li>离线探针：P6 状态移植显示 naive 策略对力响应强（+1.63mm，105% 自身下降），但 P3 剂量响应显示其响应随力增大而减弱（36%→28%）；FiLM 策略响应随力增大而增强（31%→115%），在 12 N 时完全取消下降并后撤。</li><li>闭环压力模拟（P4）：FiLM 策略每集停止于 <strong>9.8mm</strong> 穿透，力 ≤7.1 N；naive 策略 2/6 集失控，最大穿透 14.9mm。</li><li>真实机器人实验：FiLM 策略 <strong>9/9 次成功自行停止</strong>，中位接触力 <strong>2.5 N</strong>；naive 策略 <strong>0/3 次停止</strong>，均在 15.4–18.7 N 触发外部安全中止。在 π0 上重复结果类似：FiLM 使 5/6 集停止，naive 0/6。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36798/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SReWAM: JEPA-Written TTT-Memory for One-Step World-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36784/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SciGenesis: Building Executable Scientific Worlds for Embodied Intelligence</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

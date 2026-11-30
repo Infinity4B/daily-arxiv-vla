@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>EngineTailor: Minimal Complete Inference Engines for Agent-Driven Optimization - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 EngineTailor，一种为智能体驱动的推理优化构建最小但完整推理引擎的方法，解决通用推理框架（如 vLLM、SGLang）因代码库庞大耦合而导致编码智能体难以整体推理和优化的问题。 核心思想是“一个目标，一个引擎”：针对注册的模型-设备-工作负载目标，排除无关服务功能，同时保留完整的执行与验证路径，使编码智能体能够将引擎作为一个整体进行优化。 系统由 Manager Agent（将瓶颈转化为有界任务）、Worker Agent（在隔离环境中提出修改）和受保护的目标本地接纳平面（仅允许通过独立验证且满足预定义 win/enable 合约的变更）组成，并通过共享基板跨目标积累可重用实现与条件。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.37129">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-27">2026-11-27</time></p>
+        <h1 class="article-title">EngineTailor: Minimal Complete Inference Engines for Agent-Driven Optimization</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.37129" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.37129" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 EngineTailor，一种为智能体驱动的推理优化构建最小但完整推理引擎的方法，解决通用推理框架（如 vLLM、SGLang）因代码库庞大耦合而导致编码智能体难以整体推理和优化的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2611.37129.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2611.37129.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2611.37129.webp" alt="EngineTailor: Minimal Complete Inference Engines for Agent-Driven Optimization 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Haiyan Qin - Beihang University, Beijing, China</p>
+        <ul class="article-facts"><li>arXiv 2611.37129</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Haiyan Qin</strong> - <strong>Beihang University</strong>, Beijing, China</li><li><strong>Rui Wan</strong> - <strong>Fudan University</strong>, Shanghai, China</li><li><strong>Jinchen Han</strong> - <strong>Infinigence AI</strong>, Shanghai, China</li><li><strong>Shulin Zeng</strong> - <strong>Infinigence AI</strong>, Shanghai, China</li><li><strong>Guohao Dai</strong> - <strong>Shanghai Jiao Tong University</strong>, Shanghai, China</li><li><strong>Yu Wang</strong> - <strong>Tsinghua University</strong>, Beijing, China</li><li><strong>Wang Kang</strong> - <strong>Beihang University</strong>, Beijing, China</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>EngineTailor</strong>，一种为智能体驱动的推理优化构建<strong>最小但完整</strong>推理引擎的方法，解决通用推理框架（如 vLLM、SGLang）因代码库庞大耦合而导致编码智能体难以整体推理和优化的问题。</li><li>核心思想是“<strong>一个目标，一个引擎</strong>”：针对注册的模型-设备-工作负载目标，排除无关服务功能，同时保留完整的执行与验证路径，使编码智能体能够将引擎作为一个整体进行优化。</li><li>系统由 <strong>Manager Agent</strong>（将瓶颈转化为有界任务）、<strong>Worker Agent</strong>（在隔离环境中提出修改）和受保护的<strong>目标本地接纳平面</strong>（仅允许通过独立验证且满足预定义 win/enable 合约的变更）组成，并通过共享基板跨目标积累可重用实现与条件。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>最小完整引擎公式</strong>：定义了面向智能体的目标范围优化对象，保留完整执行与证据路径（§3.1）。</li><li><strong>受治理的智能体优化循环</strong>：将有界的智能体提案与受保护的目标本地接纳分离，确保只有通过独立验证的变更才能推进引擎状态（§3.2, §3.3）。</li><li><strong>两级进化与可执行重用</strong>：目标引擎的内循环进化与跨目标共享基板的外循环积累相结合，实现条件重用而非直接继承判定（§3.4）。</li><li><strong>匹配审计与跨平台研究</strong>：在相同智能体配置下对比 SGLang 直接优化与 EngineTailor 的预算转化效果，并在七个 LLM、VLA 和世界模型目标上验证方法有效性（§4）。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>目标注册与最小完整引擎构建</strong>：注册目标 \(c=(m,h,s)\)（模型、硬件、工作负载），固定 win 胜利基准、预算和起始引擎。最小化去除无关服务功能，完整化保留模型、执行/缓存路径、可替换接口、分析器、参照和端到端检查。</li><li><strong>优化情节执行</strong>：Manager Agent 测量瓶颈并创建有界任务；Worker Agent 在隔离工作树中基于完整引擎提出修改；候选进入队列后串行跨越权限边界；保护平面评估后，win 或 enable 推进状态，reject 或 stop 保持不变，未测试的兄弟候选需重新基线验证。</li><li><strong>受保护的目标本地接纳</strong>：使用教师强制评估协议（98% 一致性阈值）验证自回归模型，连续输出使用误差、形状和有限性检查；精确度变更需同时满足一致性要求；保护平面独立重跑 guard、冒烟测试、目标门和基准。</li><li><strong>两级进化与条件重用</strong>：内部循环更新目标引擎 \(E_{c,t}\)，外部循环通过 Curate 操作将每次判定、候选、证据和条件追加到共享基板 \(S_k\)；后续目标可检索兼容机制并在新目标本地重新验证，失败记录可更新适用条件。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>模型与硬件目标</strong>：<strong>Wall-OSS-0.5/Thor</strong>、<strong>Pi0.5/Jetson AGX Orin</strong>、<strong>Qwen3.5-2B/RTX 5070</strong>、<strong>Qwen3-0.6B/M1 Pro</strong>、<strong>Qwen3-4B/SM100</strong>、<strong>Llama-3.1-8B/SM100</strong>、<strong>Oasis-500M/SM100</strong>。</li><li><strong>代码规模</strong>：初始 Qwen 目标引擎包含 <strong>28 个 Python 文件</strong>、<strong>3.3K 物理行</strong>；对比 <strong>SGLang runtime 416K 行</strong>（1.0K 文件）、<strong>vLLM package 684K 行</strong>（1.8K 文件）。</li><li><strong>智能体配置</strong>：所有运行使用 <strong>Codex gpt-5.6-sol</strong> 在 <strong>xhigh</strong> 设置下，遵循预注册协议；成本使用冻结价格表，CR 表示 cache-read 输入 token。</li><li><strong>运行模式</strong>：Qwen3-4B/SM100 严格模式（所有引擎变更由智能体编写）、Wall-OSS/Thor 智能体运行模式（人类指导）、其余五个为辅助模式；接纳平面模式无关。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>匹配优化对象审计</strong>：在 Qwen3-4B/SM100 BF16 任务上，固定智能体配置下，<strong>5 次直接 SGLang 优化尝试无任何可接纳改进</strong>；EngineTailor 在达到 token 生成延迟平价后，用约 $81 预算获得 <strong>3.10–4.05 倍短 prefill 增益</strong>（64/128/256 token）和 <strong>1.25–1.41 倍长 prefill 增益</strong>（2048/4096 token），同时保持解码不变。</li><li><strong>外部同行对比</strong>：Pi0.5/Orin 严格 BF16 路径端到端动作延迟 <strong>190.3 ms</strong>，比 PhyAI 的 333.9 ms 低 <strong>43.0%</strong>；Qwen3-4B/SM100 在 4k 上下文 decode 延迟比 SGLang 低 <strong>24.4%</strong>；Llama-3.1-8B 在 c16 服务吞吐量比 SGLang 低 16.9%（3465 vs 4171 tok/s）。</li><li><strong>自相对对比</strong>：Wall-OSS/Thor 动作延迟从 610.3 ms 降至 <strong>280.7 ms</strong>（降低 <strong>54.0%</strong>）；Qwen3-0.6B/M1 延迟降低 <strong>13.6%</strong>；Qwen3.5-2B/RTX 5070 生成吞吐从 32.8 提升至 <strong>68.4 tok/s</strong>（2.09 倍）；Oasis-500M 帧延迟从 612.5 ms 降至 <strong>26.31 ms</strong>（23.3 倍）。</li><li><strong>设计诊断</strong>：完整性压力测试表明局部证据与完整看板可能矛盾，完整证据路径决定推进与否；接纳校准在注册阈值下将忠实路径与破坏性对照分离；接受策略不可互换，相同候选在不同检查器下可能不同判定；累积显示图捕获、原生内核等按序叠加；条件重用成功将 SM100 机制迁移到 Thor、跨模型和跨设备，如 Qwen c16 吞吐提升 <strong>51.2%</strong>（3078.6→4654.8 tok/s）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.37173/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Imagination Needs the Right History: World-Action Models versus VLAs for Long-Horizon Dexterous Bimanual Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.37109/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">TEEM: Task-Guided Event Evidence Memory for Long-Horizon Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

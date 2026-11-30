@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Anchoring Attention in Clutter: Mask-Guided Latent Distillation for Vision-Language-Action Towards Dexterous Grasping - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究稠密、同类别杂物环境中的 灵巧抓取，针对 视觉-语言-动作（VLA）策略在实例难以区分时注意力分散的问题 指出即使提供外部物体掩码作为视觉提示，动作通路的内部注意力仍可能没有真正锚定在目标物体区域，影响接触与闭合 提出 FOCUS 方法，将掩码从被动提示转化为训练期对齐信号，并引入 进度查询 token 支持顺序抓取中的子任务切换" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.35840">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">Anchoring Attention in Clutter: Mask-Guided Latent Distillation for Vision-Language-Action Towards Dexterous Grasping</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.35840" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.35840" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究稠密、同类别杂物环境中的 灵巧抓取，针对 视觉-语言-动作（VLA）策略在实例难以区分时注意力分散的问题</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Anchoring Attention in Clutter: Mask-Guided Latent Distillation for Vision-Language-Action Towards Dexterous Grasping</p>
+</div></figure>
+        <p class="article-unit">作者主要来自 浙江大学</p>
+        <ul class="article-facts"><li>arXiv 2611.35840</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>浙江大学</strong></li><li>同时隶属于 <strong>浙江人形机器人创新中心</strong></li><li>通讯作者为 <strong>Zhongxiang Zhou</strong> 和 <strong>Rong Xiong</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究稠密、同类别杂物环境中的 <strong>灵巧抓取</strong>，针对 <strong>视觉-语言-动作（VLA）策略</strong>在实例难以区分时注意力分散的问题</li><li>指出即使提供外部物体掩码作为视觉提示，动作通路的内部注意力仍可能没有真正锚定在目标物体区域，影响接触与闭合</li><li>提出 <strong>FOCUS</strong> 方法，将掩码从被动提示转化为训练期对齐信号，并引入 <strong>进度查询 token</strong> 支持顺序抓取中的子任务切换</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>掩码引导的注意力对齐机制</strong>：通过交叉注意力偏置与“有偏-无偏”潜在自蒸馏，将分割掩码转化为动作通路的显式监督，增强目标区域锚定且不改变部署接口</li><li>设计 <strong>进度查询 token</strong>：在动作专家的自注意力序列中与状态和动作 token 共同关注，学习用于下一物体选择和阶段感知上下文的表示</li><li>在 <strong>真实机器人</strong> 上完成两个难度级别（Easy/Difficult）及两个泛化设置（未见物体、未见光照）的顺序分拣评估</li><li>FOCUS 在平均抓取成功率上显著优于四个 VLA 基线，最高提升 <strong>44.9 个百分点</strong></li><li>通过定量注意力比和可视化热图证明 FOCUS 能更集中于被掩码指定的物体区域</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基于 <strong>GR00T N1.5 (3B)</strong> 的 flow-matching DiT 动作专家，动作 token 与本体状态 token 交叉关注视觉-语言 token</li><li><strong>掩码引导软注意力先验</strong>：将掩码下采样为逐 patch 权重，生成加性偏置加载到动作-视觉注意力 logits 上，采用对数形式与零均值归一化，并使用半透明掩码叠加图像</li><li><strong>潜在自蒸馏</strong>：参数共享双通路训练，有偏通路提供目标对齐表示并停止梯度，无偏通路通过余弦距离损失拟合，推理时仅使用无偏通路</li><li><strong>进度查询 token</strong>：加入自注意力序列，与状态/动作 token 双向交互，其隐藏状态经 MLP 解码为标量进度估计，用归一化时间监督；推理中当进度超过 0.8 时触发下一物体分割</li><li>训练总损失为 flow matching 损失 + 蒸馏损失 + 进度损失，α 采用三阶段 cosine 调度</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集来自约 <strong>3.5 小时遥操作演示</strong>，共 <strong>1,800 条轨迹</strong>（每个难度 900 条），随机化物体姿态、杂物布局和容器位姿</li><li>每条轨迹记录胸相机图像（含掩码和叠加图像）、腕相机图像、本体状态、动作和归一化进度标签</li><li>掩码由 <strong>SAM3</strong> 生成并跟踪；部署时使用 SAM3 逐帧刷新目标掩码</li><li>模型骨干为 <strong>GR00T N1.5 (3B)</strong></li><li>硬件平台为双臂移动机械臂，仅控制右侧 <strong>7-DoF 机械臂 + 6-DoF 灵巧手 + 2 腰部关节</strong>，共 <strong>15 维连续动作</strong>，配备胸相机和腕相机</li><li>论文未明确列出用于微调的 GPU/TPU 型号与数量，主要评估在真实机器人上进行</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为真实机器人顺序分拣任务，每轮包含 5–7 个同类别物体，分为 <strong>Easy</strong> 和 <strong>Difficult</strong> 两个难度级别，每个条件 10 个 episode</li><li>主要指标为 <strong>平均单轮成功率</strong>，严格统计每次抓取并转移且仅转移一个物体的成功率，误抓取和多物体抓取均视为失败</li><li>主实验结果：<strong>FOCUS 平均成功率 67.5%</strong>，而 <strong>GR00T N1.5</strong> 为 40.6%、<strong>π0</strong> 为 34.6%、<strong>π0.5</strong> 为 30.7%、<strong>DexGraspVLA</strong> 为 22.6%</li><li>在最难的 Difficult 级别，FOCUS 比 GR00T N1.5 高 <strong>+34.6 个百分点</strong></li><li>泛化到未见物体：FOCUS 平均 <strong>58.4%</strong>，最佳基线仅 30.0%</li><li>泛化到未见光照：FOCUS 平均 <strong>60.1%</strong>，RGB 基线降至 13.3–24.8%，DexGraspVLA 为 17.3%</li><li>消融实验显示：掩码叠加仅 44.6%，加入注意力偏置提升至 64.3%，蒸馏后为 61.8%，最终加入进度条件达到 <strong>67.5%</strong></li><li>目标-背景注意力比（TBR）上，FOCUS 在 Easy/Difficult 分别达到 <strong>2.17 / 3.22</strong>，而普通微调和仅掩码叠加均低于 1</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.35981/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Stage by Stage: Coordinating Vision-Language-Action Policy and Code-as-Policy for Long-Horizon Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35793/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Mem-TTT: Plug-in Memory for Pretrained VLAs via Recall-Supervised Test-Time Training</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

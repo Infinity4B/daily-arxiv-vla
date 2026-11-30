@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SGMR: Learning Sparse Geometric Motion Representations for Robust Robotic Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 SGMR 框架，学习稀疏几何运动表示以提升机器人操作策略的鲁棒性和泛化能力。 针对现有 VLA 模型缺乏细粒度空间感知、直接特征对齐会干扰预训练视觉-语义先验、静态空间表示无法建模动作对后续观测和状态影响的问题。 目标是通过空间蒸馏与动作响应建模，使策略在视觉、语言、机器人状态等分布偏移下更可靠地执行操作任务。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.35591">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">SGMR: Learning Sparse Geometric Motion Representations for Robust Robotic Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.35591" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.35591" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 SGMR 框架，学习稀疏几何运动表示以提升机器人操作策略的鲁棒性和泛化能力。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">SGMR: Learning Sparse Geometric Motion Representations for Robust Robotic Manipulation</p>
+</div></figure>
+        <p class="article-unit">华中科技大学人工智能与自动化学院（武汉）</p>
+        <ul class="article-facts"><li>arXiv 2611.35591</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>华中科技大学人工智能与自动化学院</strong>（武汉）</li><li><strong>多谱信息智能处理技术全国重点实验室</strong></li><li><strong>小米汽车 EV</strong></li><li><strong>北京市智能驾驶基础模型与仿真重点实验室</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>SGMR</strong> 框架，学习<strong>稀疏几何运动表示</strong>以提升机器人操作策略的鲁棒性和泛化能力。</li><li>针对现有 VLA 模型缺乏细粒度空间感知、直接特征对齐会干扰预训练视觉-语义先验、静态空间表示无法建模动作对后续观测和状态影响的问题。</li><li>目标是通过空间蒸馏与动作响应建模，使策略在视觉、语言、机器人状态等分布偏移下更可靠地执行操作任务。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别了两个关键挑战：直接对齐 VLA 特征与几何教师特征会损害预训练 VLM 的视觉-语义结构；静态空间表示无法捕捉动作引发的视觉-运动关系变化。</li><li>提出 <strong>Sparse Spatial Query Distillation</strong>：利用两个独立的 query transformer 分别从冻结的 <strong>VGGT</strong> 和 <strong>SAM3</strong> 教师中蒸馏稠密空间知识到紧凑 token，避免对共享 VLM token 施加对齐损失，从而减少对预训练视觉-语义先验的干扰。</li><li>提出 <strong>Action Response Residual Flow</strong>：编码近期执行动作及其引起的机器人状态和 SAM3 token 变化，通过残差流 ODE 自适应修正下一个动作 chunk 的速度场。</li><li>在 <strong>LIBERO</strong>、<strong>VLABench</strong> 以及零样本 <strong>LIBERO-Plus</strong> 和 <strong>LIBERO-PRO</strong> 上取得最佳平均结果，并通过真机实验验证有效性。</li><li>构建 <strong>Language-extended Benchmark</strong>，证明 SGMR 在指令改写下成功率更高，且与预训练 VLM 的表示相似度高于直接特征对齐方法。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Sparse Spatial Query Distillation</strong>：为 SAM3 和 VGGT 分别设置独立的稀疏 query transformer，每个分支维护可学习 token，通过层式注意力利用 VLM 上下文更新 token 状态；使用教师专用解码器从稀疏 query 状态重建稠密教师特征，并用余弦距离作为对齐损失。注意：共享 VLM 流仅关注自身，两个教师分支相互隔离，动作专家可以访问 VLM 和两个 query 分支的 keys/values；推理时移除教师和解码器。</li><li><strong>Action Response Residual Flow</strong>：收集最近 K 个历史三元组（动作、机器人状态差、SAM3 query 状态差），由 Action Response Encoder 编码为运动上下文；在残差流 ODE 中，将动作专家输出的标称速度场与 gate 控制的残差速度场相加，得到修正后的速度场用于 flow matching 积分。</li><li><strong>训练目标</strong>：联合优化修正后的 flow-matching 损失以及 SAM3 和 VGGT 两个对齐损失，损失权重分别为 0.4 和 0.1。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：LIBERO、LIBERO-Plus、LIBERO-PRO、VLABench，以及自建 Language-extended Benchmark；LIBERO-PLUS 覆盖 7 类扰动（视角、机器人初始状态、指令、光照、背景、视觉噪声、布局），LIBERO-PRO 覆盖物体、位置、语义、任务扰动。</li><li><strong>模型规模</strong>：以 <strong>π0.5</strong> 为基线，采用 OpenPI 框架；每个相机使用 16 个可学习 token，隐藏维度 512；冻结 <strong>VGGT</strong> 和 <strong>SAM3</strong> 作为空间教师。</li><li><strong>训练资源</strong>：8 块 <strong>H20 GPU</strong>，总 batch size 128，使用 <strong>AdamW</strong> 优化器。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：SGMR 平均成功率达 <strong>98.4%</strong>，在全部四个任务组上优于 π0.5，其中 LIBERO-10 从 92.4% 提升到 96.0%。</li><li><strong>LIBERO-Plus 零样本泛化</strong>：整体成功率 <strong>87.6%</strong>，比 π0.5 高 3.0 个百分点；机器人初始状态扰动下提升最大（75.5% → 86.6%），视觉噪声和相机视角扰动也有明显提升。</li><li><strong>LIBERO-PRO 零样本泛化</strong>：整体成功率从 59.2% 提升到 <strong>62.2%</strong>，在 16 个套件-扰动组合中改善 11 个，尤其是四组语义扰动全部提升。</li><li><strong>VLABench</strong>：分布内 SR 从 65.4% 提升到 <strong>69.7%</strong>，整体 SR 从 48.1% 提升到 <strong>54.1%</strong>；在语义指令偏移下 SR 从 48.2% 提升到 <strong>59.0%</strong>。</li><li><strong>真机实验</strong>：在标称条件以及视觉噪声、相机视角、物体布局扰动下，SGMR 均能有效完成任务，验证了真实世界中的鲁棒性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.35605/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">What Transfers in Robot Learning? Taxonomy and Evidence from Domain Randomization to VLA Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35507/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SteerUMI: Robot-Free Human-in-the-Loop Post-Training on Distributed UMI Devices</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Speculative Action Generation for World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对世界动作模型（WAM）在机器人操作中推理延迟高的问题，特别是动作扩散 Transformer（DiT）的迭代去噪成为主要瓶颈，在 LIBERO 基准上占总延迟约 81–89%。 现有方法如 Fast-WAM、Faster-WAM 已简化视频侧计算，但动作生成仍需多次串行模型调用，直接减少去噪步数会损害策略性能。 提出推测动作生成（Speculative Action Generation, SAG），一个即插即用、无需额外训练或辅助模型的框架，使每个动作 DiT 调用完成多个去噪步骤，从而加速 WAM 的连续机器人控制。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36009">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">Speculative Action Generation for World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36009" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36009" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对世界动作模型（WAM）在机器人操作中推理延迟高的问题，特别是动作扩散 Transformer（DiT）的迭代去噪成为主要瓶颈，在 LIBERO 基准上占总延迟约 81–89%。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">Speculative Action Generation for World Action Models</p>
+</div></figure>
+        <p class="article-unit">清华大学</p>
+        <ul class="article-facts"><li>arXiv 2611.36009</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong></li><li><strong>深圳理工大学（Shenzhen University of Advanced Technology）</strong></li><li><strong>深信服科技股份有限公司（Sangfor Technologies Inc.）</strong></li><li><strong>香港城市大学（City University of Hong Kong）</strong></li><li><strong>Infiniigence AI</strong></li><li><strong>AGIBot</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>世界动作模型（WAM）</strong>在机器人操作中推理延迟高的问题，特别是动作扩散 Transformer（DiT）的迭代去噪成为主要瓶颈，在 LIBERO 基准上占总延迟约 81–89%。</li><li>现有方法如 <strong>Fast-WAM</strong>、<strong>Faster-WAM</strong> 已简化视频侧计算，但动作生成仍需多次串行模型调用，直接减少去噪步数会损害策略性能。</li><li>提出<strong>推测动作生成（Speculative Action Generation, SAG）</strong>，一个即插即用、无需额外训练或辅助模型的框架，使每个动作 DiT 调用完成多个去噪步骤，从而加速 WAM 的连续机器人控制。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>SAG</strong> 框架，首次将推测采样思想应用于 WAM 动作去噪，无需额外训练或辅助模型。</li><li>设计 <strong>SAG-Residual</strong>：通过局部残差阈值验收和欧拉更新校正，将推测采样适配到确定性流匹配推理。</li><li>设计 <strong>SAG-Coupling</strong>：将动作 ODE 重构为等价 SDE，保留概率式验收和反射最大耦合校正，并提供分布保持保证。</li><li>在 <strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>RoboTwin 2.0</strong> 仿真基准和四个真实机器人任务上验证，动作生成加速 <strong>1.7–3.3×</strong>，整体推理最高加速 <strong>2.6×</strong>，任务成功率与基线基本持平。</li><li>方法可扩展到流式视觉-语言-动作（VLA）模型，在 <strong>π₀.₅</strong> 上实现高达 <strong>2.9×</strong> 的动作生成加速。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>SAG-Residual</strong>：利用流匹配速度场的局部平滑性，在当前窗口内用固定参考速度 \( \bar{v} \) 外推多个草稿状态；并行调用动作 DiT 得到精确速度，通过局部欧拉残差 \( R_k = h_k \\|u_k - \bar{v} \\|_2 \le \delta \) 判断是否接受草稿；第一个被拒草稿用欧拉更新校正，并丢弃后续草稿重新生成窗口。</li><li><strong>SAG-Coupling</strong>：将动作 ODE 重构为带扩散项的 SDE（噪声尺度 \( \eta(r)=\lambda\sqrt{1-r} \)），离散化后得到高斯目标转移密度；从干净动作估计 \( \bar{A} \) 重构草稿速度，使草稿对随机扰动敏感；验收采用对数密度比 \( \ell_k \) 的概率规则；校正使用反射最大耦合，确保校正状态服从目标分布。</li><li>两种算法都通过一次批处理调用同时验证整条草稿轨迹，并在窗口之间复用预测结果，从而减少串行模型调用次数。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>LIBERO</strong>（包含 Spatial、Object、Goal、Long 四个任务套件）、<strong>LIBERO-Plus</strong>、<strong>RoboTwin 2.0</strong>。</li><li>真实机器人任务：论文提到四类真实机器人操作任务（具体任务名称见论文 5.2 节，当前摘要未详细展开）。</li><li>模型：<strong>Fast-WAM</strong>、<strong>Faster-WAM</strong>、<strong>π₀.₅</strong>（流式 VLA 模型）。</li><li>默认去噪步数 \( K=10 \)，SAG 窗口长度 \( M=4 \); SAG-Residual 阈值 \( \delta=0.05 \)（WAM）或 \( \delta=0.40 \)（π₀.₅）；SAG-Coupling 噪声强度 \( \lambda=0.1 \)。</li><li>计算资源：<strong>LIBERO</strong> 和 <strong>LIBERO-Plus</strong> 使用 2 张 <strong>NVIDIA H100</strong>；<strong>RoboTwin 2.0</strong> 使用 4 张 <strong>NVIDIA A800</strong>；延迟测量通过 CUDA 事件、预热 5 次后平均 10 次得到。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>（\( K=10 \)）上，SAG-Residual 和 SAG-Coupling 均保持与基线相当的平均成功率（变化幅度约 ±0.35 个百分点以内），并显著降低延迟：</li></ul>
+<p> - <strong>π₀.₅</strong>：动作延迟 140.04ms → 63.34ms（2.21×）和 94.40ms（1.48×）；整体延迟 175.18ms → 98.86ms（1.77×）和 129.72ms（1.35×）。</p>
+<p> - <strong>Fast-WAM</strong>：动作延迟 282.88ms → 127.17ms（2.22×）和 139.85ms（2.02×）；整体延迟 317.36ms → 165.13ms（1.92×）和 175.60ms（1.81×）。</p>
+<p> - <strong>Faster-WAM</strong>：动作延迟 204.88ms → 101.38ms（2.02×）和 108.56ms（1.89×）；整体延迟 251.44ms → 148.11ms（1.70×）和 157.23ms（1.60×）。</p>
+<ul><li>在 <strong>LIBERO-Plus</strong> 和 <strong>RoboTwin 2.0</strong> 上进一步验证了加速与任务性能保持；结合实验表明整体推理最高加速可达 <strong>2.6×</strong>。</li><li>采样步数实验表明 SAG 可与减少去噪步数的方法互补，在不同步数下均能进一步减少串行调用次数。</li><li>消融实验验证了窗口长度 \( M \)、残差阈值 \( \delta \) 或噪声尺度 \( \lambda \) 以及速度/干净动作草稿、验收、校正等组件的作用。</li><li>在流式 VLA 模型 <strong>π₀.₅</strong> 上，SAG 实现最高 <strong>2.9×</strong> 的动作生成加速，证明其具备跨模型类型的扩展能力。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36064/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">TrailBlazer-R: Speculative Decoding for Autoregressive Vision-Language-Action Models in Robotics</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35981/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Stage by Stage: Coordinating Vision-Language-Action Policy and Code-as-Policy for Long-Horizon Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

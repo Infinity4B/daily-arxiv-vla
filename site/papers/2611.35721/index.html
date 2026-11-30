@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AngularFM: Flow Matching on Joint Circles for Robot Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 AngularFM，一种针对机器人关节角生成的流匹配方法，将每个旋转关节角表示为单位圆 \( \mathbb{S}^1 \) 上的相位。 解决的问题：现有关节角表示（原始标量、正弦-余弦）与欧氏流匹配结合时，存在不连续性、无法保持圆形流形等问题，导致关节角解码错误。 目标：满足三个设计准则——连续表示、与圆形几何一致、生成过程保持流形。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.35721">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">AngularFM: Flow Matching on Joint Circles for Robot Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.35721" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.35721" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 AngularFM，一种针对机器人关节角生成的流匹配方法，将每个旋转关节角表示为单位圆 \( \mathbb{S}^1 \) 上的相位。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">AngularFM: Flow Matching on Joint Circles for Robot Manipulation</p>
+</div></figure>
+        <p class="article-unit">浙江大学</p>
+        <ul class="article-facts"><li>arXiv 2611.35721</li><li>6 节精读</li><li>约 4 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>浙江大学</strong></li><li><strong>KlingAI Research</strong></li><li><strong>香港科技大学</strong></li><li><strong>清华大学</strong></li><li><strong>耶鲁大学</strong></li><li><strong>东南大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>AngularFM</strong>，一种针对机器人关节角生成的流匹配方法，将每个旋转关节角表示为单位圆 \( \mathbb{S}^1 \) 上的相位。</li><li>解决的问题：现有关节角表示（原始标量、正弦-余弦）与欧氏流匹配结合时，存在不连续性、无法保持圆形流形等问题，导致关节角解码错误。</li><li>目标：满足三个设计准则——连续表示、与圆形几何一致、生成过程保持流形。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>明确关节角生成的三个设计准则，并指出原始标量表示和正弦-余弦表示在欧氏流匹配中的各自局限。</li><li>提出 <strong>AngularFM</strong>，学习关节圆上的角速度场，通过旋转积分保持单位圆约束，并引入以当前关节角为锚点的源分布。</li><li>构建了一个包含 <strong>7 个旋转敏感操作任务</strong>、共 <strong>2,800 条演示</strong> 的专项测试套件。</li><li>在 <strong>LIBERO</strong>、<strong>RoboTwin 2.0</strong> 及真实机器人任务上验证 AngularFM 的有效性，并在真实世界六项任务中优于基线。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用正弦-余弦编码将关节角映射为 \( \mathbb{S}^1 \) 上的相位，保留连续表示。</li><li>将平面速度场替换为标量角速度场，只允许切向运动，去除径向分量，从而保持单位圆约束。</li><li>以当前关节角为中心，添加高斯角度噪声，构造 <strong>状态锚定源分布</strong>，使生成过程与机器人当前构型相关。</li><li>训练时沿最短圆弧构造条件路径，用 <strong>atan2</strong> 计算最短角位移，并匹配角速度目标。</li><li>采样时使用旋转矩阵 \( R(\beta)=e^{\beta K} \) 进行积分，确保所有中间状态始终在圆上。</li><li>通过 <strong>顺序相位提升</strong> 将生成的相位重构为连续的实际关节位置目标。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong> 仿真基准</li><li><strong>RoboTwin 2.0</strong> 全量 50 任务基准</li><li>自建 <strong>旋转敏感任务套件</strong>：7 个任务、2,800 条演示，基于 RoboTwin 2.0</li><li>真实机器人实验：<strong>Franka FR3</strong> 和 <strong>AgileX Cobot Magic</strong>，共六项任务</li><li>基线使用相同策略主干、训练数据和训练预算；论文正文未披露具体模型参数量和 GPU 训练资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：LIBERO、RoboTwin 2.0、旋转敏感任务套件及真实机器人场景</li><li>主要评估指标：任务成功率</li><li>在旋转敏感任务套件上，AngularFM 在多个训练种子和场景集上成功率高于原始标量和正弦-余弦基线</li><li>在 LIBERO 和 RoboTwin 2.0 全量任务上取得较高成功率</li><li>在真实世界六项任务中优于基线</li><li>消融实验表明状态锚定源分布和角度噪声精度对性能有显著影响</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.35793/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Mem-TTT: Plug-in Memory for Pretrained VLAs via Recall-Supervised Test-Time Training</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35694/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Focus and Follow: Action-Guided Patch Allocation with Temporal Priors for Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

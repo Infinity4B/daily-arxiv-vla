@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Beyond Global Instructions: Stage-Aware Coordination for Long-Horizon VLA Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对长时程视觉-语言-动作（VLA）机器人操作可靠性下降问题，通过实验揭示预训练 VLA 在任务子任务数量增加时成功率急剧下降的现象 核心目标是设计一个轻量级阶段管理器，在不修改冻结的 VLA 权重的前提下，显式协调多阶段任务的执行 论文识别并解决两大耦合瓶颈：何时切换阶段（验证当前阶段完成与下一阶段就绪）及如何切换阶段（在不干扰预训练执行器动作生成的条件下传递阶段信息）" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.37013">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-27">2026-11-27</time></p>
+        <h1 class="article-title">Beyond Global Instructions: Stage-Aware Coordination for Long-Horizon VLA Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.37013" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.37013" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对长时程视觉-语言-动作（VLA）机器人操作可靠性下降问题，通过实验揭示预训练 VLA 在任务子任务数量增加时成功率急剧下降的现象</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Beyond Global Instructions: Stage-Aware Coordination for Long-Horizon VLA Manipulation</p>
+</div></figure>
+        <p class="article-unit">论文未明确列出作者所属机构（作者：Jingwei Zhang, Xiangrong Sun, Lu Z…</p>
+        <ul class="article-facts"><li>arXiv 2611.37013</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文未明确列出作者所属机构（作者：<strong>Jingwei Zhang</strong>, <strong>Xiangrong Sun</strong>, <strong>Lu Zhang</strong>, <strong>Zhi-yong Liu</strong>）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>长时程视觉-语言-动作（VLA）机器人操作</strong>可靠性下降问题，通过实验揭示预训练 VLA 在任务子任务数量增加时成功率急剧下降的现象</li><li>核心目标是设计一个<strong>轻量级阶段管理器</strong>，在不修改冻结的 VLA 权重的前提下，显式协调多阶段任务的执行</li><li>论文识别并解决两大耦合瓶颈：<strong>何时切换阶段</strong>（验证当前阶段完成与下一阶段就绪）及<strong>如何切换阶段</strong>（在不干扰预训练执行器动作生成的条件下传递阶段信息）</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>现象观察</strong>：发现预训练 VLA 在长任务组合上的性能显著退化，表明端到端隐式阶段协调存在局限</li><li><strong>问题识别与提出</strong>：将长时程操作分解为阶段转换验证（when）和执行器兼容条件化（how）两个子问题，并提出一个保持 VLA 权重冻结的轻量级阶段管理器</li><li><strong>方法验证</strong>：在 3 个 VLA 模型和 2 个仿真基准上验证有效性，显著提升长任务成功率（例如 GR00T N1.5 从 11.67% 提升至 23.00%）</li><li><strong>机制分析</strong>：通过表示分析和消融实验，证明阶段嵌入可增强阶段判别性特征，且事件触发融合能减少 VLM 调用次数（降低 76.5%）同时提升成功率</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>阶段表示</strong>：使用 LLM 规划器（如 <strong>Llama 3.1</strong>）离线生成阶段记录，每个阶段包含描述、启动条件、完成条件和执行预算</li><li><strong>“何时切换”——事件触发验证</strong>：采用快-慢架构，快监控器由<strong>执行状态头（ESH）</strong>（基于视觉和机器人状态预测阶段进度、成功或重试）与<strong>时序动作差异（TAD）</strong>（检测动作预测突变）组成，两者融合后触发 <strong>VLM 语义验证</strong>（<strong>Qwen3-VL-8B-Instruct</strong>）以确认当前阶段完成和下一阶段就绪</li><li><strong>“如何切换”——阶段条件接口</strong>：提供两级兼容方案；默认使用<strong>上下文保持提示（LAN）</strong>，将活跃阶段描述附加到完整任务指令；对于提示敏感的 VLA（如 <strong>XR-1</strong>），采用<strong>零初始化 Stage-AdaLN 适配器（EMB）</strong>，通过特征级调制注入阶段嵌入，保持语言输入不变</li><li><strong>训练策略</strong>：仅在阶段分割的演示数据上训练 ESH（约 4.5M 参数）和可选的 Stage-AdaLN 适配器（约 5.2M 参数，少于 VLA 的 0.2%），VLA 骨干权重完全冻结</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：<strong>RoboCasa365</strong>（复合已见任务：6 个任务；复合未见任务：5 个任务）、<strong>RoboTwin 2.0</strong>（5 个任务）</li><li><strong>模型</strong>：<strong>GR00T N1.5</strong>、<strong>XR-1</strong>、<strong>π0.5</strong>（均为预训练 VLA，保持冻结）</li><li><strong>辅助模型</strong>：<strong>Llama 3.1</strong>（阶段规划）、<strong>Qwen3-VL-8B-Instruct</strong>（VLM 语义验证）</li><li><strong>训练资源</strong>：论文未明确说明 GPU/TPU 等训练硬件；仅提及 ESH 和适配器参数规模较小，所有训练仅在阶段分割的仿真演示上进行</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：仿真基准 <strong>RoboCasa365</strong> 和 <strong>RoboTwin 2.0</strong>，每个任务固定 50 个 episode</li><li><strong>主要指标</strong>：任务成功率（SR %）</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 在 RoboCasa365 复合已见任务（≥6 个子任务）上：<strong>GR00T N1.5</strong> 成功率从 11.67% 提升至 23.00%；<strong>XR-1</strong> 从 36.33% 提升至 40.00%</p>
+<p> - 在 RoboTwin 2.0（5 个任务）上：<strong>π0.5</strong> 成功率从 58.00% 提升至 67.60%，超过 oracle 阶段转换（62.00%）</p>
+<p> - 在复合未见任务（≥4 个子任务）上：<strong>GR00T N1.5</strong> 从 16.80% 提升至 22.40%，但与 oracle 上限（48.40%）仍有差距</p>
+<p> - 消融实验表明：同时使用 ESH 和 TAD 并触发 VLM 验证效果最佳，平均 VLM 调用次数由固定步长方法的 35.25 次降至 8.28 次（减少 76.5%）；移除任一组件或忽略下一阶段就绪验证均导致成功率下降</p>
+<p> - 阶段条件接口消融显示：GR00T N1.5 在 oracle 转换下，上下文保持提示（26.33%）优于子任务单独提示（7.67%）；XR-1 对语言提示敏感，使用 EMB 适配器（43.33%）远优于语言提示（14.00%）</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.37025/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Predicting Body-Part Engagement for Humanoid Loco-Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36926/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">GroundedDream: Aligning Physical Dynamics in World Models for Policy Optimization</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

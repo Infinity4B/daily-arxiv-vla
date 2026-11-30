@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mem-TTT: Plug-in Memory for Pretrained VLAs via Recall-Supervised Test-Time Training - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 Mem-TTT，一种用于预训练 VLA（视觉-语言-动作） 策略的即插即用、自监督多模态记忆库，通过 测试时训练（TTT） 为机器人提供情景记忆。 解决现有 VLA 和单层 TTT 方法在长时程操控任务中容易覆盖早期视觉线索、记忆保持缺乏监督、优化速度慢的问题；面向遮挡、事件计数、延迟参考等需要长期历史记忆的任务。 核心思路是将记忆学习与策略控制解耦，用 基于时间戳的回忆监督 从原始演示中训练层次化压缩的记忆银行，实现精确离线因果缓存并大幅加速策略优化。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.35793">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">Mem-TTT: Plug-in Memory for Pretrained VLAs via Recall-Supervised Test-Time Training</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.35793" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.35793" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 Mem-TTT，一种用于预训练 VLA（视觉-语言-动作） 策略的即插即用、自监督多模态记忆库，通过 测试时训练（TTT） 为机器人提供情景记忆。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">Mem-TTT: Plug-in Memory for Pretrained VLAs via Recall-Supervised Test-Time Training</p>
+</div></figure>
+        <p class="article-unit">论文 HTML 片段未完整列出作者所属机构；从通讯邮箱 zhijied@sjtu.edu.cn 可推断…</p>
+        <ul class="article-facts"><li>arXiv 2611.35793</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文 HTML 片段未完整列出作者所属机构；从通讯邮箱 <strong>zhijied@sjtu.edu.cn</strong> 可推断至少一位作者隶属于 <strong>上海交通大学（SJTU）</strong>。</li><li>完整作者机构信息需参见论文原始作者列表（所提供的 HTML 片段中未包含该部分）。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>Mem-TTT</strong>，一种用于预训练 <strong>VLA（视觉-语言-动作）</strong> 策略的即插即用、自监督多模态记忆库，通过 <strong>测试时训练（TTT）</strong> 为机器人提供情景记忆。</li><li>解决现有 VLA 和单层 TTT 方法在长时程操控任务中容易覆盖早期视觉线索、记忆保持缺乏监督、优化速度慢的问题；面向遮挡、事件计数、延迟参考等需要长期历史记忆的任务。</li><li>核心思路是将记忆学习与策略控制解耦，用 <strong>基于时间戳的回忆监督</strong> 从原始演示中训练层次化压缩的记忆银行，实现精确离线因果缓存并大幅加速策略优化。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>层次化压缩多模态 TTT 记忆库</strong>：有界 Short 快权重编码器与位置对齐的递归 Long 合并，以对数深度压缩短程与长程视觉/动作历史。</li><li><strong>解耦回忆训练与因果缓存</strong>：在原始演示上使用自监督时间戳回忆，无需外部教师模型或记忆特定标注，实现精确离线因果缓存和 <strong>7.1 倍</strong> 更快的策略优化步。</li><li><strong>即插即用 VLA 记忆接口</strong>：通过近零初始化门控适配器将多尺度视觉/动作摘要注入 <strong>GR00T N1.7</strong> 和 <strong>π0.5</strong> 等 VLA，VLM 保持冻结，在仿真与真实硬件上得到验证。</li><li><strong>理论分析</strong>：提供写链敏感度、树深度增益和前缀相关性等诊断（命题 1、2），揭示单层 TTT 的瓶颈并指导记忆库设计。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>递归 TTT 记忆库</strong>：将观测写入有界 Short 快权重 MLP（写预算 K=4），再利用共享 Long 合并写入器递归折叠为层次树（Short-4、Long-16、Long-64），更新深度为对数级。</li><li><strong>并行双流</strong>：视觉流复用冻结 VLM 的 patch 特征，池化到空间网格（4×4，16 个 cell）并加学到的空间锚点；动作流投影已执行动作块并用视觉上下文调制。</li><li><strong>自监督回忆训练</strong>：Stage 1 训练 Short 写入器，通过交叉注意力解码器按时间戳和空间位置查询摘要，重建过去视觉特征（中值池化）和动作块；Stage 2 训练 Long 合并写入器，损失包括重建、对齐和历史回忆（L_recon + L_align + L_hist）。</li><li><strong>因果缓存与 VLA 适配</strong>：冻结回忆训练的写入器后，记忆变为确定性因果算子，离线一次性缓存记忆张量；Stage 3 仅微调动作专家和近零初始化门控适配器（GR00T 的 DiT block 中加注意力 logit bias，π0.5 的 action-expert block 中加 RMSNorm 尺度/偏移残差）。</li><li>在线执行采用严格 <strong>先读后写</strong> 规则和 Lazy frontier 调度，以保持最近细粒度摘要并控制计算成本。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>RMBench</strong>（基于 RoboTwin，9 个任务，每个 50 条演示）和 <strong>RoboMME</strong>（16 个任务，共 1600 条演示，四个套件）。</li><li>真实机器人：<strong>双臂 7 自由度</strong> 机械臂 + <strong>五指高自由度灵巧手</strong>，四类记忆依赖任务。</li><li>VLA 骨干：<strong>GR00T N1.7</strong>（GR00T N1 架构）与 <strong>π0.5</strong>（Gemma 动作专家）；VLM 冻结。</li><li>记忆库配置：写预算 K=4，空间网格 M=16，宽度 n=256、n_L=512、n_a=128、n_y=128，VLM 特征维度 d_vl=2048；仿真中写间隔 Δw=5 步，硬件为 40 步 chunk。</li><li>训练资源：给定片段未明确列出 GPU 型号；训练步数 40k，批量大小 256；缓存训练在 batch 256 下避免联合 BPTT 显存溢出，峰值 GPU 内存降低 35.5%。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RMBench</strong>（GR00T N1.7）：成功率从无记忆基线 <strong>23.4%</strong> 提升至 <strong>79.9% ± 1.3%</strong>（三次运行）；在 1800 次未见场景切分测试中达 79.5%。</li><li><strong>RoboMME</strong>（π0.5）：成功率从 <strong>18.3%</strong> 提升至 <strong>34.7%</strong>，超过该基准端到端 TTT 基线 <strong>12.7</strong> 个百分点。</li><li><strong>真实机器人</strong>：四任务平均成功率从 <strong>33.5%</strong> 提升至 <strong>77.8%</strong>，提升 25–55 个百分点。</li><li><strong>消融</strong>：仅有 Short-4 的 TTT 在 RMBench 上为 30.1%；Mem-TTT 在遮挡、重排、排序等六个任务上至少 98%。</li><li><strong>系统效率</strong>：与联合记忆-策略反向传播相比，缓存因果训练使策略优化步快 <strong>7.1 倍</strong>（64 次写入），峰值 GPU 内存降低 <strong>35.5%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.35840/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Anchoring Attention in Clutter: Mask-Guided Latent Distillation for Vision-Language-Action Towards Dexterous Grasping</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35721/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">AngularFM: Flow Matching on Joint Circles for Robot Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

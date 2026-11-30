@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Do Inference Optimisations Survive the Closed Loop? A Cross-Layer Time-Budget Analysis of SmolVLA with Jetson Orin Nano Inference - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究视觉-语言-动作（VLA）策略的推理优化在闭环部署中是否仍然有效，核心问题是优化收益能否在组件、策略调用、远程请求和闭环任务这四个逐层扩展的测量边界下存活。 使用一个预训练 SmolVLA 检查点，在 NVIDIA Jetson Orin Nano 上执行策略推理，PC 保留 MuJoCo 仿真、渲染和评估，构建 硬件在环（HIL） 闭环系统。 通过固定推理调度、权重后训练量化（PTQ）、TensorRT 连接器和 CUDA Graph 等优化手段，分析优化收益从组件到完整策略再到闭环任务的转移与衰减情况。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36267">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">Do Inference Optimisations Survive the Closed Loop? A Cross-Layer Time-Budget Analysis of SmolVLA with Jetson Orin Nano Inference</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36267" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36267" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究视觉-语言-动作（VLA）策略的推理优化在闭环部署中是否仍然有效，核心问题是优化收益能否在组件、策略调用、远程请求和闭环任务这四个逐层扩展的测量边界下存活。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">Do Inference Optimisations Survive the Closed Loop? A Cross-Layer Time-Budget Analysis of SmolVLA with Jetson Orin Nano Inference</p>
+</div></figure>
+        <p class="article-unit">作者所属机构为 英国布里斯托大学电气、电子与机械工程学院（School of Electrical…</p>
+        <ul class="article-facts"><li>arXiv 2611.36267</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者所属机构为 <strong>英国布里斯托大学电气、电子与机械工程学院</strong>（School of Electrical, Electronic and Mechanical Engineering, University of Bristol, United Kingdom）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究视觉-语言-动作（VLA）策略的推理优化在闭环部署中是否仍然有效，核心问题是优化收益能否在组件、策略调用、远程请求和闭环任务这四个逐层扩展的测量边界下存活。</li><li>使用一个预训练 <strong>SmolVLA</strong> 检查点，在 <strong>NVIDIA Jetson Orin Nano</strong> 上执行策略推理，PC 保留 MuJoCo 仿真、渲染和评估，构建 <strong>硬件在环（HIL）</strong> 闭环系统。</li><li>通过固定推理调度、权重后训练量化（PTQ）、TensorRT 连接器和 CUDA Graph 等优化手段，分析优化收益从组件到完整策略再到闭环任务的转移与衰减情况。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出一种<strong>边界感知的评估方法</strong>，明确区分组件、策略调用、远程请求和闭环 episode 四个测量边界，避免将组件级加速误认为闭环收益。</li><li>识别出实用固定调度操作点 <strong>(N,E,H)=(2,20,20)</strong>，相对发布设置将 PC 本地平均 episode 时间从 90.8 秒降至 28.5 秒（降低 68.6%），且与基线成功率区间重叠。</li><li>证明<strong>权重后训练量化（PTQ）</strong>在存储参数和峰值内存上带来显著节省（最多降低 35.3% / 25.0%），但在 Jetson HIL 上未能产生延迟优势，且优化排序随测量边界改变。</li><li>通过 <strong>TensorRT 连接器</strong>部分恢复语言 INT8 策略延迟（3.1%），但仍比 FP16 完整策略慢 3.5%，揭示组件增益向全策略集成的转移存在约束。</li><li>引入<strong>请求级时间预算的反事实重放</strong>，展示不同量化配置在严格截止时间（如 1 秒）下的覆盖差异，例如混合 4/8-bit 在 20 Hz 下 0/423 请求满足预算，而 FP16 覆盖 395/395。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用固定推理调度参数 <strong>(N,E,H)</strong>：N 为流匹配细化步数、E 为执行动作前缀、H 为预测动作水平，在 PC 本地对 LIBERO-Spatial 任务进行系统扫描。</li><li>实施<strong>逐组件权重后训练量化（PTQ）</strong>，对视觉编码器、连接器和文本变换器等线性层进行分组对称绝对最大值量化，权重在每次前向传播时反量化后执行浮点线性运算，不涉及校准或重训练。</li><li>构建 <strong>PC–Jetson 硬件在环（HIL）</strong> 路由：PC 负责仿真、渲染和评估，通过 HTTP/JSON 向 Jetson Orin Nano 发送观测、指令和机器人状态，获取动作块后执行。</li><li>对固定形状组件分别进行 <strong>TensorRT 引擎</strong>基准测试和 <strong>CUDA Graph 回放</strong>对比，记录 CUDA 事件延迟与同步墙钟时间，区分组件级与全策略级测量。</li><li>采用描述性时间会计：将 HIL 中每个 episode 的总时长分解为远程请求时间和其他残差项；同时利用请求级预算重放，将轮次时间与假设执行频率 f 下的预算 E/f 比较，评估无停顿覆盖率。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO-Spatial</strong> 基准，共 10 个任务，每任务 5 个 episode，每个闭环配置共计 50 个 episode。</li><li>模型为预训练检查点 <strong>HuggingFaceVLA/smolvla_libero</strong>（修订版 6721902bc4d61e50a3bfdb11dfb4cb626f05d102），未进行任何重训练或微调。</li><li>推理硬件为 <strong>NVIDIA Jetson Orin Nano</strong>（L4T R36.4.4），软件栈包括 Python 3.12.7、LeRobot 0.6.1、HF-LIBERO 0.1.4、MuJoCo 3.3.2（EGL 渲染）。</li><li>论文未披露模型参数量；主要资源指标为存储参数大小、峰值 GPU 分配、策略推理延迟和 episode 时间。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境包括 <strong>PC 本地闭合回路</strong>和 <strong>Jetson 托管 HIL</strong> 路线；指标涵盖任务成功率（Wilson 95% 区间）、平均 episode 时间、策略推理延迟、存储参数大小和峰值内存分配。</li><li>固定调度：<strong>(2,20,20)</strong> 将 PC 本地平均 episode 时间从 90.8 秒降至 28.5 秒（降低 68.6%），成功率 78% vs 72%，Wilson 区间重叠，且优于其他固定设置。</li><li>PTQ 结果：存储参数最多降低 35.3%（混合 4/8-bit），峰值分配最多降低 25.0%；但在 Jetson HIL 上 FP16 平均推理延迟最低（825.1 ms），所有量化配置均更慢（881.8–1012.5 ms），且成功点估计区间重叠。</li><li>TensorRT 连接器：相对语言 INT8 降低 3.1% 平均推理延迟（881.8→854.2 ms），但仍比 FP16 完整策略基线慢 3.5%；三个配置的成功率 72%、80%、76% 重叠。</li><li>请求级分析：策略推理占平均请求延迟的 96.1–96.8%；远程完成的请求仅占平均 episode 持续时间的 18.7–22.7%，残留时间未被进一步分解。</li><li>反事实预算重放：在 <strong>E=20</strong> 和 5/10/20 Hz 假设频率下，FP16 覆盖所有保留请求（395/395），而混合 4/8-bit 在 20 Hz（1 秒预算）下覆盖 0/423，显示严格请求预算对量化配置的强烈区分作用。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36356/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ChangeWAM: Bidirectional Change Guidance for World-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36260/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">HuScale: Scalable Task-Level Data Generation for Humanoid Loco-Manipulation with KeypointVLA</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

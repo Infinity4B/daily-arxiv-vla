@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>What Transfers from Judging Grasps? Graded Action Assessment as Pre-Training for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Action Assessment Pre-Training (AAPT)，一种评估式预训练目标，训练视觉语言模型（VLM）判断场景中候选抓取动作的物理可行性，并生成分级可行性分数 核心问题是：现有描述性（如视觉问答）和预测性（如未来帧或动作预测）预训练目标对下游视觉-语言-动作（VLA）策略的收益有限 论文假设评估式目标——比较并排序附近候选动作——能更好地迁移到操纵策略，因为操纵策略需要区分毫米/度级别的接触几何差异" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.35161">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-25">2026-11-25</time></p>
+        <h1 class="article-title">What Transfers from Judging Grasps? Graded Action Assessment as Pre-Training for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.35161" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.35161" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Action Assessment Pre-Training (AAPT)，一种评估式预训练目标，训练视觉语言模型（VLM）判断场景中候选抓取动作的物理可行性，并生成分级可行性分数</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">What Transfers from Judging Grasps? Graded Action Assessment as Pre-Training for Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">Amazon AGI</p>
+        <ul class="article-facts"><li>arXiv 2611.35161</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Amazon AGI</strong></li><li>作者：<strong>Jayaraman J. Thiagarajan</strong>、<strong>Rushil Anirudh</strong>、<strong>Bharathan Balaji</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Action Assessment Pre-Training (AAPT)</strong>，一种评估式预训练目标，训练视觉语言模型（VLM）判断场景中候选抓取动作的物理可行性，并生成分级可行性分数</li><li>核心问题是：现有描述性（如视觉问答）和预测性（如未来帧或动作预测）预训练目标对下游视觉-语言-动作（VLA）策略的收益有限</li><li>论文假设评估式目标——比较并排序附近候选动作——能更好地迁移到操纵策略，因为操纵策略需要区分毫米/度级别的接触几何差异</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>AAPT</strong>：给定场景和候选抓取（6-DoF 位姿 + 夹爪宽度），VLM 先生成物理推理轨迹，再输出分级可行性分数，预训练后仅迁移 backbone 权重初始化策略</li><li>构建了一套受控分析框架，包括同数据预测控制、配对种子对比、计算量匹配控制和独立的轨迹/分数洗牌实验，证明<strong>候选对齐的分级排序</strong>是关键迁移信号</li><li>在 <strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>CALVIN</strong> 和 <strong>SimplerEnv</strong> 四个基准上验证 AAPT 的迁移效果，在 <strong>VLM4VLA</strong>（极简）和 <strong>ACoT-VLA</strong>（强）两种 VLA 流水线上均取得提升</li><li>展示了 AAPT 在视角/传感器扰动、非抓取任务、长时程任务和稀缺演示数据下增益更大，且预训练模型的物理轨迹在 <strong>82%</strong> 的字段上与真值一致</li><li>通过仿真抓取执行验证了分级几何奖励 <strong>r^gt</strong> 与经验抓取成功率单调相关（AUC 0.89）</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>候选集生成</strong>：围绕 HouseCat6D 和 GraspNet-1Billion 中的标注成功抓取，合成从近失败到明显失败的分级候选集，每个训练集包含 20 个候选（1 个成功 + 4 个噪声级别 + 15 个失败）</li><li><strong>分级奖励</strong>：使用 SE(3) 距离（旋转角 + 平移）度量候选到最近成功抓取的距离，通过 <code>r^gt = 1/(1 + d_min/d̃)</code> 得到几何分级目标</li><li><strong>物理推理轨迹</strong>：离线由确定性脚手架（基于物体网格和位姿计算形状类别、延伸度、接近方向、接触位置、夹爪配合等）生成，再由 <strong>Qwen3-VL-8B</strong> 重写为简洁文本 <code>z_phys</code></li><li><strong>两阶段训练</strong>：Stage 1 用 SFT 校准分数（一个 epoch），Stage 2 用 <strong>GRPO</strong> 和成对排序奖励（基于 Thurstone-Gaussian 模型）优化附近候选的排序，使用 K=4 最近邻比较和混合奖励（排序 + 校准）</li><li><strong>迁移</strong>：丢弃评估接口，仅将 backbone 权重作为 VLM4VLA 或 ACoT-VLA 中策略的初始化，然后在下游演示数据上训练所有策略参数</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>预训练语料：<strong>HouseCat6D</strong> 和 <strong>GraspNet-1Billion</strong>，约 <strong>500K</strong> 示例</li><li>下游基准：<strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>CALVIN ABC→D</strong>、<strong>SimplerEnv</strong></li><li>模型：默认 backbone 为 <strong>Qwen3-VL-4B</strong>；物理轨迹教师模型为 <strong>Qwen3-VL-8B</strong></li><li>训练配置：Stage 1 学习率 5×10⁻⁶、batch size 32、1 epoch；Stage 2 学习率 3×10⁻⁶、500 GRPO steps、每候选 5 个 rollout</li><li>计算资源：论文未明确 GPU 类型，但进行了 GPU-hours 匹配的对比实验（如将 AAPT 的计算量用于更长时间的下游策略训练）</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估面向 unseen 场景（场景不重叠但物体重叠），使用成对排序准确率（chance 50%）和 Top-M 准确率，预测与真值排序一致的比例</li><li>主要评估指标：零样本 <strong>LIBERO-Plus</strong> 成功率（%）、<strong>CALVIN</strong> 平均完成链长度、<strong>LIBERO</strong> 多任务成功率、<strong>SimplerEnv</strong> 成功率</li><li>关键结果：AAPT 在 LIBERO-Plus 达到 <strong>88.8%</strong>，CALVIN ABC→D 达到 <strong>4.54</strong>；与 base 相比分别提高 <strong>+1.8%</strong> 和 <strong>+0.18</strong>（三个种子的平均值）</li><li>分级 SFT 优于碰撞稳定预测控制（+0.5% / +0.06），GRPO 排序奖励进一步增加（+0.7% / +0.09）</li><li>破坏候选与分数或轨迹的对齐会降低下游性能，完全打乱则低于无预训练基线</li><li>在相机和传感器扰动下、演示数据减半时增益最大；预训练模型自身轨迹在 82% 的物体姿态/几何依赖字段上匹配真值</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.35392/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Benchmarking Without Teaching: Unlearnable Robotic Demonstrations for Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35081/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">EponaX: Recipes for Training and Deploying World-Action Models in the Real World</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

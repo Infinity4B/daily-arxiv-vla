@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TrailBlazer-R: Speculative Decoding for Autoregressive Vision-Language-Action Models in Robotics - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对自回归视觉-语言-动作（VLA）模型在机器人操作中推理延迟高的问题，提出 TrailBlazer-R 近似推测解码框架 核心思路是利用轻量级草稿器提前生成候选动作路径，将七维动作预测分解为平移、旋转、抓取三个专门子任务，并通过并行目标验证加速推理 目标是在保持任务成功率基本不变的前提下，显著缩短端到端任务完成时间" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36064">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">TrailBlazer-R: Speculative Decoding for Autoregressive Vision-Language-Action Models in Robotics</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36064" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36064" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对自回归视觉-语言-动作（VLA）模型在机器人操作中推理延迟高的问题，提出 TrailBlazer-R 近似推测解码框架</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">TrailBlazer-R: Speculative Decoding for Autoregressive Vision-Language-Action Models in Robotics</p>
+</div></figure>
+        <p class="article-unit">City University of Hong Kong（作者：Haibo Hu、Nan Guan）</p>
+        <ul class="article-facts"><li>arXiv 2611.36064</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>City University of Hong Kong</strong>（作者：Haibo Hu、Nan Guan）</li><li><strong>Mohamed bin Zayed University of Artificial Intelligence</strong>（作者：Weilan Wang、Qiao Li、Chun Jason Xue）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>自回归视觉-语言-动作（VLA）模型</strong>在机器人操作中推理延迟高的问题，提出 <strong>TrailBlazer-R</strong> 近似推测解码框架</li><li>核心思路是利用轻量级草稿器提前生成候选动作路径，将七维动作预测分解为平移、旋转、抓取三个专门子任务，并通过并行目标验证加速推理</li><li>目标是在保持任务成功率基本不变的前提下，显著缩短端到端任务完成时间</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>TrailBlazer-R</strong> 框架，将七维动作起草简化为三个专门的非自回归草稿器（平移连续性、旋转连续性、抓取时机），使用目标模型生成的动作进行训练</li><li>开发<strong>联合并行生成</strong>与<strong>控制器感知接受</strong>机制，将独立草稿组件组装成完整动作序列，通过物理单位容差和夹持器状态一致性进行整体验证与接受</li><li>在 <strong>WorldVLA</strong> 和 <strong>RynnVLA-002</strong> 两个自回归 VLA 模型上，于四个 <strong>LIBERO</strong> 套件中实现 <strong>1.42–1.44 倍</strong>任务完成加速（NVIDIA L20 服务器），成功率损失平均不超过 0.2 个百分点</li><li>在 <strong>Jetson AGX Orin 64GB</strong> 边缘设备上实现 <strong>1.42–1.52 倍</strong>加速，验证了方法的边缘部署能力</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>训练阶段</strong>：冻结目标模型，收集其在 LIBERO 训练数据上的自回归生成动作作为监督标签，避免使用真实动作标签</li><li><strong>三重草稿</strong>：三个轻量级 Transformer 分别预测平移（x, y, z）、旋转（rx, ry, rz）和夹持器命令，通过时间步嵌入与维度嵌入查询实现非自回归并行输出</li><li><strong>联合并行生成</strong>：将三个草稿器的输出按时间步对齐组装成完整动作序列，利用推测解码的因果掩码特性，在一次目标模型前向传播中并行验证所有候选位置</li><li><strong>控制器感知验证</strong>：将草稿令牌和目标预测解码为控制器空间物理量（毫米、弧度、夹持器状态），分别应用平移/旋转容差和夹持器二元一致性检查，仅接受满足所有条件的完整动作前缀，被拒绝部分由目标模型贪婪生成恢复</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>LIBERO</strong> 基准的四个套件：<strong>Spatial、Object、Goal、Long</strong>，每套件 10 个任务，评估时每任务 50 次 rollout（共 2000 次）</li><li>目标模型：<strong>WorldVLA</strong>（自回归 VLA 模型）和 <strong>RynnVLA-002</strong>（性能更高的自回归 VLA 模型），两者均保持架构和参数不变</li><li>草稿模型：每个目标模型训练一组三个轻量级 Transformer（平移、旋转、抓取分支），参数独立</li><li>训练资源：四块 <strong>NVIDIA L20 GPU</strong> 服务器；边缘评估平台为 <strong>NVIDIA Jetson AGX Orin 64GB</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>LIBERO</strong> 仿真基准，在 <strong>NVIDIA L20</strong> 服务器（FP32/BF16）和 <strong>Jetson AGX Orin</strong> 边缘设备上测试</li><li>主要指标：端到端任务完成时间（成功回合平均）、任务成功率（LIBERO 完成标准）、加速比、动作接受率</li><li>在四个 LIBERO 套件上，<strong>WorldVLA</strong> 平均加速 <strong>1.44 倍</strong>（成功率 77.7%→77.6%），<strong>RynnVLA-002</strong> 平均加速 <strong>1.42 倍</strong>（成功率 93.2%→93.0%），接受率分别为 48.7% 和 45.1%</li><li><strong>LIBERO-Spatial</strong> 详细对比：TrailBlazer-R 实现 <strong>1.56 倍</strong>（WorldVLA）和 <strong>1.49 倍</strong>（RynnVLA-002）加速，成功率损失仅 0.2 和 0.8 个百分点，优于 PD-VLA（1.41/1.38）和 CEED-VLA（1.39/1.35）；DeeR-VLA 加速更高但成功率大幅下降（超过 20 个百分点）</li><li>接受阈值敏感性实验表明，默认 <strong>10mm/50mrad</strong> 配置在加速与成功率间取得最佳平衡；阈值放宽到 20mm/100mrad 时加速提高至 2.25–2.77 倍但成功率降至 71.3%–83.1%</li><li>边缘评估：在 Jetson AGX Orin 上对 LIBERO-Spatial 任务 0–3，WorldVLA 平均加速 <strong>1.42 倍</strong>，RynnVLA-002 平均 <strong>1.52 倍</strong>，成功次数变化极小（最多 1/10 差异）</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36143/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Grasping in the Dark with In-Hand Proximity: Integrating and Verifying a New Modality in VLAs</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36009/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Speculative Action Generation for World Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

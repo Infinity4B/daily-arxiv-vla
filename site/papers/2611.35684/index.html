@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Boundary Fragility in Chunked Robot Manipulation and Post-Training - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究分块（chunked）机器人操作与后训练中的“边界脆弱性”，即多步动作块开环执行在物理接触边界和决策分支边界处集中失效，而在平滑运动区域仍保持收缩稳定。 现有方法通常统一缩短动作块长度或平均重叠预测，忽视了边界与平滑内部之间的差异；论文提出仅在关键边界处进行针对性干预，无需改变模型架构或进行大规模重训练。 从接近延迟、接触后摩擦探测、跨接触分支的模仿学习、到强化后训练的重试恢复，揭示并解决了一条完整的边界脆弱性链条。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.35684">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">Boundary Fragility in Chunked Robot Manipulation and Post-Training</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.35684" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.35684" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究分块（chunked）机器人操作与后训练中的“边界脆弱性”，即多步动作块开环执行在物理接触边界和决策分支边界处集中失效，而在平滑运动区域仍保持收缩稳定。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Boundary Fragility in Chunked Robot Manipulation and Post-Training</p>
+</div></figure>
+        <p class="article-unit">作者 Qiancheng Zhou</p>
+        <ul class="article-facts"><li>arXiv 2611.35684</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者 <strong>Qiancheng Zhou</strong></li><li>所属机构：<strong>上海大学未来技术学院（School of Future Technology, Shanghai University）</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>分块（chunked）机器人操作与后训练中的“边界脆弱性”</strong>，即多步动作块开环执行在<strong>物理接触边界</strong>和<strong>决策分支边界</strong>处集中失效，而在平滑运动区域仍保持收缩稳定。</li><li>现有方法通常统一缩短动作块长度或平均重叠预测，忽视了边界与平滑内部之间的差异；论文提出仅在关键边界处进行针对性干预，无需改变模型架构或进行大规模重训练。</li><li>从<strong>接近延迟、接触后摩擦探测、跨接触分支的模仿学习、到强化后训练的重试恢复</strong>，揭示并解决了一条完整的边界脆弱性链条。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>物理接触边界与探测边界</strong>方法：通过周期 Floquet 稳定性界限和曲面自锁几何约束，将异步抓取完成率从 <strong>41.4%</strong> 提升至 <strong>90.6%</strong>，峰值接触力从 <strong>452.9 N</strong> 降至 <strong>183.6 N</strong>。</li><li>针对<strong>接触后未知关节摩擦</strong>，提出基于柔性指垫死区（pad-compliance deadband）的在线 Wald 序贯概率比检验（SPRT）与闭锁撤回策略，在 <strong>800</strong> 次铰接关节 rollout 中平均 <strong>3.4</strong> 步内分辨未知摩擦。</li><li>在<strong>跨接触后分支的模仿学习</strong>中，证明未掩码 L1 回归会塌缩到多数分支，并提出因果边界截断 + 条件流匹配 + 接触重规划，将卡滞恢复率从 <strong>35.0%</strong> 提升至 <strong>88.3%</strong>，同时不影响非分支任务。</li><li>在<strong>强化后训练</strong>中，发现结果奖励主要收窄“开环分支选择”，而非破坏分支内部执行；通过将开环段交还给预 RL 策略实现<strong>零重训练重试恢复</strong>，将 7B VLA 的 3D 走廊覆盖率从 <strong>0.227</strong> 恢复至 <strong>0.342</strong>，并保持 <strong>0.675</strong> 的单次准确率。</li><li>提出并发布 <strong>LIBERO-SelfTest</strong> 基准，覆盖全部 <strong>130</strong> 个 LIBERO 任务、<strong>1,040</strong> 个经过回放验证的通过与恢复片段。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>延迟稳定性与曲面自锁</strong>：将分块执行中的观测延迟建模为周期锯齿延迟，利用 Floquet 收缩因子判断稳定性；采用基于速度比的当前位姿与入队位姿混合控制，避免终端接触对齐时的过冲与滑移。</li><li><strong>曲面接触自锁圆</strong>：根据曲面局部壁角与摩擦系数，推导垂直弹射力公式，识别自锁半径，确保夹爪接触点落在自锁区内。</li><li><strong>接触后摩擦探测</strong>：发现柔性指垫压缩产生约 <strong>0.10 s</strong> 的零信息死区；在死区之后使用 Wald SPRT 在线累积位移证据，区分低摩擦与高摩擦关节状态，并结合闭锁触发目标撤回以避免刚性碰撞。</li><li><strong>因果边界截断与条件流匹配</strong>：仅对包含反馈边界的分块进行因果掩码/截断，避免回归目标跨分支塌缩；结合条件流匹配和接触触发重规划，恢复被阻断的恢复动作轨迹。</li><li><strong>强化后训练的开环边界局部化</strong>：分析两级 KL 正则梯度流，定位结果奖励对开环分支选择的收窄作用；将开环步骤切回预 RL 策略，恢复探索多样性而无需额外多样性奖励训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong> 作为主要操作基准，并在 <strong>MuJoCo 500 Hz</strong> 物理仿真中评估。</li><li>引入新基准 <strong>LIBERO-SelfTest</strong>，覆盖全部 <strong>130</strong> 个 LIBERO 任务、<strong>1,040</strong> 个回放验证的通过/恢复片段。</li><li>涉及模型包括离散技能 VLA <strong>QueST</strong>、连续回归 VLA <strong>OpenVLA-OFT（7.65B / 7B）</strong>、流匹配 VLA <strong>SmolVLA-450M</strong>。</li><li>论文未明确列出训练硬件（GPU/TPU 等）；实验主要在 <strong>500 Hz MuJoCo</strong> 闭环仿真和异步控制环境中完成。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：MuJoCo 500 Hz 闭环仿真，覆盖 LIBERO 多套件；包含多组延迟、摩擦等级、曲面曲率与异步扰动审计。</li><li><strong>延迟执行</strong>：在 200 ms 延迟下，周期性增益阻尼使 QueST 恢复至 <strong>93.0%</strong>，SmolVLA 提升至 <strong>40.0%</strong>（结合前缀跳步可达 <strong>46.2%</strong>）；300 ms 组合策略在 SmolVLA 上达 <strong>75.8%</strong>、OpenVLA-OFT 上达 <strong>92.0%</strong>。</li><li><strong>接触与探测</strong>：曲面自锁圆公式在 <strong>576</strong> 次控制试验中 MAE 仅 <strong>0.46 mm</strong>；结合探测与撤回，摩擦分类准确率达 <strong>86.9%</strong>，平均探测步数 <strong>3.39</strong>，峰值力 <strong>183.6 N</strong>。</li><li><strong>模仿学习分支恢复</strong>：卡滞恢复从 <strong>35.0%</strong> 提升至 <strong>88.3%</strong>，单物理非分支任务无显著变化；预训练 SmolVLA-450M 的延迟闩锁恢复通过位移门控前缀对齐得到恢复。</li><li><strong>强化后训练重试</strong>：开环交接恢复 7B VLA 覆盖率至 <strong>0.342</strong>（准确率 <strong>0.675</strong>）；200 ms 闭环节拍下卡滞子目标重试完成率从 <strong>20.0%</strong> 提升至 <strong>78.0%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.35690/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Endogenous and Exogenous Memory for World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.35609/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SeGo-WAM: Does Action Need Appearance? Semantics and Geometry Suffice</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

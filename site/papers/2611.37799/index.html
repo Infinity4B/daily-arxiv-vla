@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Beyond Decoupled Control: Rethinking Whole-Body Navigation for Humanoid Robots - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 HumiAct 统一框架，解决人形机器人导航与操作解耦导致的全身协调不足问题，实现感知、移动和物理交互的一体化。 针对视觉依赖困境（vision dependence dilemma）：相机反馈有助于保持路径，但图像外观变化会显著降低性能，表明策略过度依赖场景特定视觉线索。 通过跨异构机器人轨迹学习动作条件运动先验，并引入 潜在动作引导（Latent Action Guidance, LAG），在不增加推理开销的情况下减少外观敏感性。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.37799">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-27">2026-11-27</time></p>
+        <h1 class="article-title">Beyond Decoupled Control: Rethinking Whole-Body Navigation for Humanoid Robots</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.37799" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.37799" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 HumiAct 统一框架，解决人形机器人导航与操作解耦导致的全身协调不足问题，实现感知、移动和物理交互的一体化。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2611.37799.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2611.37799.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2611.37799.webp" alt="Beyond Decoupled Control: Rethinking Whole-Body Navigation for Humanoid Robots 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">中国科学技术大学（University of Science and Technology of Ch…</p>
+        <ul class="article-facts"><li>arXiv 2611.37799</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>中国科学技术大学（<strong>University of Science and Technology of China</strong>）</li><li>荣耀（<strong>Honor</strong>）</li><li>北京航空航天大学（<strong>Beihang University</strong>）</li><li>北京科技大学（<strong>University of Science and Technology Beijing</strong>）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>HumiAct</strong> 统一框架，解决人形机器人导航与操作解耦导致的全身协调不足问题，实现感知、移动和物理交互的一体化。</li><li>针对视觉依赖困境（vision dependence dilemma）：相机反馈有助于保持路径，但图像外观变化会显著降低性能，表明策略过度依赖场景特定视觉线索。</li><li>通过跨异构机器人轨迹学习动作条件运动先验，并引入 <strong>潜在动作引导（Latent Action Guidance, LAG）</strong>，在不增加推理开销的情况下减少外观敏感性。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>统一人形机器人导航与交互智能体</strong>：HumiAct 将语言模型规划器、共享视觉-语言-动作（VLA）策略和全身控制器耦合，使导航、操作及其过渡由同一具身智能体产生。</li><li><strong>面向视觉控制的动作中心引导</strong>：识别视觉依赖困境并提出 LAG，将从异构轨迹学到的运动先验迁移到共享 VLA 策略，降低对场景特定外观的依赖。</li><li><strong>数据到机器人生态系统</strong>：构建跨异构数据、物理仿真室内工作空间和真实人形机器人部署的完整训练与评估流水线，采用配对路线协议隔离策略、规划器和视觉输入的影响。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>三层全身控制架构</strong>：语言模型规划器将长程指令分解为短语言子任务；共享 VLA 策略基于当前子任务、RGB 观察和本体感觉预测 30 步全身动作块；低层全身控制器在 50 Hz 跟踪动作并保持平衡。</li><li><strong>UniAct 统一动作语义</strong>：将不同机器人轨迹映射到五种共享行为（前进、后退、左转、右转、操作），使视觉过渡在所有实施例上具有相同动作含义，仅用于预测学习。</li><li><strong>V-JEPA-AC 预测先验</strong>：基于冻结的 V-JEPA 2 编码器，训练因果预测器在五种行为条件下预测未来视觉特征，通过教师强制和自回归 rollout 监督，捕捉任务相关几何和自身运动。</li><li><strong>LAG 蒸馏</strong>：冻结教师提供当前特征和预测未来特征，通过注意力池化获得紧凑目标，将 VLA 骨干的辅助 token 表征以余弦距离对齐，随后仅用全身演示进行微调，推理时丢弃教师和辅助模块，不增加推理成本。</li><li><strong>训练流程</strong>：基于 <strong>GR00T</strong> 架构和 flow matching；分阶段训练预测器（5k 步）、LAG 对齐（32-token）和全身微调（200k 步，batch 96），全部在 BF16 精度下进行。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>跨实施例数据集</strong>：Galaxea R1 Lite/Pro（34,353 episodes）、AgiBotWorld A2D（142,069 episodes），以及自采人形机器人轨迹（1,962 episodes），总计约 178k episodes。</li><li><strong>全身演示</strong>：目标人形机器人共计 5,421 episodes，覆盖协调移动、物体操作和导航-交互。</li><li><strong>模型基础</strong>：共享 VLA 基于 <strong>GR00T</strong>，视觉编码器基于 <strong>V-JEPA 2</strong>，预测器为 24 层，自回归 rollout 步数 K=2。</li><li><strong>训练资源</strong>：16 张 <strong>NVIDIA H20 GPU</strong>，使用 BF16 精度训练。</li><li><strong>推理硬件</strong>：物理人形机器人部署使用 <strong>NVIDIA RTX 5000 Ada</strong>，以 10 Hz 推理并预测 30 步动作块，4 步 flow 积分。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：基于 <strong>Isaac Lab</strong> 和 PhysX 的物理仿真，包含重建的室内工作空间、障碍物和可操作物体；物理机器人部署在同一 33-DoF 人形平台（EATR-Stereo），带 37 维本体感觉。</li><li><strong>主要指标</strong>：成功率（SR）、按路径长度加权的成功率（SPL）、碰撞率（Coll.）、最大横向偏差、停滞路线数。</li><li><strong>直接导航</strong>：HumiAct 取得 86.7% SR 和 0.705 SPL，优于 GR00T 的 66.7% SR 和 0.517 SPL（标准 reset，15 条路线）。</li><li><strong>规划器引导导航</strong>：相同规划器下，HumiAct 在障碍路线上达到 53.3% SR 和 0.410 SPL，GR00T 为 33.3% SR 和 0.258 SPL。</li><li><strong>操作与导航-交互</strong>：操作任务 HumiAct 达到 36.0% SR，超过操作专家（32.0%）和 GR00T（33.0%）；导航+交互任务 HumiAct 到达交互区域 56.3%（18/32），完成 15.6%（5/32），GR00T 分别为 43.8% 和 6.3%。</li><li><strong>视觉鲁棒性</strong>：在五种标准图像损坏下，HumiAct 平均 SR 84.0%，GR00T† 80.0%，GR00T 77.3%；强散焦下 HumiAct 避免停滞，GR00T 出现 6 条停滞路线。</li><li><strong>物理验证</strong>：真实人形机器人成功展示统一导航与全身交互，验证系统从仿真到实物的迁移能力。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.37830/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Metric-VLA: Closing the Loop Between 3D Object Pose and Action</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.37735/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Reinforcement Learning for VLAs Requires Updating Only a Single Layer</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

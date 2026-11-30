@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>MotionMEM: Self-Supervised Motion Tokens as Memory for Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 MotionMEM，一种自监督运动记忆方法，用于增强视觉-语言-动作（VLA）策略对早期事件过程的记忆能力。 解决稀疏帧采样记忆丢失帧间变化、密集采样计算成本高的问题；通过在每个视频窗口学习一个运动 token，记录帧间发生的变化。 在 RoboMME 衍生的运动中心任务和通用记忆任务上验证，证明少量运动 token 优于大量帧 token，且学习方式对性能影响关键。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.36715">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-26">2026-11-26</time></p>
+        <h1 class="article-title">MotionMEM: Self-Supervised Motion Tokens as Memory for Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.36715" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.36715" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 MotionMEM，一种自监督运动记忆方法，用于增强视觉-语言-动作（VLA）策略对早期事件过程的记忆能力。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">MotionMEM: Self-Supervised Motion Tokens as Memory for Vision-Language-Action Policies</p>
+</div></figure>
+        <p class="article-unit">University of Michigan</p>
+        <ul class="article-facts"><li>arXiv 2611.36715</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University of Michigan</strong></li><li>作者：<strong>Hongze Fu</strong>、<strong>Shaolong Li</strong>（共同第一作者）、<strong>Byeongju Woo</strong>、<strong>Yunhao Luo</strong>、<strong>Yinpei Dai</strong>、<strong>Joyce Chai</strong>、<strong>Nima Fazeli</strong>（共同指导）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>MotionMEM</strong>，一种自监督运动记忆方法，用于增强视觉-语言-动作（VLA）策略对早期事件过程的记忆能力。</li><li>解决稀疏帧采样记忆丢失帧间变化、密集采样计算成本高的问题；通过在每个视频窗口学习一个运动 token，记录帧间发生的变化。</li><li>在 <strong>RoboMME</strong> 衍生的运动中心任务和通用记忆任务上验证，证明少量运动 token 优于大量帧 token，且学习方式对性能影响关键。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>提出 MotionMEM</strong>：保持稀疏帧记忆作为外观记忆，同时加入自监督运动 token，记录窗口内变化过程，形成双流记忆。</li><li><strong>验证运动 token 的高效性</strong>：在调制注入下，一个学习 token 每个窗口使成功率从 8 倍帧记忆（4096 token）的 44.6% 提升至 54.3%，且 token 数仅约为其六分之一。</li><li><strong>证明学习方式的重要性</strong>：锚点条件重建训练的 token 优于冻结视频特征（Wan-1）和仅用动作损失端到端训练的编码器（E2E-Enc）。</li><li><strong>展示跨注入机制与任务迁移性</strong>：运动 token 的增益在上下文注入和 RoboMME 16 个通用记忆任务上保持一致。</li><li><strong>提供可解释性分析</strong>：通过注意力、token 替换、线性探针和重建解码证明策略确实使用运动 token，且该 token 保留运动方向但可丢失首帧隐藏物体外观。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>运动编码器</strong>：基于冻结的 <strong>Wan 视频 VAE</strong>，将每 33 帧窗口压缩为 8 个潜在 token，通过因果 Transformer 处理，输出单个 768 维运动 token。</li><li><strong>训练目标</strong>：以窗口第一帧潜变量为锚点，解码器从运动 token 重建后续帧潜变量的残差；使用均方误差重建损失 + <strong>SIGReg</strong> 正则化防止塌缩，无动作或语言监督。</li><li><strong>VLA 策略</strong>：以 <strong>π0.5</strong> 为基础策略，将稀疏帧视觉 token（512 个）与最多 160 个运动 token 按时间排序合并，通过 <strong>调制注入</strong> 或 <strong>上下文注入</strong> 两种方式注入记忆。</li><li><strong>关键创新</strong>：通过锚点条件重建迫使 token 编码变化而非外观，从而在固定记忆预算内高效记录动态过程。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>运动中心任务</strong>：从 <strong>RoboMME</strong> 衍生的四个任务——<strong>BinFill</strong>、<strong>RouteStick</strong>、<strong>VideoRepick</strong>、<strong>VideoUnmaskSwap</strong>；每任务 400 个训练演示，700 个 held-out 测试 episode，共 14 个任务-难度组。</li><li><strong>通用记忆基准</strong>：<strong>RoboMME</strong> 官方 16 个记忆依赖任务，每任务 100 个训练演示和 50 个测试 episode。</li><li><strong>模型规模</strong>：基础策略为 <strong>π0.5</strong> VLA 模型；运动编码器维度 768，窗口帧数 T=33，帧潜在数 K=8，正则化系数 λ=10⁻⁴；记忆预算 B_img=512，B_mot=160。</li><li><strong>训练资源</strong>：运动中心任务训练 50k 步，RoboMME 训练 60k 步，batch size 128；推理速度约为 FrameSamp 的 4 倍（因视频 VAE），具体 GPU/TPU 型号未明确说明。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境与基准</strong>：在四个运动中心任务（700 episode）和 RoboMME 16 任务基准上评估，采用成功率为主要指标。</li><li><strong>运动中心任务（调制注入）</strong>：MotionMEM 达到 54.3% 平均成功率，显著高于 FrameSamp 512（31.7%）、FrameSamp 4096（44.6%）、Wan-1（41.2%）、Wan-9（37.6%）、E2E-Enc（48.4%）和 NativeMEM（40.9%）。</li><li><strong>运动中心任务（上下文注入）</strong>：MotionMEM 达到 35.5%，高于 FrameSamp 512（22.0%），但低于 NativeMEM（40.9%）。</li><li><strong>RoboMME 通用任务</strong>：MotionMEM 达到 37.3% 平均成功率，高于 FrameSamp 512（30.8%）和 FrameSamp 1024（32.2%），在 16 个任务中 13 个任务上优于 1024 帧记忆。</li><li><strong>分析结果</strong>：调制注入下动作 token 直接关注运动 token；替换运动 token 可改变策略执行的子目标（RouteStick 上 MotionMEM 跟随 donor 的比例 87% vs Wan-1 63%）；线性探针从记忆读出中解码下一步动作准确率 67%（Wan-1 55%）；运动 token 解码保留运动方向 100%，但首帧隐藏物体恢复仅 25%。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.36784/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SciGenesis: Building Executable Scientific Worlds for Embodied Intelligence</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.36676/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">How Much Weight Can Your LLM Bench? Benchmarking Weight-Space Programming on Open Language Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
