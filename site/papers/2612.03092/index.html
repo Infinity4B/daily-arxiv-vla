@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>When Vision Falters: Vision-Language-Action Control for Indoor UAVs - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究室内无人机在视觉退化条件下执行语言指令的视觉-语言-动作（VLA）控制问题，提出辅助监督方法 AmbiCo 以提升退化场景下的指令跟随精度和轨迹质量。 视觉退化（低光照、运动模糊、噪声等）会削弱空间和运动线索，导致 VLA 模型性能下降；AmbiCo 通过保留跨帧局部候选对应关系的相对支持，将概率分布信息作为辅助训练目标。 在 IndoorUAV-VLA 数据集上构建视觉退化协议，验证方法在多种退化类型和强度下的有效性及对未见退化的泛化能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03092">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">When Vision Falters: Vision-Language-Action Control for Indoor UAVs</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03092" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03092" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究室内无人机在视觉退化条件下执行语言指令的视觉-语言-动作（VLA）控制问题，提出辅助监督方法 AmbiCo 以提升退化场景下的指令跟随精度和轨迹质量。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03092.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03092.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03092.webp" alt="When Vision Falters: Vision-Language-Action Control for Indoor UAVs 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">西北工业大学（Northwest Polytechnical University）</p>
+        <ul class="article-facts"><li>arXiv 2612.03092</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>西北工业大学</strong>（Northwest Polytechnical University）</li><li><strong>中山大学</strong>（Sun Yat-sen University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究室内无人机在视觉退化条件下执行语言指令的视觉-语言-动作（VLA）控制问题，提出辅助监督方法 <strong>AmbiCo</strong> 以提升退化场景下的指令跟随精度和轨迹质量。</li><li>视觉退化（低光照、运动模糊、噪声等）会削弱空间和运动线索，导致 VLA 模型性能下降；AmbiCo 通过保留跨帧局部候选对应关系的相对支持，将概率分布信息作为辅助训练目标。</li><li>在 <strong>IndoorUAV-VLA</strong> 数据集上构建视觉退化协议，验证方法在多种退化类型和强度下的有效性及对未见退化的泛化能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>AmbiCo</strong>（Ambiguity-Preserving Correspondence Supervision），一种基于概率感知的 VLA 辅助目标，利用 EMA 教师提取的局部跨帧特征相似性构造对应分布，保留候选匹配的相对支持。</li><li>构建了 <strong>IndoorUAV-VLA</strong> 上的视觉退化训练与评估协议，涵盖低光照、运动模糊、低光照噪声三种退化类型，各三个强度等级，并额外测试两种未见于微调的退化类型（散焦模糊和中心遮挡）。</li><li>实验表明 AmbiCo 在九个退化条件下平均 <strong>SR</strong> 达 36.85%、<strong>nDTW</strong> 达 9.91，优于 Seq2Seq、CMA、OpenVLA 和 $\pi_0$ LoRA 基线；在全部三种训练种子和未见退化条件下均表现出更高的 nDTW。</li><li>通过消融实验比较 One-hot、Smooth 和 Action-only 变体，证明保留候选对应关系的相对证据对轨迹对齐有稳定增益。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>AmbiCo</strong> 基于 $\pi_0$ VLA 模型，引入 EMA 教师网络，在训练时对演示序列的相邻采样帧提取特征，计算局部搜索窗口内的余弦相似度，并通过温度缩放 softmax 生成目标对应分布。</li><li>学生网络使用查询特征和帧对嵌入，通过关系头预测对应分布，采用掩码前向 KL 散度作为辅助损失，与流匹配动作损失联合优化，共享骨干网络参数。</li><li>未来帧仅用于构造训练目标，部署时移除教师、帧对嵌入和关系头，策略仅依赖当前观察和状态生成动作。</li><li>创新点在于保留候选对应关系的概率分布而非硬性 argmax，从而在视觉信息模糊时保留结构化的空间与运动线索。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>IndoorUAV-VLA</strong> 数据集，包含 9,358 个固定测试 episode，每个条件下均测试。</li><li>模型基于预训练 <strong>$\pi_0$</strong>，使用 LoRA 适配器进行微调。</li><li>训练配置：AdamW 优化器，30,000 次更新，有效批量大小 64，学习率预热至 $2.5\times10^{-5}$ 后余弦衰减。</li><li>未明确报告 GPU/TPU 硬件资源。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：IndoorUAV-VLA 模拟器，固定起始位姿进行闭环滚动测试，视觉反馈更新，终止条件为位姿误差低于阈值或达到最大预测步数。</li><li>主要评估指标：<strong>成功率（SR）</strong> 和 <strong>归一化动态时间规整（nDTW）</strong>，SR 要求终点距离小于 0.5 m 且偏航角差小于 $\pi/4$。</li><li>关键结果：AmbiCo 在 Clean 条件下 SR 38.19%、nDTW 10.01；九个退化条件平均 SR 36.85%、nDTW 9.91，均高于 $\pi_0$ LoRA（36.67%、9.57）。</li><li>消融实验显示 AmbiCo 相较于 Action-only 和 One-hot 在 Clean 和退化 nDTW 上提升约 0.44–0.47 点；相较于 Smooth 平均 SR 提升 2.35 个百分点。</li><li>在未见退化（散焦模糊、中心遮挡）的四个条件中，AmbiCo 平均 nDTW 9.53，优于 $\pi_0$ LoRA 的 8.76，且在所有四个条件下 nDTW 均更高。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03099/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Wander-VAG: Unified Video-Action-Geometry World Modeling for Causal Panoramic Exploration</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03080/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SafeRoute-MoE: Safety-Criticality-Aware Deterministic Routing for Real-Time Driving Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

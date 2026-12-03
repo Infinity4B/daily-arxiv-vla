@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Harness$^2$: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Harness²，一个用编码智能体自动为机器人 VLM 构建“机器人 harness（工具套件）”的系统，面向精细操作任务。 要解决的问题：现有 VLM 智能体在通用操作基准上领先，但在需要毫米级对准、稳定接触的精细任务上仍失败；这些能力无法靠改写提示词或代码获得，必须训练，而逐任务训练仍依赖人工工程。 Harness² 让外层编码智能体在仿真中根据一份任务无关的方法说明，自动训练或编写内层 harness 所需的工具，并部署到真实机器人。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.41846">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-30">2026-11-30</time></p>
+        <h1 class="article-title">Harness$^2$: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.41846" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.41846" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Harness²，一个用编码智能体自动为机器人 VLM 构建“机器人 harness（工具套件）”的系统，面向精细操作任务。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Harness$^2$: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation</p>
+</div></figure>
+        <p class="article-unit">清华大学</p>
+        <ul class="article-facts"><li>arXiv 2611.41846</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong></li><li><strong>北京大学</strong></li><li><strong>北京航空航天大学</strong></li><li><strong>上海交通大学</strong></li><li><strong>南开大学</strong></li><li><strong>银河通用机器人（Galbot）</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Harness²</strong>，一个用编码智能体自动为机器人 <strong>VLM</strong> 构建“机器人 harness（工具套件）”的系统，面向<strong>精细操作</strong>任务。</li><li>要解决的问题：现有 VLM 智能体在通用操作基准上领先，但在需要<strong>毫米级对准、稳定接触</strong>的精细任务上仍失败；这些能力无法靠改写提示词或代码获得，必须训练，而逐任务训练仍依赖人工工程。</li><li><strong>Harness²</strong> 让外层编码智能体在仿真中根据一份<strong>任务无关的方法说明</strong>，自动训练或编写内层 harness 所需的工具，并部署到真实机器人。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>从“写工具”到“训练工具”</strong>：证明精细操作中缺失的精确感知与可靠接触控制不能由文本和代码补齐，必须训练；并提出让智能体自己训练缺失工具的问题设定。</li><li><strong>Harness² 系统</strong>：由外层编码智能体（<strong>Claude</strong>）为内层 VLM（<strong>Astra</strong>）构建 harness，包含“分解-分配-修订”循环；通过 <strong>takeover probe</strong> 判断每个阶段缺的是感知还是控制，分配 VLA 技能、视觉定位器或脚本。</li><li><strong>精细操作性能</strong>：在 <strong>RoboDojo</strong> 八个精细任务上达到 <strong>69.0%</strong> 平均成功率，每个任务均优于 2026-11-02 排行榜最佳；真实机器人零样本部署在插拔类任务上超过用 100 条真实示教微调的 <strong>π₀.₅</strong>。</li><li><strong>从零构建能力</strong>：外层智能体可从空经验库开始，在数小时内构建出超过排行榜最佳条目的 harness。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>双 harness 结构</strong>：内层 harness（部署时运行）由冻结 VLM <strong>Astra</strong>、路由器和三类工具组成：<strong>VLA 技能</strong>（控制速率闭环执行）、<strong>视觉定位器</strong>（返回毫米级几何量）、<strong>脚本</strong>（将 VLM 的固定规则编译为视觉伺服等控制率代码）。</li><li><strong>外层 harness 只在训练时存在</strong>：编码智能体 <strong>Claude</strong> 读取固定的方法说明，维护经验库，做三个决策：<strong>分解</strong>任务为阶段；<strong>分配</strong>工具类型；<strong>修订</strong>首个低于成功率门槛的阶段。</li><li><strong>工具训练流程</strong>：先用强化学习训练<strong>特权教师</strong>（基于仿真全状态，TD3 + action chunks + 参考锚点正则化），再用 <strong>DAgger + DART 噪声</strong>将教师蒸馏为仅看 RGB 和本体感觉的 <strong>π₀.₅</strong> 学生 VLA。</li><li><strong>视觉定位器 KPNet</strong>：<strong>ResNet-18</strong> 编码器-解码器预测关键点热图和可见性，再用 PnP 恢复 6-D 位姿；<strong>11.5M</strong> 参数。无需人工标注，标签由 CAD 模型关键点在真实位姿下投影自动生成。</li><li><strong>takeover probe</strong>：在成功链中将某阶段从教师换成学生，若链失败而教师成功，说明该阶段是<strong>感知受限</strong>，应分配视觉定位器；若链仍成功，则分配 VLA 技能。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>基准与任务</strong>：<strong>RoboDojo</strong> 仿真基准，双机械臂 <strong>ARX X5</strong> 任务，控制频率 25 Hz；八项任务包括 <strong>plug_in_charger</strong>、<strong>insert_key</strong>、<strong>insert_tubes</strong>、<strong>fill_egg_holder</strong>、<strong>store_tools_in_toolbox</strong>、<strong>pack_objects_into_boxes</strong>、<strong>hang_mugs</strong>、<strong>organize_table</strong>。</li><li><strong>评估规模</strong>：每任务 3 个官方种子 × 55 个布局，共 165 集；<strong>fill_egg_holder</strong> 因剔除损坏场景为 188 集；Pack 和 Mugs 额外含随机布局。</li><li><strong>模型</strong>：基座 VLM 为 <strong>GPT-6 Astra (xhigh)</strong>；外层编码智能体为 <strong>Claude Opus 5.5 (high)</strong>；VLA 学生为 <strong>π₀.₅</strong>；关键点定位器 <strong>KPNet</strong> 约 <strong>11.5M</strong> 参数。</li><li><strong>训练资源</strong>：仿真中 GPU 并行训练强化学习教师；<strong>KPNet</strong> 单 GPU 训练不到 2 小时；外层智能体使用 GPU 调度器；真实机器人为 <strong>ARX X5</strong> 双臂 + 头部相机 + 两个腕部 RGB 相机。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>仿真主结果</strong>：Harness² 八任务平均 <strong>69.0%</strong>，对比每任务最佳排行榜条目平均 <strong>38.5%</strong>；五个最难任务平均 <strong>52.8% vs 22.8%</strong>；插入类任务平均 <strong>96.0% vs 64.7%</strong>。</li><li><strong>单项成功率</strong>：<strong>plug_in_charger</strong> 97.6%，<strong>insert_key</strong> 95.2%，<strong>insert_tubes</strong> 95.2%，<strong>store_tools_in_toolbox</strong> 79.4%，<strong>fill_egg_holder</strong> 48.9%，<strong>pack_objects_into_boxes</strong> 47.4%，<strong>organize_table</strong> 47.3%，<strong>hang_mugs</strong> 41.1%。</li><li><strong>真实机器人</strong>：零样本部署 Harness² 在 Plug、Key、Egg 分别为 <strong>9/10、9/10、5/10</strong>；用每任务 <strong>100 条遥操作示教</strong>微调的 π₀.₅ 为 <strong>2/10、0/10、5/10</strong>。</li><li><strong>效率</strong>：真实试验相比直接 VLM 控制估计加速约 <strong>8–15×</strong>；Harness² 每试次约 100–219 秒。</li><li><strong>消融/诊断</strong>：takeover probe 显示在 <strong>plug_in_charger</strong> 上抓取、搬运、交接阶段可用 VLA 学生（20/28），而对准插入阶段换学生后全链 <strong>0/28</strong>，证明该阶段需视觉定位器；KPNet 在近目标帧中位姿偏移误差中位数 <strong>0.13 mm</strong>，优于冻结 <strong>DINOv3</strong> 特征的 0.44 mm；通用工具在近插座 3 mm 内最多 51% 达标，而 KPNet 为 <strong>79%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.00389/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">iCub-LeRobot: A VR Teleoperation Framework for Scalable VLA Dataset Generation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.41730/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Robot-to-Robot Transfer of Public VLA Checkpoints: Policy-Specific Failure Modes and Training-Free Corrections</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

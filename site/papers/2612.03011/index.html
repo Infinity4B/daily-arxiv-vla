@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>To Imagine Is to Decide: Post-Training World-Action Models with Hierarchical Credit Assignment - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究世界–动作模型（World–Action Models, WAMs）的后训练问题。WAM 将未来生成模型置于策略内部：先想象未来 \( z \)，再基于该想象生成动作 \( a \)。 核心观点是：“想象即决策”（To Imagine Is to Decide）。生成的未来不是单纯的环境预测，而是策略选择，应以后续动作能否带来任务成功来评价，而不能只靠视觉保真度。 现有后训练方法要么只更新 Actor，要么将 World 训练成更好的预测器，忽略了未来想象的决策作用；本文提出将 WAM 后训练形式化为分层信用分配问题，同时更新 World 和 Actor。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03011">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">To Imagine Is to Decide: Post-Training World-Action Models with Hierarchical Credit Assignment</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03011" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03011" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究世界–动作模型（World–Action Models, WAMs）的后训练问题。WAM 将未来生成模型置于策略内部：先想象未来 \( z \)，再基于该想象生成动作 \( a \)。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03011.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03011.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03011.webp" alt="To Imagine Is to Decide: Post-Training World-Action Models with Hierarchical Credit Assignment 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">清华大学（Tsinghua University）：Shengyuan Wang、Honglin Zh…</p>
+        <ul class="article-facts"><li>arXiv 2612.03011</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong>（Tsinghua University）：Shengyuan Wang、Honglin Zhang、Fengli Xu、Chen Gao、Yong Li</li><li><strong>Manifold AI</strong>：Wei Wu</li><li>通讯作者：<strong>Chen Gao</strong>（chgao96@gmail.com）、<strong>Yong Li</strong>（liyong07@tsinghua.edu.cn）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>世界–动作模型（World–Action Models, WAMs）</strong>的后训练问题。WAM 将未来生成模型置于策略内部：先想象未来 \( z \)，再基于该想象生成动作 \( a \)。</li><li>核心观点是：<strong>“想象即决策”（To Imagine Is to Decide）</strong>。生成的未来不是单纯的环境预测，而是策略选择，应以后续动作能否带来任务成功来评价，而不能只靠视觉保真度。</li><li>现有后训练方法要么只更新 Actor，要么将 World 训练成更好的预测器，忽略了未来想象的决策作用；本文提出将 WAM 后训练形式化为<strong>分层信用分配</strong>问题，同时更新 World 和 Actor。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别 WAM 中 <strong>World 本身就是一个决策过程</strong>：未来生成是策略选择，后训练不能只针对 Actor，也不能仅按视觉保真度评价未来。</li><li>将 WAM 后训练形式化为<strong>两步策略上的分层信用分配</strong>，把优势分解为“未来价值 \( A_W \)”和“给定未来下的动作价值 \( A_A \)”，并指出每个层级应从各自的信用信号学习。</li><li>提出 <strong>WACA（World–Action Credit Assignment）</strong> 方法：通过执行干预估计未来信用，在接地（grounding）和参考（reference）约束下更新 World，随后刷新经验并重新对齐 Actor。</li><li>在 <strong>RoboTwin 2.0</strong> 上取得最高平均成功率（70.0%），并验证了该方法可推广到不同架构（<strong>FasterWAM</strong>）和不同基准（<strong>LIBERO</strong>）。</li><li>通过机制实验证明：外观几乎不可区分的未来，在任务成功率上可相差约 <strong>21 个百分点</strong>，只有执行结果才能揭示这种差异。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>将 WAM 分解为两步策略：\( \rho_{\phi,\theta}(z,a\|h)=p_{\phi}(z\|h)\,\pi_{\theta}(a\|h,z) \)，其中 \( p_{\phi} \) 为 World，\( \pi_{\theta} \) 为 Actor。</li><li>将整体优势 \( Q-V \) 分解为 \( A_W \)（未来对当前 Actor 的价值）和 \( A_A \)（给定未来下动作的价值），并分别用于 World 和 Actor 的策略梯度。</li><li><strong>执行信用估计</strong>：在结果混合的历史状态处恢复模拟器状态，采样多个候选未来，并共享 Actor 噪声从同一历史执行到结束，比较成功率来估计未来价值；用 Beta 后验可靠性门控筛选可信历史。</li><li><strong>World 更新</strong>：在可靠历史处按指数倾斜分布重新加权候选未来，通过加权流匹配拟合 World，同时加入 <strong>grounding loss</strong>（保持对未来执行的准确建模）和 <strong>reference loss</strong>（靠近预训练向量场）。</li><li><strong>Actor 对齐</strong>：World 更新后重新收集交互经验（refresh），基于新 World 下的执行结果和对演示的锚定损失更新 Actor，确保 Actor 适应当前 World 生成的未来。</li><li>创新点在于：将“生成未来”视为高层决策并通过执行信用进行分层信用分配；以接地与参考约束平衡“选择有价值未来”和“保持可执行性”。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboTwin 2.0 Hard 任务</strong>：4 个标称任务（can-to-basket、hanging-mug、move-stapler、turn-switch）和 2 个部署偏移任务（press-stapler、turn-switch 的桌子位置偏移）。</li><li>模型为官方 <strong>LingBot-VA RoboTwin</strong> 检查点，使用 <strong>rank-4 LoRA</strong> 分别适配 World 和 Actor；推理使用 <strong>25 步 World 去噪</strong>和 <strong>50 步 Action 去噪</strong>。</li><li>广泛性实验还使用了 <strong>FasterWAM</strong>（另一 WAM 架构）和 <strong>LIBERO</strong> 基准（LingBot-VA on LIBERO shifted layout）。</li><li>论文未在主体部分明确列出 GPU/TPU 型号；采用低秩适配器训练，推理成本与原模型相同。训练使用 8 个 TRAIN 场景，评估在 20 个 held-out 场景（以及部分 50 场景扩展评估）上进行。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：RoboTwin 2.0 标称任务和桌子偏移任务；评估场景为 20 个未见场景，部分任务扩展到 50 个场景。</li><li><strong>主要评估指标</strong>：任务成功率（success rate %）。</li><li><strong>关键实验结果</strong>：</li></ul>
+<p> - 在 4 个标称任务上，<strong>WACA 平均成功率 70.0%</strong>，显著高于 WAM-RL 的 61.3%、FPO 的 56.3%、PPO 和 Actor-only 的 52.5%。</p>
+<p> - 在桌子偏移任务上，<strong>WACA 平均 77.5%</strong>，高于 FPO 的 72.5%、预训练模型的 67.5%、Actor-only/PPO/WAM-RL 的 65.0%。</p>
+<p> - hanging-mug 任务在 4 个训练运行、50 个场景上，<strong>WACA 平均 33.5%</strong>，而预训练为 28%、Actor-only 为 25.5%、PPO/FPO/WAM-RL 为 22–24%。</p>
+<p> - 消融实验表明：只更新 World 得 26%，只更新 Actor 得 24%，完整 WACA 得 38%；置换信用、仅接地、均匀候选权重或缩短 World 更新均显著降低性能。</p>
+<p> - 直接测量显示：在结果尚未确定的历史处，同一历史采样的未来在成功率上标准差为 <strong>21 个百分点</strong>，而外观差异无法有效区分优劣。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03080/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SafeRoute-MoE: Safety-Criticality-Aware Deterministic Routing for Real-Time Driving Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03001/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">AeroVLA+: A Minimalist End-to-End Vision-Language-Action Framework for UAV Navigation with Onboard Deployment</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Anticipating Physical Consequences: Skill-Conditioned World Tokens for Robotic Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 APC（Anticipating Physical Consequences） 框架，用于增强机器人操作中的 VLA（视觉-语言-动作）模型，解决其缺乏显式 3D 物理预判、易产生复合执行误差的问题 针对现有无条件世界模型在预测全场景未来时存在的表示容量稀释问题，提出以技能条件世界令牌聚焦于与当前技能相关的物理变化，过滤任务无关的全局背景 目标是通过训练期 3D 物理监督为连续控制策略注入精确、任务中心的空间先验，同时保持推理期轻量高效" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.01845">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Anticipating Physical Consequences: Skill-Conditioned World Tokens for Robotic Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.01845" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.01845" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 APC（Anticipating Physical Consequences） 框架，用于增强机器人操作中的 VLA（视觉-语言-动作）模型，解决其缺乏显式 3D 物理预判、易产生复合执行误差的问题</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">Anticipating Physical Consequences: Skill-Conditioned World Tokens for Robotic Manipulation</p>
+</div></figure>
+        <p class="article-unit">论文作者 Shuyang Hao、Shuaijun Liu、Chenglong Zhang、Feiya…</p>
+        <ul class="article-facts"><li>arXiv 2612.01845</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者 <strong>Shuyang Hao、Shuaijun Liu、Chenglong Zhang、Feiyang You、Ningxin Su</strong> 均来自 <strong>香港科技大学（广州）</strong>（The Hong Kong University of Science and Technology (Guangzhou)）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>APC（Anticipating Physical Consequences）</strong> 框架，用于增强机器人操作中的 <strong>VLA（视觉-语言-动作）模型</strong>，解决其缺乏显式 3D 物理预判、易产生复合执行误差的问题</li><li>针对现有无条件世界模型在预测全场景未来时存在的<strong>表示容量稀释</strong>问题，提出以<strong>技能条件世界令牌</strong>聚焦于与当前技能相关的物理变化，过滤任务无关的全局背景</li><li>目标是通过训练期 3D 物理监督为连续控制策略注入精确、任务中心的空间先验，同时保持推理期轻量高效</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别了无条件世界模型中的<strong>表示容量稀释</strong>问题，提出以技能条件物理预判替代全局全场景预测</li><li>提出 <strong>APC 框架</strong>，通过潜在世界瓶颈将宏观语义意图与微观连续控制解耦，并将未来表示条件化于预测的宏观技能</li><li>设计 <strong>多步机器人关键点跟踪</strong>与<strong>技能门控残差动态高斯头</strong>，为世界令牌提供真实 3D 物理与几何约束</li><li>实现<strong>非对称训练/推理架构</strong>：训练期昂贵的 3D 预测和渲染模块在部署时全部丢弃，推理仅保留轻量技能令牌、世界令牌和动作解码，引入极低的控制延迟</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>以 <strong>π0.5</strong> 为共享 VLA 骨干，编码语言指令、多视角 RGB-D 观测和本体感受状态，得到上下文特征 F_t</li><li><strong>技能规划器</strong>从 F_t 预测宏观技能分布，并生成连续技能令牌 z_t^s；<strong>世界令牌生成器</strong>将 z_t^s 注入可学习世界查询，通过交叉注意力得到技能条件世界令牌 Z_t^w</li><li>训练期使用两个预测头赋予潜在表示 3D 物理基础：<strong>未来轨迹头</strong>预测多步机器人关键点位置（L_trk）；<strong>技能条件过渡高斯头</strong>先选择技能相关 3D 锚点，再预测高斯属性增量并渲染未来深度（L_dep）</li><li>总损失由动作模仿 L1、技能分类交叉熵、关键点跟踪 MSE 和深度渲染 L1 加权组成；推理时仅将 F_t、z_t^s 和 Z_t^w 输入动作解码器生成连续动作块</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>RoboCasa</strong>（Human-50 few-shot 设置，24 个厨房长周期任务）和 <strong>LIBERO-Plus</strong>（LIBERO 的鲁棒性扩展，包含相机、机器人、语言、光照、背景、噪声、布局等 7 类扰动）</li><li>真实世界评测：自建三类别任务套件（空间泛化、几何泛化、视觉鲁棒性），每类使用 50 条专家轨迹进行训练</li><li>模型骨干：连续动作 VLA 模型 <strong>π0.5</strong>，预定义宏观技能词汇包含 pick、place、push 等</li><li>论文摘录中未明确披露具体模型参数量、训练 GPU/TPU 数量及硬件配置</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RoboCasa 仿真</strong>：APC 平均成功率达到 <strong>56.2%</strong>，显著优于 Geopredict（52.4%）、π0.5（46.2%）、π0（42.3%）、BC-Transformer（28.8%）等基线</li><li><strong>LIBERO-Plus 仿真</strong>：APC 总体平均成功率达到 <strong>80.6%</strong>，优于 π0.5（72.4%）、DreamVLA（69.9%）、π0（68.2%）、AdaMoE（50.1%）等</li><li><strong>真实世界实验</strong>：APC 在空间泛化、几何泛化和视觉鲁棒性上分别取得 <strong>90.0%、100.0%、85.0%</strong>，大幅领先 π0.5（75.0/70.0/55.0）和 π0（60.0/50.0/30.0）</li><li><strong>消融实验</strong>：Base 72.4% → 增加技能令牌 73.2% → 增加无条件世界令牌 73.7% → 技能条件世界令牌 75.4% → 增加未来跟踪与深度监督 78.2% → 完整 APC 80.6%，证明技能条件化和 3D 物理监督均有效</li><li><strong>推理效率</strong>：APC 平均成功率 80.6%，推理速度约 <strong>12.6 FPS</strong>，与 π0.5（13.2 FPS）接近，远高于 OpenVLA（1.1 FPS），体现出非对称架构的低延迟优势</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.01851/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SAGE-LabBench: A Hierarchical Benchmark for Bimanual Manipulation in Scientific Laboratory Workflows</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.01806/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Trailblazer: Speculative Trajectory Decoding for Faster Autoregressive Driving VLAs</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

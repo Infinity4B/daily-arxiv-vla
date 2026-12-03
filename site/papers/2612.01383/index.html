@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CUE-VLA: Adaptive Reuse and Grounded Refinement for Efficient and Reliable Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 CUE-VLA，一种轻量级框架，在冻结的紧凑 VLA 策略上耦合自适应查询重用与接地细化，用于高效可靠的机器人操作。 解决的问题：紧凑 VLA 虽然降低单次查询成本，但重复计算相似动作块浪费计算，盲目延长动作块执行可能传播过时或错误接地的计划。 核心目标：在保持指令条件行为的前提下，使先前的预测在更长时间内保持有效，同时提高操作成功率并显著降低推理延迟。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.01383">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">CUE-VLA: Adaptive Reuse and Grounded Refinement for Efficient and Reliable Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.01383" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.01383" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 CUE-VLA，一种轻量级框架，在冻结的紧凑 VLA 策略上耦合自适应查询重用与接地细化，用于高效可靠的机器人操作。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">CUE-VLA: Adaptive Reuse and Grounded Refinement for Efficient and Reliable Manipulation</p>
+</div></figure>
+        <p class="article-unit">浙江大学生物医学工程与仪器科学学院（Yi An, Ziling Zhang, Zijue He, Ji…</p>
+        <ul class="article-facts"><li>arXiv 2612.01383</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>浙江大学</strong>生物医学工程与仪器科学学院（Yi An, Ziling Zhang, Zijue He, Jingtang Zhou, Zhaojie Ju）</li><li><strong>武汉智动立机器人有限公司</strong>（Yujia SUN）</li><li><strong>中山大学</strong>电子与通信工程学院（深圳）（Qing Gao，通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>CUE-VLA</strong>，一种轻量级框架，在冻结的紧凑 VLA 策略上耦合自适应查询重用与接地细化，用于高效可靠的机器人操作。</li><li>解决的问题：紧凑 VLA 虽然降低单次查询成本，但重复计算相似动作块浪费计算，盲目延长动作块执行可能传播过时或错误接地的计划。</li><li>核心目标：在保持指令条件行为的前提下，使先前的预测在更长时间内保持有效，同时提高操作成功率并显著降低推理延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>接地细化用于可重用动作</strong>：通过语言条件目标/参考角色、几何结构潜在计划和局部执行历史，学习对冻结基础策略的有界残差校正，仅增加 <strong>2.96M</strong> 可训练参数（0.68% 开销）。</li><li><strong>执行对齐学习与神经查询重用</strong>：设计稠密/稀疏时间集成监督，使保留的动作块针对实际执行的命令进行优化；引入执行分歧门（EventK8），通过预测刷新是否改变执行命令来动态决定何时查询完整策略。</li><li><strong>证据连接语言响应、成功和效率</strong>：在 RoboTwin 2.0 和 LIBERO-Object 上通过基准对比、组件消融和反事实指令切换诊断，证明框架在显著提升成功率的同时将控制步延迟降低 <strong>3.20×</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>基础策略与缓存</strong>：冻结 <strong>TurboVLA</strong> 骨干（BERT 语言编码器 + DINOv3 视觉编码器 + ACT 解码器），缓存与指令无关的 BERT 特征，仅在全查询时运行视觉融合与动作预测。</li><li><strong>神经查询门</strong>：比较当前与锚点的 <strong>16×16</strong> 缩略图、状态/命令变化、计划年龄和缓存一致性，通过轻量网络学习预测刷新是否会改变执行命令；最大重用间隔 <strong>K=8</strong>。</li><li><strong>语义绑定与几何结构潜在计划</strong>：通过角色注意力将指令中的目标/参考对象显式绑定到视觉令牌；使用平移式位置、六维方向特征和标量交互特征构成 SE(3) 启发的潜在计划，无需区域或位姿标签。</li><li><strong>有界残差细化</strong>：残差头基于对象特征、状态和基础动作生成加性校正，并通过门控幅度与 tanh 约束，输出裁剪后保持基础策略稳定；夹爪通道不参与校正。</li><li><strong>稀疏时间集成与执行对齐训练</strong>：采用共享专家历史、稠密/稀疏查询掩码重放，对时间集成后的实际命令进行模仿学习；损失包括行为克隆、执行误差、后悔 hinge、收缩惩罚和跨正则化。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboTwin 2.0</strong>：50 个双手操作任务，Clean 和 Randomized 两种设置，每设置 100 次 rollouts；<strong>LIBERO-Object</strong> 用于反事实目标切换诊断。</li><li><strong>训练数据</strong>：27,500 个专家演示，划分为 24,750 训练轨迹和 2,750 验证轨迹；输入为 3 个 <strong>224×224</strong> RGB 视图、14 维状态和 50 步动作块。</li><li><strong>模型规模</strong>：总参数量 <strong>0.437B</strong>，其中基础骨干 <strong>434.04M</strong>，适配器 <strong>2.96M</strong>（0.68% 可训练参数）。</li><li><strong>训练资源</strong>：单张 <strong>NVIDIA RTX 4090</strong> GPU；AdamW 优化器，3000 次更新，每批 50 个任务平衡的 32 帧片段，学习率从 3e-5 余弦衰减到 3e-6。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：RoboTwin 2.0（Clean 和 Randomized 平均成功率）、LIBERO-Object 反事实指令切换诊断、全查询延迟与控制步延迟测量。</li><li><strong>主要指标</strong>：任务平均成功率、每次控制步延迟（毫秒）、全策略查询延迟（毫秒）、切换目标完成率。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - <strong>CUE-VLA + EventK8</strong> 在 RoboTwin 2.0 上平均成功率为 <strong>91.00%</strong>，比 TurboVLA（88.06%）高 <strong>+2.94</strong> 个百分点，比 Evo-1、X-VLA、SmolVLA 分别高 +6.9、+18.18、+30.6 个百分点。</p>
+<p> - 控制步延迟从 TurboVLA 的 <strong>35.74 ms</strong> 降至 <strong>11.18 ms</strong>，加速 <strong>3.20×</strong>；全查询延迟为 <strong>27.19 ms</strong>，比 TurboVLA 快 <strong>1.27×</strong>。</p>
+<p> - 在 LIBERO-Object 反事实目标切换中，CUE-VLA 保持 30/30 原始完成率，同时将切换后完成率从 <strong>0/30</strong> 提升至 <strong>26/30</strong>。</p>
+<p> - 稀疏查询（EventK8）在 Randomized 设置下比稠密查询成功率高 <strong>+2.00</strong>（92.00% vs. 90.00%），表明时间承诺抑制了域随机化背景下的视觉抖动。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.01416/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">LATCH-VLA: Binding Historical Events to Closed-Loop Robot Actions</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.01352/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CoMeT-VLA: Towards Compact Driving Decisions through Trajectory Feedback</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

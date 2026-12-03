@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Wander-VAG: Unified Video-Action-Geometry World Modeling for Causal Panoramic Exploration - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Wander-VAG，一个统一的 视频–动作–几何（Video-Action-Geometry, VAG）世界模型，用于全景（360°）探索中的因果生成。 解决现有全景生成方法将相机轨迹视为外部控制、未将动作和几何作为生成状态的核心问题，导致长程探索中外观、运动和结构不一致。 核心思想是将每次全景过渡建模为视频、动作和几何三个耦合状态，共享 ERP 球面流形，并在预测中持续传播。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03099">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Wander-VAG: Unified Video-Action-Geometry World Modeling for Causal Panoramic Exploration</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03099" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03099" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Wander-VAG，一个统一的 视频–动作–几何（Video-Action-Geometry, VAG）世界模型，用于全景（360°）探索中的因果生成。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03099.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03099.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03099.webp" alt="Wander-VAG: Unified Video-Action-Geometry World Modeling for Causal Panoramic Exploration 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者主要来自 香港科技大学（广州）（The Hong Kong University of Sci…</p>
+        <ul class="article-facts"><li>arXiv 2612.03099</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者主要来自 <strong>香港科技大学（广州）</strong>（The Hong Kong University of Science and Technology (Guangzhou)）和 <strong>北京大学</strong>（Peking University）。</li><li>作者包括 <strong>Dongli Wu, Yinrui Ren, Jing OU, Hongye Hou, Tongyan Hua, Xiaobao Wei, Zhuoxiao Li, Wufan Zhao</strong> 等。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Wander-VAG</strong>，一个统一的 <strong>视频–动作–几何（Video-Action-Geometry, VAG）世界模型</strong>，用于全景（360°）探索中的因果生成。</li><li>解决现有全景生成方法将相机轨迹视为外部控制、未将动作和几何作为生成状态的核心问题，导致长程探索中外观、运动和结构不一致。</li><li>核心思想是将每次全景过渡建模为视频、动作和几何三个耦合状态，共享 ERP 球面流形，并在预测中持续传播。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>形式化全景探索为视频、动作和几何的<strong>因果联合生成与传播</strong>，将运动和结构纳入生成状态。</li><li>提出 <strong>Wander-VAG</strong>：三重流 Mixture-of-Transformers（Triple-Flow MoT），每个状态拥有独立的表示、Transformer 专家和流头，通过 <strong>Causal Mixture Attention (CMA)</strong> 耦合。</li><li>构建共享球面参考：<strong>ERP 对齐的动作表示</strong>和 <strong>ERP-aware RoPE</strong> 保持状态之间的拓扑对应。</li><li>引入<strong>深度中心的几何状态</strong>，携带场景结构并在过渡间传播，减少长程漂移。</li><li>通过 <strong>masked-action 训练</strong>支持动作恢复，使模型能在给定动作和动作缺失两种模式下进行 rollout。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>视频状态</strong>由冻结的 Wan2.2 VAE 编码；<strong>动作状态</strong>由 Action VAE 编码四维全局运动向量和 ERP 对齐的目标热力图；<strong>几何状态</strong>由 Geo Encoder 编码深度（log-depth）和有效性掩码。</li><li><strong>Triple-Flow MoT</strong> 包含三条并行流，每条流有独立的投影、30 块 Transformer 专家和流头，分别预测视频、动作、几何的 flow direction。</li><li><strong>Causal Mixture Attention (CMA)</strong> 在每层 Transformer 块中通过因果可见性掩码交换三个分支的信息，尊重时间顺序且避免未来信息泄露。</li><li><strong>ERP-aware RoPE</strong> 修改视频和几何令牌的水平旋转位置编码，保持 ERP 边界连续性和纬度依赖的球面几何。</li><li>训练采用<strong>四段式联合优化</strong>：先将 64 帧分为四个 16 帧段共同处理，随后逐步解冻视频专家；损失包括 flow matching、解码状态监督（动作/几何）和 masked-action 恢复。</li><li>推理时支持<strong>开环 rollout</strong>：每次生成四个连续的 VAG 状态，并将其作为历史传播到下一次采样，无需未来观测或轨迹。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练数据：<strong>InteriorGS</strong> 和 <strong>OB3D</strong> 渲染的全景轨迹（含真实深度）、<strong>360-1M</strong> 全景视频（由 PanFlow 处理，深度由冻结的 PaGeR 生成伪深度）、以及自采集的全景序列（含配对深度）。</li><li>评估数据：held-out InteriorGS 场景和 <strong>PanoWorld PanoGeo</strong> 150 个片段。</li><li>模型初始化：视频专家基于 <strong>Wan2.2-TI2V-5B</strong>；动作专家隐藏维度 1024、FFN 4096；几何专家同构；视频/几何专家为 30 块 DiT。</li><li>训练配置：输入分辨率 <strong>960×480</strong>，动作状态包含 4 个运动属性和 <strong>8×16</strong> 目标热力图；预训练动作/几何流 20k 步，联合训练 50k 步。</li><li>资源：使用 <strong>8 张 NVIDIA A800 GPU</strong>，AdamW 优化器，学习率 <strong>5×10⁻⁵</strong>，FSDP，推理 50 步 flow matching。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>视觉质量：在 64 帧全景生成上，Wander-VAG 取得 <strong>FID 44.66</strong>、<strong>FVD 24.13</strong>、<strong>FID_p 62.52</strong>、<strong>FID_e 50.26</strong>，均优于 Imagine360、Matrix-3D、OmniRoam 和 PanoWorld；NIQE 3.25，Q-Align 质量 3.78，美学 3.68。</li><li>过渡保真度：Wander-VAG 的 <strong>SSIM 0.690</strong>、<strong>LPIPS 0.218</strong>、窗口 PSNR（帧 20–25）23.55 和（帧 50–55）21.42，以及 <strong>Loop Consistency 2.31</strong>，优于 Matrix-3D 和 OmniRoam。</li><li>动作恢复：在无外部动作时，Wander-VAG 结合 masked-action 和几何建模获得 <strong>A-MAE 0.12</strong>、<strong>Yaw Error 9.48°</strong>、<strong>Goal Error 13.76°</strong>，显著优于 LingBot-VA 适配版和缺失几何/掩码的消融版本。</li><li>动作可控性：基于 ViPE 估计的轨迹显示，Wander-VAG 在方向和闭环上更贴近 GT 轨迹，长程漂移更小。</li><li>几何预测：Wander-VAG 在深度估计上优于后置 PaGeR 和 Matrix-3D 的 MoGe 输出，并且几何建模同时改善视频和动作质量。</li><li>消融表明，几何状态、ERP-aware RoPE、CMA 和 masked-action 训练均对最终性能有正向贡献。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03110/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">InterTrojan: Interaction-Aware Backdoor Attacks on Multi-Agent Vision-Language-Action Systems</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03092/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">When Vision Falters: Vision-Language-Action Control for Indoor UAVs</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

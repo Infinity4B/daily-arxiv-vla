@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Situated Learning: Grounding Actions in Task Context - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 Situated Learning（情境学习） 框架，从无相位标注的多视角机器人演示中自动恢复任务结构，用于指导技能准备与执行 构建任务特定的 Situation 表示：以相位图（phase graph）组织任务路径，每个相位的合约（contract）链接本地目标、物理条件、分配技能与演示来源参考 解决的核心问题：如何将连续的多模态演示自动转化为统一的执行表示，既能在离线阶段指导异构技能准备，又能在部署时通过物理结果检查协调相位切换" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03264">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Situated Learning: Grounding Actions in Task Context</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03264" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03264" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 Situated Learning（情境学习） 框架，从无相位标注的多视角机器人演示中自动恢复任务结构，用于指导技能准备与执行</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03264.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03264.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03264.webp" alt="Situated Learning: Grounding Actions in Task Context 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">浙江大学（Zhejiang University, China）：Guochen Xu、Xuyuan…</p>
+        <ul class="article-facts"><li>arXiv 2612.03264</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>浙江大学</strong>（Zhejiang University, China）：Guochen Xu、Xuyuan Li、Yushen Huang、Sixuan Zhao、Yang Yang</li><li><strong>佳易隽奥（上海）科技有限公司</strong>（Jiayi Junao (Shanghai) Technology Co., Ltd., China）：Qingqian Tu、Hongyu Li、Yangyi Zhang、Liang Liu</li><li>带 * 标注的作者为共同贡献，带 † 标注的作者为通讯作者</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>Situated Learning（情境学习）</strong> 框架，从无相位标注的多视角机器人演示中自动恢复任务结构，用于指导技能准备与执行</li><li>构建任务特定的 <strong>Situation</strong> 表示：以相位图（phase graph）组织任务路径，每个相位的合约（contract）链接本地目标、物理条件、分配技能与演示来源参考</li><li>解决的核心问题：如何将连续的多模态演示自动转化为统一的执行表示，既能在离线阶段指导异构技能准备，又能在部署时通过物理结果检查协调相位切换</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Situation</strong> 概念——一种基于演示的任务表示，统一了相位目标、物理入口/交接条件、异构技能分配以及离线技能准备与运行时协调所需的执行参考</li><li>提出自动化构建管线：结合事件引导的 VLM 解释与跨演示对齐，从无相位标注的演示中构建相位图，并提取相位分段策略数据、接触目标与目标相对运动参考</li><li>证明利用演示驱动的任务知识来准备与协调技能可提升整体任务完成率，并通过与 VLA 策略基线和智能体基线的对比及消融实验验证可执行 Situation 材料与物理结果检查的价值</li><li>在仿真（RoboDojo）与真实机器人两个基准上均取得最高宏观平均成功率，分别比最强基线提升 12% 和 18%（绝对百分比）</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>相位图构建</strong>：利用夹爪状态转换、手臂运动与记录回报确定候选时间边界；VLM 分两轮分析（概览建立任务上下文，细节分析确定操作目标、作用臂与接触关系），将相邻片段聚为相位；跨序列对齐兼容操作，保留分支路径与视觉入口条件</li><li><strong>技能准备</strong>：LLM 根据相位目标、接触目标与演示运动证据提出技能分配；为 VLA 相位提取相位条件训练数据（含相位标识符与归一化相位进度头),为控制相位提取目标定位参考与目标相对末端执行器轨迹</li><li><strong>Situation 引导控制</strong>：使用 SAM/SAM 3 进行目标分割，通过标定立体重建建立度量表面锚点，计算目标主轴对齐角与旋转（Q），将演示 TCP 轨迹转移到实时目标；经 cuRobo 规划器与安全检查后执行</li><li><strong>Situated Agent（情境智能体）</strong>：追踪活动相位与条件历史，在分支处根据存储的分支条件选择路径；完成信号触发审查（VLM 核对 Eff 与 Hand 条件），正向审查才推进，负向审查重试，重试耗尽需人工介入但不用于评估</li><li><strong>WALLE 平台</strong>：集成真实机器人数据采集、仿真、数据集管理、模型训练、部署与评估的实验平台，Situated Learning 作为其学习工作负载实现</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真数据集</strong>：RoboDojo v0.2.0（Isaac Sim 5.1 + Isaac Lab 2.3），选取 6 个任务：coin deposit、standard folding、key insertion、charger insertion、randomized folding、sweeping</li><li><strong>真实机器人数据集</strong>：6 个精细操作任务：backpack zipper、wallet zipper、handbag zipper、drawstring slider、buckle release、dishcloth hanging</li><li><strong>训练规模</strong>：仿真 VLA 共享统计量来自 800 条训练演示（8 个训练任务各 100 条）；真实机器人策略使用任务特定的本地演示与检查点</li><li><strong>真实机器人硬件</strong>：IMetaY1 双机械臂平台（基于 X-One/Y1），六关节双臂配耦合夹爪，30 Hz 位置控制；头部 RealSense D435i 提供立体观测</li><li><strong>仿真机器人</strong>：双臂 ARX X5</li><li><strong>基线模型</strong>：π₀.₅、DM0.5、G0.5、XR-1、Hy-Embodied-0.5-VLA（VLA 基线）；CaP-X、Harness VLA、PyRUA-Lean、Spotter（智能体基线）</li><li><strong>模型与 API</strong>：使用 gpt-6.1-sol 作为 LLM/VLM 组件；SAM 与 SAM 3 用于分割</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>仿真基准</strong>：Situated Learning 实现 27.3% 宏观平均成功率，最强基线 PyRUA-Lean 为 15.3%；在 coin deposit（32%）、standard folding（64%）、key insertion（10%）、charger insertion（22%）上最高；randomized folding 与 DM0.5 和 PyRUA-Lean 并列 36%；sweeping 为 0%</li><li><strong>真实机器人基准</strong>：Situated Learning 达到 46% 宏观平均成功率，对比 π₀.₅ 为 28%、DM0.5 为 11%；在全部 6 个任务上均最高；最大绝对差距在手袋拉链（+40%）和抽绳滑块（+20%）；三个智能体基线在该基准中未能完成任何任务</li><li><strong>消融实验</strong>：dishcloth hanging 任务中，仅获得语义情境文本的对比智能体（Harness VLA、PyRUA-Lean、Spotter）成功率为 0%，阶段评分 25–37.5；Situated Learning 达到 70% 成功率和 92.5 阶段评分</li><li><strong>评估指标</strong>：任务成功率（主要指标）、RoboDojo 官方评分（0–100）与阶段评分；VLA 相位进度头阈值为 τ=0.9；智能体基线最多 20 次 API 调用</li><li><strong>失败分析</strong>：G0.5 在真实机器人上因 60 维动作输出映射到 14 维控制接口时出现运动不连续而全部失败；sweep_blocks 的 0% 成功率暴露框架边界——缺少满足该任务所需的底层技能时，仅靠协调与验证无法恢复</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03290/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">MetricBridge: Metric State Readout from a Frozen Embodied Model for Multi-Embodiment Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03212/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Not Where You Think: Which Steps Matter to Robot Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

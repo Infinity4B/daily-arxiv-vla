@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AUC-CoT: Action-Uncertainty-Conditioned Chain-of-Thought Reasoning for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对视觉-语言-动作（VLA）模型中的推理开销问题，提出一种训练无关的推理时框架 AUC-CoT，用于根据动作不确定性动态决定是否调用链式思考（CoT）推理。 核心目标是解决“何时需要推理后再行动”这一关键问题，避免在每个控制步骤都进行昂贵的 CoT 推理，同时保持或提升任务成功率。 论文提出一种专门针对离散化动作空间的动作不确定性度量，比传统的熵等无序类别度量更能捕捉有意义动作之间的歧义。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03209">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">AUC-CoT: Action-Uncertainty-Conditioned Chain-of-Thought Reasoning for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03209" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03209" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对视觉-语言-动作（VLA）模型中的推理开销问题，提出一种训练无关的推理时框架 AUC-CoT，用于根据动作不确定性动态决定是否调用链式思考（CoT）推理。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03209.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03209.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03209.webp" alt="AUC-CoT: Action-Uncertainty-Conditioned Chain-of-Thought Reasoning for Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">首尔国立大学（Seoul National University）：Sehee Kweon、Wooyu…</p>
+        <ul class="article-facts"><li>arXiv 2612.03209</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>首尔国立大学（Seoul National University）</strong>：Sehee Kweon、Wooyul Jung、Byoung-Tak Zhang、Frank C. Park</li><li><strong>韩国科学技术研究院（Korea Institute of Science and Technology）</strong>：Geunhee Kim</li><li><strong>马里兰大学（University of Maryland）</strong>：Donghwa Kang</li><li><strong>浦项工科大学（POSTECH）</strong>：Jiwon Mun</li><li><strong>LG 电子多伦多 AI 实验室（LG Electronics, Toronto AI Lab）</strong>：Ali Pesaranghader</li><li><strong>多伦多大学（University of Toronto）</strong>：Alexander W. Olson</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>视觉-语言-动作（VLA）模型</strong>中的推理开销问题，提出一种训练无关的推理时框架 <strong>AUC-CoT</strong>，用于根据动作不确定性动态决定是否调用<strong>链式思考（CoT）</strong>推理。</li><li>核心目标是解决“<strong>何时需要推理后再行动</strong>”这一关键问题，避免在每个控制步骤都进行昂贵的 CoT 推理，同时保持或提升任务成功率。</li><li>论文提出一种专门针对<strong>离散化动作空间</strong>的<strong>动作不确定性度量</strong>，比传统的熵等无序类别度量更能捕捉有意义动作之间的歧义。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>AUC-CoT</strong> 框架：基于动作不确定性门控 CoT 推理，在不确定性超过阈值时才触发推理，从而将推理延迟降低 <strong>79%</strong> 以上，同时保持或提升任务成功率。</li><li>设计 <strong>Action-Uncertainty Metric</strong>：利用动作 token 之间的<strong>箱间距离</strong>，捕捉模型在“有意义的不同动作”之间的犹豫，比熵更准确地标识决策关键步骤。</li><li>在单模型和双模型两种推理设置下验证了方法的灵活性：双模型设置可以配对不同的基础策略和 CoT 模型（如 <strong>ECoT</strong>、<strong>DeepThinkVLA</strong>），在接近基础策略的低延迟下获得昂贵推理模型的好处。</li><li>通过实验和定性分析，证明 <strong>Action-Uncertainty Metric</strong> 比熵更能对齐任务的关键决策阶段（如接近、抓取、放置），减少冗余推理并避免遗漏关键推理时机。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>动作不确定性度量</strong>：假设动作 token 采用有序分箱方案，以箱索引差 \( \|i-j\|\) 作为动作偏差的近似。对于每个 token 位置 \( k \)，计算主动作箱 \( m_{t,k} \) 和在半径 \( r \) 之外概率最高的竞争箱 \( m'_{t,k} \)。</li><li><strong>不确定性得分</strong>：</li></ul>
+<p> \[</p>
+<p> u_{t,k} = \left( \sum_{i} p_{t,k}(i)\mathbf{1}\{\|i-m_{t,k}\|&gt;r\} \right) \|m_{t,k}-m'_{t,k}\|,</p>
+<p> \quad</p>
+<p> u_t = \sum_{k=1}^K u_{t,k}</p>
+<p> \]</p>
+<p> 同时考虑远离主模式的质量和竞争假设的距离，使高 \( u_t \) 反映“有意义不同动作”之间的不确定性。</p>
+<ul><li><strong>时间门控</strong>：使用<strong>局部变异（Local Variation）</strong> 分数 \( U_t \)，计算最近 \( w \) 步不确定性值的平均绝对差，以捕捉决策区域的不稳定性，而不是直接用瞬时 \( u_t \) 触发。</li><li><strong>推理策略</strong>：若 \( U_t &gt; \tau \)，则触发 CoT（单模型设置下重置提示符，双模型设置下调用 CoT 模型）；否则直接执行基础动作或复用已有推理缓存。</li><li><strong>阈值校准</strong>：使用 20 个校准 rollout 的经验 80 分位数设定阈值，使约 20% 最不确定的控制步骤触发 CoT。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>基准</strong>：<strong>LIBERO</strong> 基准测试套件，覆盖四个任务组：<strong>LIBERO-Spatial</strong>、<strong>LIBERO-Object</strong>、<strong>LIBERO-Goal</strong>、<strong>LIBERO-Long</strong>。</li><li><strong>评估模型</strong>：基础策略包括 <strong>OpenVLA</strong>；CoT 模型包括 <strong>ECoT</strong>、<strong>Fast-ECoT</strong> 和 <strong>DeepThinkVLA</strong>。</li><li><strong>推理设置</strong>：单模型设置（ECoT 同时用于动作预测和 CoT 生成）和双模型设置（OpenVLA 作为基础策略，ECoT 或 DeepThinkVLA 作为 CoT 模型）。</li><li><strong>训练资源</strong>：本文方法为<strong>训练无关</strong>，不需要额外训练；推理延迟在 <strong>GPU</strong> 上测量。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：LIBERO 四个任务组，每任务 50 个 episode，报告平均成功率、CoT 比例（\( \rho_{\mathrm{CoT}} \)）和每步推理延迟（ms/step）。</li><li><strong>单模型设置结果</strong>：<strong>AUC-CoT</strong> 达到平均成功率 <strong>0.817</strong>，CoT 比例约 <strong>0.3</strong>，延迟 <strong>4322 ms/step</strong>，优于全 CoT 的 ECoT（0.790，6070 ms/step）和条件化基线（Fixed-Interval 0.791、Entropy-Conditioned 0.793）。</li><li><strong>双模型设置结果</strong>：AUC-CoT（ECoT 为 CoT 模型）达到成功率 <strong>0.804</strong>，CoT 比例约 <strong>0.2</strong>，延迟 <strong>1297 ms/step</strong>，相对 ECoT 降低 <strong>79%</strong>，同时优于 Entropy-Conditioned（0.792）和 Fast-ECoT（2138 ms/step）。</li><li><strong>AUC-CoT+（DeepThinkVLA 骨干）</strong>：平均成功率 <strong>0.855</strong>，延迟仅 <strong>337 ms/step</strong>，相比 DeepThinkVLA（0.781，475 ms/step）显著提升，且快于 OpenVLA 基线（287 ms/step）仅 50 ms。</li><li><strong>定性分析</strong>：Action-Uncertainty Metric 在接近、抓取、运输、定位和释放等关键阶段触发 CoT，而熵基门控在非关键阶段产生冗余触发并漏掉部分关键阶段。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03212/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Not Where You Think: Which Steps Matter to Robot Policies</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03186/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Language-Guided Vision-Token Selection for Communication-Efficient Split Inference of Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

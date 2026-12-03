@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Control Trajectory Learning for World Action Models via Hierarchical Action-Structured Predictive Alignment - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="现有世界动作模型（World Action Models, WAMs）通常采用时间步 token 化，将每个未来时间步的所有控制通道混合在一个 token 中，导致每个控制通道的完整波形被分散到多个 token，难以捕捉通道特定的运动模式和跨通道依赖 本文提出 AsPa，一种通过分层动作结构化预测对齐（Hierarchical Action-Structured Predictive Alignment）学习控制轨迹的世界动作模型 核心思路是将动作块按控制通道重新组织，把每个通道的完整时域波形编码为单个 token，并通过辅助逆动力学模型对中间视频特征进行由粗到细的分层监督" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.01879">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Control Trajectory Learning for World Action Models via Hierarchical Action-Structured Predictive Alignment</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.01879" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.01879" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">现有世界动作模型（World Action Models, WAMs）通常采用时间步 token 化，将每个未来时间步的所有控制通道混合在一个 token 中，导致每个控制通道的完整波形被分散到多个 token，难以捕捉通道特定的运动模式和跨通道依赖</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Control Trajectory Learning for World Action Models via Hierarchical Action-Structured Predictive Alignment</p>
+</div></figure>
+        <p class="article-unit">作者主要来自 西安交通大学、深圳环形区研究院、中山大学、香港理工大学</p>
+        <ul class="article-facts"><li>arXiv 2612.01879</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>西安交通大学</strong>、<strong>深圳环形区研究院</strong>、<strong>中山大学</strong>、<strong>香港理工大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>现有世界动作模型（World Action Models, WAMs）通常采用时间步 token 化，将每个未来时间步的所有控制通道混合在一个 token 中，导致每个控制通道的完整波形被分散到多个 token，难以捕捉通道特定的运动模式和跨通道依赖</li><li>本文提出 <strong>AsPa</strong>，一种通过<strong>分层动作结构化预测对齐</strong>（Hierarchical Action-Structured Predictive Alignment）学习控制轨迹的世界动作模型</li><li>核心思路是将动作块按控制通道重新组织，把每个通道的完整时域波形编码为单个 token，并通过辅助逆动力学模型对中间视频特征进行由粗到细的分层监督</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>将轨迹级动作结构化引入动作流匹配：将动作块从 \(H \times D\) 转置为 \(D \times H\)，使每个 token 对应一个控制通道的完整预测时域轨迹，显式暴露时间模式和跨通道依赖</li><li>提出<strong>分层预测对齐</strong>（Hierarchical Predictive Alignment, HPA）：在扩散 Transformer 的多个深度上添加辅助逆动力学模型，从中间视频特征预测动作轨迹的 DCT 系数，并随网络深度增加系数预算，实现从低频运动趋势到高频细粒度变化的由粗到细监督</li><li>在 <strong>LIBERO</strong>、<strong>RoboTwin</strong>、<strong>LIBERO-Plus</strong>、<strong>RoboCasa</strong> 及真实世界机器人任务上验证方法的有效性，证明动作结构化能提高动作查询与视觉键之间的互信息</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>轨迹结构化动作 token</strong>：将动作块 \(\mathbf{a}_{t+1:t+H} \in \mathbb{R}^{D \times H}\) 转置为 \(\mathbf{c}_{1:D} \in \mathbb{R}^{H \times D}\)，每个控制通道的完整波形作为一个 token，动作 token 数量从 \(H\) 减少到 \(D\)</li><li><strong>分层预测对齐</strong>：在 DiT 的第 8、16、24 层及输出层分别附加辅助逆动力学模型（IDM），每个 IDM 使用 Q-Former 架构，以可学习查询对中间视频特征进行交叉注意力，预测每个控制通道的 DCT 系数。系数预算 \(R_k\) 随深度增加（8, 12, 16, 24），提供嵌套的由粗到细监督目标</li><li><strong>训练目标</strong>：将正常的流匹配损失（视频潜变量和动作轨迹）与对齐损失 \(\mathcal{L}_{\mathrm{align}}\) 相加。对齐损失使用 L1 误差，训练期间更新 IDM 和 DiT 层，推理时移除所有辅助 IDM</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用数据集：<strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>（LIBERO 的扰动版本）、<strong>RoboTwin 2.0</strong>（50 个双机械臂任务，Clean 和 Randomized 协议）、<strong>RoboCasa</strong>（厨房操作子集，约 1200 条演示）、真实世界任务</li><li>模型骨干：<strong>Wan2.2 TI2V 5B</strong> 视频生成模型 + 随机初始化的 <strong>1B 动作专家</strong>，采用混合 Transformer（MoE）架构</li><li>辅助 IDM：每个约 40M 参数，共 4 个，隐藏维度 1024，仅训练时使用</li><li>训练资源：<strong>8 块 NVIDIA H100 GPU</strong>，全局 batch size 256，峰值学习率 \(10^{-4}\)，权重衰减 \(10^{-2}\)；输入包含当前帧和 32 帧未来视频，动作时域为 32 步</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>LIBERO</strong>（Spatial, Object, Goal, Long 四个子集）、<strong>RoboTwin</strong>（Clean 和 Randomized 平均）、<strong>LIBERO-Plus</strong>、<strong>RoboCasa</strong>，以及真实世界操作任务</li><li>主要评估指标：闭环成功率</li><li>关键实验结果：</li></ul>
+<p> - <strong>LIBERO</strong> 平均成功率 <strong>98.8%</strong>，<strong>RoboTwin</strong> 平均 <strong>94.17%</strong>，均为对比方法中最高</p>
+<p> - <strong>LIBERO-Plus</strong> 达到 <strong>73.2%</strong>，比 <strong>OpenWAM-α</strong> 高 4.0 个百分点；<strong>RoboCasa</strong> 达到 <strong>63.6%</strong>，仅次于 <strong>Cosmos Policy</strong> 的 67.1%</p>
+<p> - 与同架构的 <strong>Fast-WAM</strong> 相比，在 LIBERO-Plus 和 RoboCasa 上分别高出 <strong>21.7</strong> 和 <strong>19.5</strong> 个百分点</p>
+<p> - 消融实验：动作结构化（AS）在 RoboTwin 上带来 <strong>+2.43</strong> 个百分点提升（90.38→92.81），LIBERO 上 +0.8；进一步加入分层预测对齐（HPA）再获得 RoboTwin <strong>+1.36</strong> 和 LIBERO <strong>+0.3</strong>，验证了两个组件的互补性</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.01887/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ReViSE: From Expert Intervention to Corrective Visual Supervision for Iterative Policy Improvement</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.01851/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SAGE-LabBench: A Hierarchical Benchmark for Bimanual Manipulation in Scientific Laboratory Workflows</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

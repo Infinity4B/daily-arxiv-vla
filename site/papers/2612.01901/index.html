@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CueBridge-WAM: Learning to Follow Human Demonstrations from Robot-Derived Task Contexts - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究能否仅利用机器人执行中派生的多样化任务上下文，实现人类演示条件下的机器人控制，而无需额外的人-机器人配对监督 提出 CueBridge-WAM，一个基于世界-动作模型的多上下文条件控制模型，并构建 RoboCue 数据集，覆盖六种机器人派生的上下文类型 在推理时不更新参数，实现人类演示到机器人执行的跨源迁移，并验证模型在未见任务上的泛化能力" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.01901">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">CueBridge-WAM: Learning to Follow Human Demonstrations from Robot-Derived Task Contexts</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.01901" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.01901" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究能否仅利用机器人执行中派生的多样化任务上下文，实现人类演示条件下的机器人控制，而无需额外的人-机器人配对监督</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">CueBridge-WAM: Learning to Follow Human Demonstrations from Robot-Derived Task Contexts</p>
+</div></figure>
+        <p class="article-unit">西安交通大学</p>
+        <ul class="article-facts"><li>arXiv 2612.01901</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>西安交通大学</strong></li><li><strong>南方科技大学</strong></li><li><strong>深圳先进技术大学</strong></li><li><strong>Primotion</strong></li><li><strong>深圳大学</strong>（通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究能否仅利用机器人执行中派生的多样化任务上下文，实现人类演示条件下的机器人控制，而无需额外的人-机器人配对监督</li><li>提出 <strong>CueBridge-WAM</strong>，一个基于世界-动作模型的多上下文条件控制模型，并构建 <strong>RoboCue</strong> 数据集，覆盖六种机器人派生的上下文类型</li><li>在推理时不更新参数，实现人类演示到机器人执行的跨源迁移，并验证模型在未见任务上的泛化能力</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>CueBridge-WAM</strong>，支持多种机器人派生的任务上下文（边界框、掩码、目标图像、轨迹草图、教程、机器人演示视频），并能泛化到未配对训练的人类演示</li><li>设计可复用的 <strong>机器人派生上下文构建管道</strong>，从现有机器人数据中低成本构建 <strong>RoboCue</strong> 数据集，覆盖六种上下文类型，并应用于仿真和真实机器人数据</li><li>提出 <strong>Response-Anchored Context Transfer (RACT)</strong> 训练方法，通过评估源上下文引导的虚拟更新在另一上下文下的表现，并锚定掩码响应，促进跨上下文协调学习</li><li>在 <strong>RoboTwin</strong> 和真实机器人平台上验证模型，证明无需额外人-机器人配对训练即可实现人类演示条件控制，且对未见任务有良好泛化</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>上下文构建：使用 <strong>Qwen3.8-Max</strong> VLM 进行任务适宜性筛选，结合 <strong>Grounding DINO</strong> 和 <strong>SAM</strong> 生成边界框、分割掩码和轨迹草图；目标图像通过拉普拉斯方差选择清晰帧；教程通过关键帧和步骤描述构建；机器人演示视频直接使用原始片段</li><li>模型架构：基于 <strong>OpenWAM-Alpha</strong>，引入共享任务上下文记忆，将视觉（Wan VAE）和文本（UMT5）编码后的上下文特征同时注入视频预测和动作生成分支</li><li>跨上下文学习：<strong>RACT</strong> 在训练时从同一任务池中采样源上下文和查询上下文，计算源引导的虚拟参数更新，并在查询上下文上评估动作损失；同时引入掩码响应锚定，通过惩罚虚拟更新对掩码上下文下动作预测的改变，鼓励上下文依赖的改进</li><li>训练策略：分两阶段训练，首先在 RoboCue 上预训练，然后在目标域（RoboTwin 或真实机器人数据）上后训练，RACT 在后训练每步中应用</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboCue</strong>：从 <strong>RoboCOIN</strong> 和 <strong>RoboMIND</strong> 数据集构建，包含 1,784 个上下文-执行对，约 10.26 小时，覆盖六种上下文类型</li><li><strong>RoboTwin</strong> 后训练数据：2,150 个上下文-执行对，约 4.27 小时</li><li><strong>Cobot Magic</strong> 真实机器人数据：720 个上下文-执行对，约 7.40 小时</li><li>模型基于 <strong>OpenWAM-Alpha</strong>，使用 LoRA 参数微调，具体总参数量和训练硬件未在论文中明确说明</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>仿真评估在 <strong>RoboTwin</strong> 基准上进行，选择 5 个未见任务和 3 个已见任务，与 <strong>OpenWAM-Alpha</strong> 和 <strong>Zero-WAM</strong> 对比</li><li>主要指标为任务成功率；人类视频条件下，<strong>CueBridge-WAM</strong> 在未见任务上达到 <strong>56.0%</strong> 成功，已见任务达到 <strong>90.0%</strong></li><li>聚合所有上下文类型，未见任务成功率从 OpenWAM-Alpha 的 <strong>42.3%</strong> 提升到 <strong>58.3%</strong>，已见任务从 <strong>73.3%</strong> 提升到 <strong>76.7%</strong>，总体从 <strong>54.0%</strong> 提升到 <strong>65.2%</strong></li><li><strong>RACT 消融</strong>：引入 RACT 后总体成功率从 <strong>58.5%</strong> 提升到 <strong>65.2%</strong>，且各上下文类型性能更均衡</li><li>真实机器人评估：<strong>CueBridge-WAM</strong> 完整版成功率 <strong>44.4%</strong>，目标对不一致率 <strong>34.9%</strong>；无锚定变体成功率 <strong>41.3%</strong>，不一致率 <strong>41.3%</strong>；文本条件的 OpenWAM-Alpha 成功率 <strong>31.7%</strong></li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.01958/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Steering Policies with Emergent Registers</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.01887/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ReViSE: From Expert Intervention to Corrective Visual Supervision for Iterative Policy Improvement</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

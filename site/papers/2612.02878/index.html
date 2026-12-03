@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Loop2Scenic: A Self-Refining Agentic Framework with Closed-Loop Visual Feedback for Multimodal Safety-Critical Driving Scenario Generation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 Loop2Scenic：一个自反思式智能体框架，用于多模态安全关键驾驶场景生成，支持文本、图像、视频输入，并引入检索增强生成与闭环视觉反馈。 解决现有方法两大问题：缺乏“渲染场景是否与用户查询对齐”的反馈，以及多模态检索局限于文本索引、忽略场景在仿真中的实际表现。 目标是在 CARLA 中生成可执行、多样化且与多模态查询一致的 Scenic 程序，并用于下游自动驾驶系统闭环测试。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.02878">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Loop2Scenic: A Self-Refining Agentic Framework with Closed-Loop Visual Feedback for Multimodal Safety-Critical Driving Scenario Generation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.02878" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.02878" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 Loop2Scenic：一个自反思式智能体框架，用于多模态安全关键驾驶场景生成，支持文本、图像、视频输入，并引入检索增强生成与闭环视觉反馈。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Loop2Scenic: A Self-Refining Agentic Framework with Closed-Loop Visual Feedback for Multimodal Safety-Critical Driving Scenario Generation</p>
+</div></figure>
+        <p class="article-unit">Technical University of Munich (TUM) – Professorshi…</p>
+        <ul class="article-facts"><li>arXiv 2612.02878</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Technical University of Munich (TUM)</strong> – Professorship of Autonomous Vehicle Systems（多位作者）</li><li><strong>University College London (UCL)</strong> – University of London（Qunying Song）</li><li><strong>Technical University of Munich (TUM)</strong> – Data Analytics and Machine Learning Group（Sebastian Schmidt）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>Loop2Scenic</strong>：一个自反思式智能体框架，用于多模态安全关键驾驶场景生成，支持文本、图像、视频输入，并引入检索增强生成与闭环视觉反馈。</li><li>解决现有方法两大问题：缺乏“渲染场景是否与用户查询对齐”的反馈，以及多模态检索局限于文本索引、忽略场景在仿真中的实际表现。</li><li>目标是在 CARLA 中生成可执行、多样化且与多模态查询一致的 Scenic 程序，并用于下游自动驾驶系统闭环测试。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>贡献1</strong>：提出 <strong>Loop2Scenic</strong> 自反思闭环流程，结合多模态检索与 VLM 视觉批评器，迭代细化 Scenic 程序，提升查询对齐度与可执行性。</li><li><strong>贡献2</strong>：构建 <strong>Loop2Scenic Bench</strong> 多模态基准，包含 250 个安全关键查询、5 种输入模态及人工编写判据，覆盖仿真与真实世界来源。</li><li><strong>贡献3</strong>：在统一查询集上对比 4 个 SOTA 场景生成方法，在编译成功率（CSR）和框架精度（FA）上显著超越最强基线（CSR 100% vs 65.2%；FA 80.2% vs 54.5%）。</li><li><strong>贡献4</strong>：在生成场景上进行 <strong>SafeBench</strong> 安全关键性评估，证明 Loop2Scenic 场景比 4 个基线更关键（观测平均分数低 2.7–14.1%）。</li><li><strong>贡献5</strong>：将闭环测试扩展至 3 个模块化驾驶系统与 3 个 <strong>VLA（Vision-Language-Action）驾驶栈</strong>，并支持非反应式与反应式交通。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>四模块框架</strong>：交互模块解释多模态查询 → RAG 模块检索种子 Scenic 程序与代码片段 → 评估模块在 CARLA 中执行并利用 VLM 批评器判断对齐 → 生成模块修复或重新生成组件，形成自反思循环。</li><li><strong>查询解释</strong>：VLM 解释器提取 8 类场景元素（天气、Ego、对手物体、临时修改、路侧、空间关系、限制、地图），形成结构化解释。</li><li><strong>多模态检索</strong>：种子程序语料 200 条，使用 <strong>Qwen3-VL-Embedding-2B</strong> 联合嵌入描述与 BEV 视频；代码片段语料 922 条，使用 <strong>all-MiniLM-L6-v2</strong> 按组件类型检索前 3 个示例。</li><li><strong>视觉批评与评分</strong>：VLM 批评器根据查询生成判据，将渲染视图和 actor 轨迹按 5 个层次（道路布局、交通基础设施、静态物体、动态参与者、环境）聚合评分，输出下界/上界分数；根据阈值决定接受、修复或重新生成。</li><li><strong>迭代组件生成</strong>：保留未失配组件，仅对修复集中的组件重新生成；生成时提供已生成代码上下文，保证组件间一致性。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>Loop2Scenic Bench</strong>：250 个多模态安全关键查询，5 种输入模态，每个查询带人工撰写判据。</li><li><strong>检索语料</strong>：200 个种子 Scenic 程序（含文本描述和 CARLA 渲染 BEV 视频）；922 条类型化 Scenic 代码片段。</li><li><strong>嵌入模型</strong>：Qwen3-VL-Embedding-2B（约 2B 参数，多模态嵌入）；all-MiniLM-L6-v2（文本嵌入）。</li><li><strong>仿真平台</strong>：CARLA；向量数据库使用 <strong>Milvus</strong>。</li><li><strong>训练/推理资源</strong>：正文未明确列出 GPU/TPU 具体型号与数量；框架运行依赖 CARLA 仿真、VLM 推理与 Milvus 检索。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：Loop2Scenic Bench（250 查询）；对比 4 个 SOTA 方法（ChatScene、ScenicNL、NL2Scenic、Chat2Scenic 等，使用相同底层模型）。</li><li><strong>主要指标</strong>：编译成功率（CSR）、框架精度（FA）、场景质量（SQ）、SafeBench 场景关键性分数。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 5 轮 Loop2Scenic 达到 <strong>CSR 100%</strong>、<strong>FA 80.2%</strong>；最强基线仅 <strong>CSR 65.2%</strong>、<strong>FA 54.5%</strong>。</p>
+<p> - 平均场景质量从 0 轮的 <strong>70.5%</strong> 提升至 3 轮的 <strong>79.0%</strong>、5 轮的 <strong>80.2%</strong>，说明自反思循环有效。</p>
+<p> - SafeBench 评测中，Loop2Scenic 在匹配查询上的观测平均分数比 4 个基线低 <strong>2.7–14.1%</strong>（平均 3 个 RL 策略），表明生成场景更具安全关键性。</p>
+<p> - 闭环测试覆盖 3 个模块化驾驶系统与 3 个 VLA 驾驶栈，验证了在非反应式和反应式交通下的可测试性。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.02941/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Scaling Gain Estimator: Learning to Allocate Test-Time Compute Dynamically for Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.02720/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Learning from Failures via Privileged Self-Distillation in VLAs for Autonomous Driving</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>WB-RSI: Recursive Self-Improvement for Humanoid Whole-Body Manipulation through World-Model Planning and Active Perception - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 WB-RSI，一种面向人形机器人全身操作（loco-manipulation）的递归自改进框架，使机器人能从自身部署经验中持续提升任务能力，而无需离线重训练或更新模型权重。 解决三个核心挑战：跨部署轮次积累并复用经过验证的经验、在全身动作执行前预测其物理后果、在接触目标前主动获取缺失的视觉观测。 通过统一智能编排器协调经验记忆、可复用技能、世界模型规划和主动感知，在仿真与真实 Unitree G1 人形机器人上验证了多轮自我改进、查询效率和泛化能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.41697">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-30">2026-11-30</time></p>
+        <h1 class="article-title">WB-RSI: Recursive Self-Improvement for Humanoid Whole-Body Manipulation through World-Model Planning and Active Perception</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.41697" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.41697" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 WB-RSI，一种面向人形机器人全身操作（loco-manipulation）的递归自改进框架，使机器人能从自身部署经验中持续提升任务能力，而无需离线重训练或更新模型权重。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">WB-RSI: Recursive Self-Improvement for Humanoid Whole-Body Manipulation through World-Model Planning and Active Perception</p>
+</div></figure>
+        <p class="article-unit">浙江大学（Zhejiang University）</p>
+        <ul class="article-facts"><li>arXiv 2611.41697</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>浙江大学</strong>（Zhejiang University）</li><li><strong>清华大学</strong>（Tsinghua University）</li><li><strong>香港科技大学</strong>（The Hong Kong University of Science and Technology）</li><li><strong>南加州大学</strong>（University of Southern California）</li><li><strong>上海交通大学</strong>（Shanghai Jiao Tong University）</li><li><strong>上海人工智能实验室</strong>（Shanghai Artificial Intelligence Laboratory）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>WB-RSI</strong>，一种面向人形机器人全身操作（loco-manipulation）的<strong>递归自改进框架</strong>，使机器人能从自身部署经验中持续提升任务能力，而无需离线重训练或更新模型权重。</li><li>解决三个核心挑战：跨部署轮次积累并复用经过验证的经验、在全身动作执行前预测其物理后果、在接触目标前主动获取缺失的视觉观测。</li><li>通过统一智能编排器协调经验记忆、可复用技能、世界模型规划和主动感知，在仿真与真实 <strong>Unitree G1</strong> 人形机器人上验证了多轮自我改进、查询效率和泛化能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>自进化全身控制框架</strong>：提出 WB-RSI，将部署过程中产生的成功与失败经验持续转化为可复用记忆和技能，不更新任何基础模型、世界模型或控制器权重。</li><li><strong>预测与感知门控的编排机制</strong>：结合世界模型规划和身体驱动的主动感知，在接触前解决视野外目标，并将常规动作选择从昂贵的基础模型查询中卸载。</li><li><strong>仿真与物理实机验证</strong>：在仿真中实现十轮后 100% 留出任务成功率、85.7% 的模型调用削减；在物理 Unitree G1 上以 90% 平均成功率超越 9 个 VLA、WAM 和智能体基线。</li><li><strong>开放权重骨干兼容性</strong>：展示 WB-RSI 可适配 GPT-6.1 Sol、Kimi K3.1 Pro、DeepSeek V4 Pro 等多种基础模型，并保持强泛化性能。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>统一全身命令接口</strong>：所有模块输出相同格式的短时命令块（手腕位姿、手部状态、身体高度、基座运动），经适配器映射到冻结的底层全身控制器，确保模块间平滑切换。</li><li><strong>智能编排器</strong>：在执行时按固定优先级切换 <strong>ASSESS</strong>、<strong>REUSE</strong>、<strong>PLAN</strong>、<strong>OBSERVE</strong>、<strong>RECOVER</strong>、<strong>STOP</strong> 六种模式，仅在真正决策点或执行偏离预期时调用基础模型。</li><li><strong>经验记忆与技能库</strong>：将成功段、纠正段和失败守卫按段存储；跨轮次将反复成功的程序固化为可复用技能，实现从昂贵规划到快速技能调用的渐进式摊销。</li><li><strong>世界模型规划</strong>：使用动作条件视频预测模型，对候选动作生成未来帧并估计任务进度，选择最优动作；只有无候选通过检查时才查询基础模型。</li><li><strong>主动感知</strong>：通过腰部俯仰/偏航、身体高度变化等全身视点运动，将初始视野外目标纳入视野，并在接触前验证目标位置、双手接触等物理条件。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真环境</strong>：基于 <strong>MuJoCo</strong> 的接触代理操作任务；固定基座 G1 RGB-D 主动感知环境；任务包括盒子转移、瓶子击倒、大物体推挤等。</li><li><strong>世界模型</strong>：动作条件视觉世界模型由 <strong>Wan2.1-T2V-1.3B</strong> 微调，使用 <strong>100 条离线轨迹</strong> 训练。</li><li><strong>基础模型骨干</strong>：仿真默认使用 <strong>GPT-6.1 Sol</strong>；物理实机使用 <strong>Kimi K3.1 Pro HighSpeed</strong>；开放权重测试包含 <strong>Kimi K3.1 Pro</strong> 和 <strong>DeepSeek V4 Pro</strong>。</li><li><strong>物理平台</strong>：<strong>Unitree G1</strong> 人形机器人，执行 T1–T5 五种全身操作任务；所有可学习方法共享每任务 100 条源轨迹。</li><li><strong>训练资源</strong>：论文未详细披露 GPU/TPU 型号，仅提供 token 成本与在线时间统计。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：任务成功率（SR）、基础模型调用次数、主动感知扫描次数、token 消耗（千 token）、失败惩罚时间（如 \(T_{180}\)、\(T_{120}\)）和在线执行时间。</li><li><strong>仿真闭环自改进</strong>：十轮部署后 WB-RSI 达到 <strong>100%</strong> 留出任务成功率，平均仅 <strong>0.10</strong> 次模型调用；与冻结记忆相比，调用数降低 <strong>85.7%</strong>，\(T_{180}\) 缩短超过四分之三。</li><li><strong>消融实验</strong>：禁用主动感知成功率降至 <strong>30.0%</strong>；替换世界模型规划为局部 RGB 几何选择成功率降至 <strong>90.0%</strong> 且时间几乎翻倍。</li><li><strong>世界模型规划贡献</strong>：在 20 个含障碍物和外部脉冲的布局中，WB-RSI 比无规划版本 token 消耗降低 <strong>54.4%</strong>，成功率提升至 18/20。</li><li><strong>主动感知</strong>：跨四种基础模型，启用主动感知后目标验证成功率从 <strong>0/20</strong> 提升至 <strong>14–15/20</strong>；结构化扫描相比直接 VLM 探索减少 55.7% 模型调用。</li><li><strong>泛化</strong>：在分布外盒子转移任务中，WB-RSI 以 GPT-6.1 Sol 获得 <strong>9/10</strong> 成功率，优于 ReAct（7/10）、Reflexion（7/10）和 ExpeL（6/10）；开放权重骨干最高达 9/10。</li><li><strong>物理实机对比</strong>：在 100 次物理试验中，WB-RSI 平均成功率 <strong>90%</strong>，比最强智能体基线 Cybo-Waiter 高 9 个百分点，比最强 WAM 高 16 个百分点，比最强 VLA 高 19 个百分点。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.41730/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Robot-to-Robot Transfer of Public VLA Checkpoints: Policy-Specific Failure Modes and Training-Free Corrections</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.41679/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Adapting Vision-Language-Action Policies to Moving Objects with Kinematic Residuals</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

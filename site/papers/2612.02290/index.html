@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GigaEvo-Robotics: From Failed Rollouts to Reusable Skills for Long-Horizon Tasks in Simulation and on Real Robots - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 GigaEvo-Robotics，一个智能体进化框架，用于自动化开发、改进和重用机器人控制器，解决长时程操作任务。 核心思想是将失败的 rollout 转化为可重用的技能，通过编码智能体、rollout 驱动程序改进和质量多样性搜索进化可执行闭环控制器。 框架在仿真和真实机器人上验证，旨在应对部分可观测、需要记忆和复杂操纵的场景。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.02290">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">GigaEvo-Robotics: From Failed Rollouts to Reusable Skills for Long-Horizon Tasks in Simulation and on Real Robots</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.02290" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.02290" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 GigaEvo-Robotics，一个智能体进化框架，用于自动化开发、改进和重用机器人控制器，解决长时程操作任务。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">GigaEvo-Robotics: From Failed Rollouts to Reusable Skills for Long-Horizon Tasks in Simulation and on Real Robots</p>
+</div></figure>
+        <p class="article-unit">Cognitive AI Systems Lab</p>
+        <ul class="article-facts"><li>arXiv 2612.02290</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Cognitive AI Systems Lab</strong></li><li><strong>MIRAI</strong></li><li><strong>NUST MISIS</strong></li><li><strong>FusionBrain Lab</strong></li><li><strong>Lomonosov Moscow State University</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>GigaEvo-Robotics</strong>，一个智能体进化框架，用于自动化开发、改进和重用机器人控制器，解决长时程操作任务。</li><li>核心思想是将失败的 rollout 转化为可重用的技能，通过编码智能体、rollout 驱动程序改进和质量多样性搜索进化可执行闭环控制器。</li><li>框架在仿真和真实机器人上验证，旨在应对部分可观测、需要记忆和复杂操纵的场景。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>智能体进化机器人编程</strong>：结合编码智能体、rollout 驱动改进、质量多样性搜索和配对评估，自动开发闭环控制器。</li><li><strong>多层次经验积累与重用</strong>：任务内进化记忆与持久库（文本洞察、可执行技能、完整规划器）支持跨任务经验引导初始化。</li><li><strong>从真实到仿真再到真实的机器人开发</strong>：演示控制器迁移到三个物理平台，支持不同级别的环境重建。</li><li><strong>最先进的性能和广泛评估</strong>：在 <strong>MIKASA-Robo-VLA</strong> 上达到 <strong>98.36%</strong> 成功率，在 <strong>RoboMME Original</strong> 上达到 <strong>99.63%</strong>，并在 BEHAVIOR-1K、RoboCasa365、RoboMME-Plus 等基准上验证。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>将机器人控制器表示为多文件 Python 包，通过编码智能体进行源代码变异，变异条件包括父代 rollout 证据、突变历史和检索经验。</li><li>使用 <strong>MAP-Elites</strong> 质量多样性档案保存不同行为区域策略，通过配对父-子评估检测改进和回归。</li><li>采用传感器约束的规划器接口，只允许 RGB/RGB-D 和本体感觉输入，支持外部机器人算法（如 SAM3、GraspGenX、cuRobo）作为运行时服务。</li><li>引入渐进式子目标引导的初始化，使用前缀评分对种子进行排序，加速早期搜索。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>评估使用多个仿真基准：<strong>BEHAVIOR-1K</strong>（长时程家庭任务）、<strong>RoboCasa365</strong>（厨房泛化）、<strong>MIKASA-Robo-VLA</strong> 和 <strong>RoboMME Original/Plus</strong>（记忆密集型桌面操作）。</li><li>真实机器人平台包括 <strong>Cobot Magic</strong> 移动机器人、<strong>RoboChemist</strong> 实验室平台和 <strong>SO-101</strong> 手臂。</li><li>论文未明确列出模型参数量或训练资源（如 GPU 数量），主要依赖仿真环境进行进化搜索；底层视觉/规划服务为现成模型。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>BEHAVIOR-1K</strong> 的 14 个任务上平均任务级 Q-score 达到 <strong>0.689</strong>，其中 4 个任务在所有开发布局上完全成功。</li><li>在 <strong>RoboCasa365</strong> 未见厨房中，冻结规划器完成 90 个试验中的 <strong>43 个</strong> 单个厨房任务，无需进一步适配。</li><li>在 <strong>MIKASA-Robo-VLA</strong> 90 个记忆密集型桌面任务上成功率为 <strong>98.36%</strong>；在 <strong>RoboMME Original</strong> 上达到 <strong>99.63%</strong>。</li><li>真实机器人演示：移动机器人搬运果汁盒和清理桌面垃圾，实验室机械臂提取试管，桌面机械臂在 shell game 中追踪杯子。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.02556/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SageVLA-D0: A Dual-System Framework for High-Frequency Interaction-Aware Dexterous Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.02078/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SpeedWAM: Motion-Aware Adaptive Speed Control for Robot Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

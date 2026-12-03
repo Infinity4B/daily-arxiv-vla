@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SpeedWAM: Motion-Aware Adaptive Speed Control for Robot Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="机器人模仿学习中的世界-动作模型（WAMs）通常继承演示的慢节奏，导致任务完成时间过长；提高执行速度又可能损害任务成功率。 提出 SpeedWAM 框架，旨在通过运动感知的自适应速度控制，在保持高成功率的同时显著减少任务完成时间。 核心思想：训练速度条件的世界-动作模型，使其能生成不同速度的动作；执行时生成多个速度候选，根据任务状态和执行历史在线选择最优速度。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.02078">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">SpeedWAM: Motion-Aware Adaptive Speed Control for Robot Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.02078" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.02078" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">机器人模仿学习中的世界-动作模型（WAMs）通常继承演示的慢节奏，导致任务完成时间过长；提高执行速度又可能损害任务成功率。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">SpeedWAM: Motion-Aware Adaptive Speed Control for Robot Manipulation</p>
+</div></figure>
+        <p class="article-unit">中国科学院计算技术研究所（Institute of Computing Technology, Chi…</p>
+        <ul class="article-facts"><li>arXiv 2612.02078</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>中国科学院计算技术研究所</strong>（Institute of Computing Technology, Chinese Academy of Sciences）</li><li><strong>GigaAI</strong></li><li><strong>北京大学</strong>（Peking University）</li><li><strong>北京航空航天大学</strong>（Beihang University）</li><li><strong>苏州大学</strong>（Soochow University）</li><li><strong>清华大学</strong>（Tsinghua University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>机器人模仿学习中的世界-动作模型（WAMs）通常继承演示的慢节奏，导致任务完成时间过长；提高执行速度又可能损害任务成功率。</li><li>提出 <strong>SpeedWAM</strong> 框架，旨在通过运动感知的自适应速度控制，在保持高成功率的同时显著减少任务完成时间。</li><li>核心思想：训练速度条件的世界-动作模型，使其能生成不同速度的动作；执行时生成多个速度候选，根据任务状态和执行历史在线选择最优速度。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>速度条件的世界-动作模型</strong>，通过在同一演示中以不同时间间隔采样动作和视频目标，实现多速度联合训练。</li><li>引入<strong>运动感知的自适应速度控制器</strong>，利用候选运动描述符、当前任务状态和执行历史，选择最优执行速度，并采用置信度阈值保持策略。</li><li>在 <strong>RoboTwin</strong> 模拟和真实机器人上验证，实现显著的任务完成时间加速和成功率提升。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>训练阶段：使用速度条件控制动作目标和视频目标的采样间隔；动作块长度 \(H=32\)，视频序列 9 帧；通过共享速度嵌入分别向动作和视频专家的时间步调制添加项。</li><li>动作和视频专家采用非对称注意力连接，动作令牌不关注未来视频令牌，但视频令牌关注动作特征；联合使用 flow-matching 损失训练。</li><li>执行阶段：从同一观测批量生成多个速度条件的动作块；提取运动描述符（路径长度、最大位移/旋转、末端姿态、夹爪开合时机等），与任务上下文一起输入 <strong>JEV</strong> 模型；JEV 输出建议速度和置信度，低于阈值时保持前一速度。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真数据：<strong>RoboTwin</strong> 数据集，共 27,500 个演示，覆盖 50 个任务（每个任务 50 干净 + 500 随机演示）。</li><li>真实机器人数据：<strong>AgileX</strong> 机器人，三个任务：bowl-to-box (219 演示)、spoon-to-plate (330 演示)、fork-to-basket (220 演示)。</li><li>训练设置：AdamW 优化器，峰值学习率 \(10^{-4}\)；50 任务模型批量 896，10 任务模型批量 64；使用 BF16 精度，动作生成采用 10 个去噪步骤；速度条件集合：RoboTwin 为 \(\{1,4,8,12\}\)，真实机器人为 \(\{1,2,3\}\)。</li><li>模型参数量和训练硬件未在论文中明确说明。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>RoboTwin</strong> 50 个任务，每个任务 100 episodes；真实机器人三个任务，每个设置 20 trials。</li><li>主要指标：成功率 (SR)、模拟执行时间、端到端时间、真实世界完成时间；计算相对于同一模型 \(1\times\) 执行的加速比。</li><li>模拟结果：自适应控制 SR 92.72%，高于所有固定速度条件；平均端到端加速 \(1.77\times\)；平均成功所需动作块数从 6.80 降至 2.36。</li><li>真实机器人结果：自适应控制平均 SR 95.00%，平均完成时间 14.54 秒，相对 \(1\times\) 加速 \(1.67\times\)；相比 \(2\times\) 条件 SR 提升 8.33 个百分点。</li><li>与基线模型比较：在相同速度条件下，<strong>SpeedWAM</strong> 比 \(\pi_{0.5}\) 和 Fast-WAM 具有更高成功率和更短执行时间；例如在 \(12\times\) 条件下，较 \(\pi_{0.5}\) 时间减少 35.5%，SR 提高 16.7 个百分点；较 Fast-WAM 时间减少 20.9%。</li><li>消融实验：视频监督平均提升 SR 5.88 个百分点；运动描述符和任务状态信息对加速和成功率有重要贡献；置信度保持机制提升成功率但略微降低加速比。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.02290/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">GigaEvo-Robotics: From Failed Rollouts to Reusable Skills for Long-Horizon Tasks in Simulation and on Real Robots</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.02077/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LeanWAM: Lean Imagination for Efficient World Action Model Training</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

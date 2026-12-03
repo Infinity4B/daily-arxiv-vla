@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ANCHOR: An Executive Runtime Harness for Zero-Shot Vision-Language Navigation and Mobile Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ANCHOR，一个面向零样本视觉语言导航和移动操作的执行运行时“harness”（verify-before-commit 架构）。 针对两大问题：端到端 VLA 策略在场景布局或机器人形态变化下性能大幅下降；模块化工具调用智能体在长程任务中依赖文本状态跟踪，导致视觉接地不可靠和不可逆动作错误。 ANCHOR 将高层语义推理与具体化运动控制完全解耦，无状态 VLM 规划器仅通过类型化语义原语行动，确定性运行时负责状态管理、接地验证和回退恢复。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.02981">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">ANCHOR: An Executive Runtime Harness for Zero-Shot Vision-Language Navigation and Mobile Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.02981" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.02981" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ANCHOR，一个面向零样本视觉语言导航和移动操作的执行运行时“harness”（verify-before-commit 架构）。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">ANCHOR: An Executive Runtime Harness for Zero-Shot Vision-Language Navigation and Mobile Manipulation</p>
+</div></figure>
+        <p class="article-unit">论文作者来自 Purdue University（West Lafayette, IN, USA）和…</p>
+        <ul class="article-facts"><li>arXiv 2612.02981</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者来自 <strong>Purdue University</strong>（West Lafayette, IN, USA）和 <strong>Cisco Systems, Inc.</strong>（San Jose, CA, USA）。</li><li>具体作者包括：Aathman Tharmasanthiran、Robin M. A. Eshraghi、Upinder Kaur（Purdue University）；Jayanth Srinivasa、Akshay Jajoo（Cisco Systems, Inc.）。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ANCHOR</strong>，一个面向零样本视觉语言导航和移动操作的执行运行时“harness”（verify-before-commit 架构）。</li><li>针对两大问题：端到端 VLA 策略在场景布局或机器人形态变化下性能大幅下降；模块化工具调用智能体在长程任务中依赖文本状态跟踪，导致视觉接地不可靠和不可逆动作错误。</li><li>ANCHOR 将高层语义推理与具体化运动控制完全解耦，无状态 VLM 规划器仅通过类型化语义原语行动，确定性运行时负责状态管理、接地验证和回退恢复。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>形式化了 <strong>Verify-Before-Commit Executive Harness</strong>，将执行责任从模型权重/提示中移出，转移到运行时软件层。</li><li>提出 <strong>Visibility-Constrained Standoff Resolution</strong>，通过相机约束的全身逆运动学求解器，解决导航障碍膨胀与近距离抓取感知之间的 geometry mismatch。</li><li>引入 <strong>Risk-Asymmetric Grounding Verification and Trajectory Auditing</strong>，多阶段视觉门控对不同错误采用不对称否决阈值，运动后审计轨迹以捕获门框过冲、错误房间进入等。</li><li>实现 <strong>Zero-Shot Cross-Domain Validation</strong>，在无任务演示和提示微调条件下，R2R-CE 导航 SR 从 48.0% 提升至 63.0%，OmniGibson 操作 q-score 从 26.6% 提升至 67.3%。</li><li>通过消融实验确认每个门控和记忆模块对整体性能的贡献。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>类型化语义动作层</strong>：定义有限动作集（如 MOLMO_POINT、MAP、MOVE_NEAR、PICK、PLACE 等），所有度量坐标、路径规划和抓取姿态由几何适配器生成，限制模型只能输出这些带参原语。</li><li><strong>程序化状态与空间记忆</strong>：维护任务清单、访问地点、视角弧覆盖、3D 对象记忆（带范围感知和不确定性标志），并基于确定性转移规则更新；支持有界搜索和循环检测。</li><li><strong>可见性约束全身 IK</strong>：结合 cuRobo 和共享障碍体素，在相机可见性和基座碰撞约束下求解全身抓取/放置姿态；目标函数惩罚基座移动、躯干倾斜和相机距离超出抓取范围。</li><li><strong>多阶段预执行门控与运动后审计</strong>：包括 stale-view guard（视图一致性检查）、VLM 点验证器（不对称风险否决规则）、表面校正器、地图分析器；运动后 traversal analyzer 和 approach analyzer 提供审计和回退建议。</li><li><strong>几何接地与深度鲁棒化</strong>：对单像素深度缺失（镜面、暗表面）采用邻域中值估计，并将像素提升到全局地图坐标；地图图像正交投影逆变换恢复度量目标。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>导航评估使用 <strong>R2R-CE</strong> 的 <code>val-unseen</code> 100 集标准分割，在 <strong>Habitat-sim</strong> 模拟器中执行。</li><li>移动操作评估使用 <strong>OmniGibson</strong> 模拟器，基于 <strong>BEHAVIOR-1K</strong> 任务定义构建五个 embodiment-adapted BDDL 任务（拾垃圾、搬木材、拾玩具、整理卧室、组装礼品篮），每个任务 5 个随机配置。</li><li>默认 VLM 规划器为 <strong>Qwen3.8-27B</strong>（导航）和 <strong>Claude Opus 5.5</strong>（操作），另用 <strong>Gemma 4-26B-A4B</strong> 进行敏感性分析；接地/感知模块包括 <strong>MolmoPoint-8B</strong>、<strong>SAM 3</strong>、<strong>GraspGen-X</strong> 等冻结权重。</li><li>机器人平台为 <strong>bimanual wheeled R1Pro</strong>；所有模型零样本推理，无任务特定提示或微调，未报告专用训练 GPU/TPU 资源。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>R2R-CE</strong> 导航上，ANCHOR 取得 <strong>63.0% SR</strong>，较 matched-backbone 的 <strong>AgenticNav</strong>（48.0%）提升 <strong>15.0 个百分点</strong>；SPL、OSR、nDTW 均提升，NE 从 7.12 降至 5.36（近似值）。</li><li>在 <strong>OmniGibson</strong> 五个移动操作任务上，ANCHOR 平均部分完成 q-score 为 <strong>67.3%</strong>，较 demonstration-trained 的 <strong>RLC</strong>（26.6%）提升 <strong>40.7 个百分点</strong>。</li><li>消融实验显示，移除任意关键门控或记忆模块（如点验证器、空间记忆、遍历审计）均导致导航成功率显著下降，验证各模块必要性。</li><li>定性结果展示预执行门控成功拦截镜面玻璃、门框和过冲接地，运动后审计纠正错误房间进入；在户外到室内跨域任务中也能可靠执行。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.02984/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">EnterCity: Observation-Grounded Generation of Enterable Cities with Shared BIM Interfaces</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.02941/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Scaling Gain Estimator: Learning to Allocate Test-Time Compute Dynamically for Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

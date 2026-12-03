@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Scaling Gain Estimator: Learning to Allocate Test-Time Compute Dynamically for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对视觉-语言-动作（VLA）模型中测试时缩放（TTS）的计算开销问题，提出动态分配测试时计算的方法。 观察到 TTS 的有效性在决策步骤间差异显著，某些步骤缩放甚至会降低成功率。 目标是学习“何时缩放”，通过在预测有益时选择性应用 TTS，同时提高任务成功率和执行效率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.02941">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Scaling Gain Estimator: Learning to Allocate Test-Time Compute Dynamically for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.02941" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.02941" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对视觉-语言-动作（VLA）模型中测试时缩放（TTS）的计算开销问题，提出动态分配测试时计算的方法。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Scaling Gain Estimator: Learning to Allocate Test-Time Compute Dynamically for Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">作者来自 University of Florida</p>
+        <ul class="article-facts"><li>arXiv 2612.02941</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者来自 <strong>University of Florida</strong></li><li>作者来自 <strong>Duke University</strong></li><li>作者来自 <strong>NVIDIA</strong>（部分作者完成于 NVIDIA 期间）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>视觉-语言-动作（VLA）模型</strong>中<strong>测试时缩放（TTS）</strong>的计算开销问题，提出动态分配测试时计算的方法。</li><li>观察到 TTS 的有效性在决策步骤间差异显著，某些步骤缩放甚至会降低成功率。</li><li>目标是学习“何时缩放”，通过在预测有益时选择性应用 TTS，同时提高任务成功率和执行效率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>发现 TTS 在 VLA 策略的步骤间有效性差异大，全步骤缩放并非最优。</li><li>提出 <strong>Scaling Gain Estimator (SGE)</strong>，一个轻量级线性模型，基于冻结 VLA 策略的表示预测缩放增益。</li><li>证明使用仅二元成功/失败反馈和随机化 rollout 可以构造无偏标签，无需专家演示或状态重置。</li><li>在多个策略、TTS 策略、仿真基准和真实世界评估中，SGE 在减少计算的同时提高成功率，优于随机跳过和手动规则。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>SGE 是一个线性模型，输入为 VLA 策略当前步骤的内部表示（例如 token 平均，维度 2048），输出为缩放增益的预测。</li><li>使用<strong>岭回归（ridge regression）</strong>在 CPU 上闭式求解，训练时间仅需几分钟。</li><li>训练数据通过<strong>随机化 rollout</strong> 收集：每个步骤以给定概率触发 TTS，记录步骤的 TTS 决策和 episode 最终的成功/失败标签。</li><li>标签构造基于<strong>逆概率加权</strong>，为缩放增益的无偏估计。</li><li>推理时，当预测增益大于阈值（默认 θ=0）时触发 TTS，否则跳过。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用策略：<strong>π0</strong>（在 BridgeData V2 上微调）、<strong>GR00T N1.7</strong>（基于 SIMPLER）和 <strong>π0.5</strong>（在 RoboLab 上）。</li><li>仿真基准：<strong>SIMPLER</strong>（四个 WidowX 任务）和 <strong>RoboLab</strong>（十个任务，基于 DROID 平台）。</li><li>TTS 策略：<strong>CoVer</strong>、<strong>RoboMonkey</strong>、<strong>TACO</strong>。</li><li>训练数据规模：SIMPLER 上每个 TTS 策略 15,000 rollouts，RoboLab 上每个策略 5,400 rollouts；真实世界评估使用 180 个随机化 episode。</li><li>模型规模：SGE 为线性模型，参数量小（输入 2048 维），训练资源要求低；评估使用 <strong>NVIDIA B200 GPU</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>SIMPLER 上，SGE 在三个 TTS 策略下仅对 30-40% 步骤触发 TTS，成功率超过全步骤 TTS 最高达 <strong>5.8 个百分点</strong>，推理时间减少 <strong>16-40%</strong>。</li><li>RoboLab 上，SGE 触发不到一半步骤，成功率超过原始 TTS <strong>2.7-19.4 个百分点</strong>，推理时间减少 <strong>46-49%</strong>。</li><li>真实世界评估（<strong>AgileX PiPER</strong> 机械臂，两个任务）中，SGE 成功率提高 <strong>4-6 个百分点</strong>，同时任务完成时间缩短 <strong>19-30%</strong>。</li><li>分析显示 SGE 学会在<strong>抓取状态变化</strong>、<strong>快速运动</strong>等关键步骤集中触发 TTS，且优于手动规则和随机跳过。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.02981/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ANCHOR: An Executive Runtime Harness for Zero-Shot Vision-Language Navigation and Mobile Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.02878/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Loop2Scenic: A Self-Refining Agentic Framework with Closed-Loop Visual Feedback for Multimodal Safety-Critical Driving Scenario Generation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

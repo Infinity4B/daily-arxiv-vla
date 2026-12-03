@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Steering Policies with Emergent Registers - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究在推理时（test-time）对冻结的视觉-语言-动作（VLA）机器人策略进行空间引导，无需重新训练或微调。 发现 VLA 中的动作 token 会将注意力集中于视觉上无信息的图像区域（如填充边框、静态背景），这些区域被称为 action registers，且对预测轨迹有显著影响。 提出 RegiSteer 方法，通过在 action registers 上优化残差来引导机器人末端执行器朝期望的笛卡尔方向移动，同时保留策略原有的操作能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.01958">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Steering Policies with Emergent Registers</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.01958" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.01958" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究在推理时（test-time）对冻结的视觉-语言-动作（VLA）机器人策略进行空间引导，无需重新训练或微调。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">Steering Policies with Emergent Registers</p>
+</div></figure>
+        <p class="article-unit">ETH Zürich</p>
+        <ul class="article-facts"><li>arXiv 2612.01958</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>ETH Zürich</strong></li><li><strong>Google</strong></li><li><strong>Max Planck Institute for Informatics</strong></li><li><strong>Saarland University</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究在推理时（test-time）对冻结的视觉-语言-动作（VLA）机器人策略进行空间引导，无需重新训练或微调。</li><li>发现 VLA 中的动作 token 会将注意力集中于视觉上无信息的图像区域（如填充边框、静态背景），这些区域被称为 <strong>action registers</strong>，且对预测轨迹有显著影响。</li><li>提出 <strong>RegiSteer</strong> 方法，通过在 action registers 上优化残差来引导机器人末端执行器朝期望的笛卡尔方向移动，同时保留策略原有的操作能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>揭示并定义了 VLA 中的 <strong>action registers</strong> 现象：动作 token 的注意力异常集中在固定的、视觉上无信息的图像补丁上，且这些 token 对动作生成的影响远大于任务相关的内容 token。</li><li>提出 <strong>RegiSteer</strong> 方法：一种测试时引导技术，仅通过在 action registers 上添加可学习残差并优化方向损失来改变机器人运动，无需更新策略权重。</li><li>在多个通用策略（<strong>π0</strong>、<strong>π0.5</strong>、<strong>GR00T N1.6</strong>）和专用策略（<strong>OpenVLA</strong>）上验证了 RegiSteer 的有效性，显著提升了对象放置率（OBJ%）和任务成功率（SR%）。</li><li>证明 RegiSteer 对噪声空间引导具有鲁棒性，并支持空间安全约束（如避开指定区域），且计算开销低（单次反向传播）。</li><li>在真实机器人上进行了演示，验证了在线引导的可行性和与逆运动学方法的对比优势。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Action registers 识别</strong>：计算动作 token 到图像 patch 的平均注意力（<code>A_p</code>），选取在所有任务中稳定排名前 10% 的高注意力且低信息量的固定位置作为 action registers。</li><li><strong>因果验证</strong>：通过 masking 动作 token 到 action registers 或内容 token 的注意力，比较对末端执行器轨迹的影响，证明 registers 的影响更大（~19% vs ~8%）。</li><li><strong>RegiSteer 引导</strong>：</li></ul>
+<p> - 在视觉编码器输出的 action registers 位置上添加残差 <code>δ</code>（每个视图共享残差）。</p>
+<p> - 利用前向运动学（FK）将预测的动作块映射为末端执行器位移，定义方向损失 <code>L_steer = -⟨d_t*, Δp_t(δ)⟩</code>，其中 <code>d_t*</code> 是从当前末端执行器指向目标 waypoint 的单位方向。</p>
+<p> - 通过在 <code>δ=0</code> 处计算负梯度并归一化，得到单步残差更新 <code>δ_t</code>，应用于动作生成，无需迭代优化。</p>
+<ul><li>对比了多种基线（如 IK-EE、FRS、Flow Control 等），证明在 action registers 上施加残差比在内容 token、动作输出或其他通道上更有效。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：</li></ul>
+<p> - <strong>RoboLab</strong>（120 个任务，涵盖通用操作任务）</p>
+<p> - <strong>LIBERO</strong> 和 <strong>LIBERO-PRO</strong>（含 swap 任务）</p>
+<ul><li><strong>模型</strong>：</li></ul>
+<p> - <strong>π0</strong>、<strong>π0.5</strong>、<strong>GR00T N1.6</strong>（通用 VLA 策略）</p>
+<p> - <strong>OpenVLA</strong>（专用 VLA 策略，suite-finetuned）</p>
+<p> - <strong>GPT-6-Astra</strong>（对比实验中的 agentic 策略）</p>
+<ul><li><strong>训练资源</strong>：方法无需额外训练，仅在测试时进行单次反向传播优化残差，因此未涉及大规模训练资源。推理在冻结模型上完成。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：仿真（RoboLab、LIBERO）和真实机器人（Franka 或 DROID 具身）。</li><li><strong>主要指标</strong>：对象放置率（OBJ%）、任务成功率（SR%）、运动平滑度（jerk）、方向对齐（alignment）等。</li><li><strong>关键实验结果</strong>：</li></ul>
+<p> - 在 RoboLab 120 个任务上，<strong>RegiSteer</strong> 在三个通用策略上均提升 OBJ%：π0.5 的 relational 任务从 15.8% 提升到 21.7%，SR 从 3.4% 到 6.5%；π0 的 relational 任务从 1.8% 到 16.1%；GR00T N1.6 的 complex 任务从 7.2% 到 32.0%。</p>
+<p> - 在 LIBERO-PRO swap 任务上，<strong>OpenVLA</strong> 的 SR 从 0% 提升到 65%，且 <strong>RegiSteer</strong> 优于 IK-EE（85% vs 80% 在 object 类别）。</p>
+<p> - 与 <strong>GPT-6-Astra</strong> 对比，在七个挑战任务上 RegiSteer 的 OBJ% 为 72.6% vs 52.4%，SR% 为 59.5% vs 38.1%，且推理时间仅 177 ms 对比 Astra 的 38 s。</p>
+<p> - 与多个基线（IK-EE、FRS、Flow Control、DynaGuide、DSRL 等）比较，RegiSteer 在放置数量和运动平滑度上达到最佳平衡。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.02020/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">World Action Models Are Strong Semi-Supervised Imitation Learners</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.01901/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CueBridge-WAM: Learning to Follow Human Demonstrations from Robot-Derived Task Contexts</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

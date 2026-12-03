@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Re-enact, Don&#x27;t Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 ReEnact，一个将第一或第三人称人类视频编译为物理可行、密集标注的人形机器人演示数据引擎 核心思想是“重演而非重建”：从视频中提取任务级语义（场景、物体、动作），而非重建像素运动或人体姿态，以避免单目重建误差和第一视角下身体不可见的问题 解决人形机器人学习数据获取难题：遥操作代价高，人类视频规模大但缺乏动作标签且无法直接执行" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.01632">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Re-enact, Don&#x27;t Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.01632" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.01632" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 ReEnact，一个将第一或第三人称人类视频编译为物理可行、密集标注的人形机器人演示数据引擎</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">Re-enact, Don&#x27;t Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data</p>
+</div></figure>
+        <p class="article-unit">作者：Jin Pan</p>
+        <ul class="article-facts"><li>arXiv 2612.01632</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者：<strong>Jin Pan</strong></li><li>研究机构：提供的论文 HTML 未列出作者所属机构，仅显示作者姓名</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>ReEnact</strong>，一个将第一或第三人称人类视频编译为物理可行、密集标注的人形机器人演示数据引擎</li><li>核心思想是“重演而非重建”：从视频中提取任务级语义（场景、物体、动作），而非重建像素运动或人体姿态，以避免单目重建误差和第一视角下身体不可见的问题</li><li>解决人形机器人学习数据获取难题：遥操作代价高，人类视频规模大但缺乏动作标签且无法直接执行</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>任务级视频重演</strong>：无需逐视频 3D 先验或可见人体，将未标定的第一/第三人称 RGB 视频编译为物理可行的人形机器人演示</li><li><strong>物理对齐的运动编译器</strong>：确定性全身编译器在平衡规划中嵌入负载感知的浮基逆动力学，并配合编译器和智能体两级修复</li><li><strong>两级标签保持多样性</strong>：重新验证的 3D 规格编辑改变物体、布局、时序和步态；深度条件 sim-to-real 转移改变视觉外观</li><li><strong>可行性与策略评估</strong>：在 4D 重建失败的家居视频上达到 <strong>87–89%</strong> 物理可行性；重演演示训练的闭环人形 VLA 性能超过原始演示；支持零遥操作跨场景后训练</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用编码智能体将视频转换为声明式任务规格，描述场景、物体和带时间信息的任务原语，保持视点不变性</li><li>确定性编译器利用技能与资产库将规格合成为全身机器人-物体轨迹；通过运动学和动力学检查（碰撞、支撑、关节限位、接触力、浮基逆动力学）验证运动</li><li>从接受的单一运动渲染同步多视角 RGB、16 位深度、实例掩码、相机内外参、关节角度、力矩和 6D 物体位姿，实现图像-标签完全对齐</li><li>通过深度条件视频模型进行视觉外观迁移；结构编辑在 3D 规格层面完成，避免像素空间编辑破坏标签对齐</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>ACE</strong> 双视角家居视频（第一/第三人称）进行重演评估</li><li>使用 <strong>SIMPLE</strong> 公共 17 任务人形基准的演示视频进行策略训练替换实验</li><li>对比基线数据：<strong>GRAIL</strong> 的 4D 重建与重定向后端、<strong>V2D</strong> 的第一视角重建流程</li><li>目标人形机器人具有灵巧手和 \( J \) 个关节；具体机器人型号、模型参数量和训练 GPU/TPU 资源在论文 HTML 中未提供</li><li>闭环策略学习使用人形 VLA 模型 <strong>Ψ₀</strong>（SIMPLE 基准既定模型）</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 ACE 家庭视频片段（含系统冻结后的留出集）上，ReEnact 物理可行性为 <strong>87–89%</strong>，留出集上为 <strong>91%</strong>；同场景下 GRAIL 和 V2D 即使使用扫描物体网格也无法生成可行灵巧轨迹</li><li>语义保真度和类别覆盖通过合规审计和消融验证</li><li>在 SIMPLE 17 任务上，用重演数据替换原始演示后，VLA Ψ₀ 闭环成功率从 <strong>62.4%</strong> 提升到 <strong>66.6%</strong></li><li>在 SIMPLE 16 任务多任务基准上，成功率提升 <strong>+9.2</strong> 个百分点，达到 <strong>68.8%</strong></li><li>仅使用重演数据零遥操作后训练：分布内成功率为 <strong>86%</strong>，跨未见场景成功率为 <strong>55.0%</strong></li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.01719/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">DyWAM: World Action Models with Imagination Dynamics for Efficient Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.01586/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">PRISM: Persistent Recursive Implicit Stream Memory for Gaming VLA</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

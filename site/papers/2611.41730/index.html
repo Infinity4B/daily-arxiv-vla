@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Robot-to-Robot Transfer of Public VLA Checkpoints: Policy-Specific Failure Modes and Training-Free Corrections - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究在 LIBERO 仿真环境中，将公开 VLA（vision-language-action）模型 checkpoint 迁移到不同机器人硬件（夹爪、手臂、相机、基座框架）时的性能下降问题 系统测试了五个公开 VLA 策略（OpenVLA、π0.5、X-VLA、GR00T N1.7、τ0-VLA），分离夹爪外观与物理变化对成功率的影响 目标是提出无需重新训练的校正方法，帮助实验室在更换硬件后恢复策略性能" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.41730">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-30">2026-11-30</time></p>
+        <h1 class="article-title">Robot-to-Robot Transfer of Public VLA Checkpoints: Policy-Specific Failure Modes and Training-Free Corrections</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.41730" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.41730" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究在 LIBERO 仿真环境中，将公开 VLA（vision-language-action）模型 checkpoint 迁移到不同机器人硬件（夹爪、手臂、相机、基座框架）时的性能下降问题</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">Robot-to-Robot Transfer of Public VLA Checkpoints: Policy-Specific Failure Modes and Training-Free Corrections</p>
+</div></figure>
+        <p class="article-unit">作者主要来自 Manufacturing AI Research Center, Korea Inst…</p>
+        <ul class="article-facts"><li>arXiv 2611.41730</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>Manufacturing AI Research Center, Korea Institute of Industrial Technology (KITECH)</strong></li><li>合作单位包括 <strong>Hanyang University</strong>、<strong>Sungkyunkwan University</strong> 和 <strong>HYU-KITECH Joint Department</strong></li><li>通讯作者 <strong>Hong-In Won</strong> 隶属 KITECH 和 Hanyang University</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究在 <strong>LIBERO</strong> 仿真环境中，将公开 VLA（vision-language-action）模型 checkpoint 迁移到不同机器人硬件（夹爪、手臂、相机、基座框架）时的性能下降问题</li><li>系统测试了五个公开 VLA 策略（<strong>OpenVLA</strong>、<strong>π0.5</strong>、<strong>X-VLA</strong>、<strong>GR00T N1.7</strong>、<strong>τ0-VLA</strong>），分离夹爪外观与物理变化对成功率的影响</li><li>目标是提出无需重新训练的校正方法，帮助实验室在更换硬件后恢复策略性能</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别出<strong>评估管道设置</strong>（如执行长度、随机种子、仿真器版本）会显著改变同一 checkpoint 的成功率，例如 X-VLA 在不同配置下成功率从 46.7% 到 97.5%</li><li>提出<strong>训练无关的夹爪校正</strong>：DT-Comp 图像合成（将训练夹爪渲染到手腕图像）和 bracket 捆绑干预（调整 TCP 对齐、夹爪状态归一化和相机平移），并证明外观/物理分解能预测更优校正（12 对中全部正确，但复制时有一例反转）</li><li>提出<strong>响应匹配（response matching）</strong>方法，通过六次探针动作校准命令到运动的线性映射，无需重训练即可校正基座框架旋转误差，在 15° yaw 下将四个相对动作策略的成功率从 18–74 提升至 87–114/120</li><li>提出<strong>rollout-free 编码器诊断</strong>，利用策略视觉编码器的特征偏移在无 rollout 的情况下预测视觉风险，但该方法无法捕捉物理层面的失败</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>外观/物理分解</strong>：分别构造“目标夹爪外观 + 训练夹爪物理”和“训练夹爪外观 + 目标夹爪物理”两种条件，比较成功损失以确定策略是对外观敏感还是对物理敏感</li><li><strong>DT-Comp</strong>：利用仿真器特权信息（深度、掩码）将训练夹爪的手指合成到手腕图像中，以消除外观差异；<strong>bracket 干预</strong> 则调整初始 TCP 位置、夹爪状态范围和手腕相机位置以匹配训练设置</li><li><strong>响应匹配</strong>：从固定起始状态发送六个探针动作，用最小二乘法估计新机器人的命令到运动映射 M，然后发送校正命令 C = M⁻¹M₀，其中 M₀ 为训练机器人的映射；旋转部分使用极分解的正交因子进行校正</li><li><strong>rollout-free 诊断</strong>：将新设置的首帧图像通过策略的视觉编码器，计算与训练设置匹配帧的特征余弦距离，用于排序视觉风险，无需执行 rollout</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>LIBERO</strong> 仿真基准，包含 Spatial/Object/Goal/Long 四个 task suite，每 suite 10 个任务；核心评估使用 3 个初始状态（共 120 episodes），部分实验使用 100 episodes 或 20 episodes 的 sweep</li><li>模型：五个公开 VLA checkpoint（<strong>OpenVLA</strong>、<strong>π0.5</strong>、<strong>X-VLA</strong>、<strong>GR00T N1.7</strong>、<strong>τ0-VLA</strong>），论文未明确列出各模型参数量，但均为大规模预训练 VLA 模型</li><li>训练资源：无训练过程，仅使用预训练权重和仿真环境；使用 MuJoCo 不同版本（3.1.6, 3.2.3, 3.8.1）和 robosuite 1.4.0，未报告 GPU/TPU 等硬件资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>复现实验</strong>：在各自原始评估环境下，复现成功率与已发表结果相当或更高（如 π0.5 复现 97/99/99/96 vs 报告 97/99/98/96）</li><li><strong>夹爪更换</strong>：所有工业夹爪均导致成功率大幅下降，最多仅 30/120 成功；UR5e + 2FG7 组合成功率低至 1–15/120</li><li><strong>外观/物理分解</strong>：X-VLA 和 π0.5 为外观主导（外观变化导致更大损失），GR00T 和 τ0-VLA 为物理主导（但 GR00T 对 PGC-50-35 反转为外观主导）</li><li><strong>校正效果</strong>：选中的校正方法显著提升成功率（如 X-VLA 在 PGC-50-35 上从 0 提升到 75/100），但仍低于原训练夹爪基线；组合两种校正并不总是更好</li><li><strong>响应匹配</strong>：在 15° 基座 yaw 下，四个相对动作策略的成功率从 18–74 提升到 87–114/120，接近 oracle 性能（oracle 精确反转注入的 yaw）</li><li><strong>rollout-free 诊断</strong>：编码器特征偏移能有效排序视觉风险，但无法预测由夹爪物理引起的失败</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.41846/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Harness$^2$: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.41697/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">WB-RSI: Recursive Self-Improvement for Humanoid Whole-Body Manipulation through World-Model Planning and Active Perception</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

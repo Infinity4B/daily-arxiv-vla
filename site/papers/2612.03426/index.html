@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>MemE-WAM: Memory-Efficient World Action Models with Multiscale Context and Latent Transition Supervision - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 MemE-WAM，一种面向机器人操作的高效记忆世界动作模型，同时建模视觉动力学与动作生成 解决部分可观测场景下历史信息建模难题：完整保留历史导致计算开销过大，而激进压缩容易丢失关键时空细节 目标是在有限视觉 token 预算下扩展历史覆盖范围，并在不增加推理阶段额外模块的前提下保留决策相关的时空信息" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03426">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">MemE-WAM: Memory-Efficient World Action Models with Multiscale Context and Latent Transition Supervision</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03426" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03426" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 MemE-WAM，一种面向机器人操作的高效记忆世界动作模型，同时建模视觉动力学与动作生成</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03426.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03426.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03426.webp" alt="MemE-WAM: Memory-Efficient World Action Models with Multiscale Context and Latent Transition Supervision 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">清华大学（Mingxin Wang、Enyi Wang、Chuxi Xu、Bin Qian、Yan W…</p>
+        <ul class="article-facts"><li>arXiv 2612.03426</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong>（Mingxin Wang、Enyi Wang、Chuxi Xu、Bin Qian、Yan Wang、Houde Liu）</li><li><strong>Spirit AI</strong>（Mingxin Wang、Yingdong Hu）</li><li><strong>中国科学技术大学</strong>（Yikun Wang）</li><li><strong>上海交通大学</strong>（Haoning Wu）</li><li><strong>曼彻斯特大学</strong>（Bowen Jing）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>MemE-WAM</strong>，一种面向机器人操作的高效记忆世界动作模型，同时建模视觉动力学与动作生成</li><li>解决部分可观测场景下历史信息建模难题：完整保留历史导致计算开销过大，而激进压缩容易丢失关键时空细节</li><li>目标是在有限视觉 token 预算下扩展历史覆盖范围，并在不增加推理阶段额外模块的前提下保留决策相关的时空信息</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>记忆高效的多尺度上下文表示</strong>：将历史观察组织为锚点、长期、中期、当前四个时间尺度，对近期观察保留细粒度时空分辨率，对远期历史进行逐级压缩，在有限 token 预算下显著延长时域覆盖</li><li><strong>仅训练阶段的潜在转移监督</strong>：引入基于 <strong>DreamDojo</strong> 预训练编码器的潜在转移专家，同时重构过去与未来的帧间转移，通过训练阶段反向传播优化历史压缩和深度视觉表征，推理时移除该专家，不产生额外推理开销</li><li><strong>高性能与推理效率</strong>：在 <strong>RMBench</strong>（87.0%）和 <strong>RoboMME</strong>（69.5%）上取得世界动作模型中的最佳性能；动作块推理延迟为 244 ms，比 <strong>LingBot-VA</strong> 默认快 <strong>2.8×</strong>，在相同优化条件下快 <strong>4.0×</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>多尺度视觉上下文</strong>：使用因果视频 VAE 将历史观察编码为潜变量，组织为 anchors、long、mid、cur 四个片段；通过可训练 3D 块投影将各片段映射为不同粒度的视觉 token（例如 cur/anchor 使用 (1,2,2)，mid 使用 (2,4,4)，long 使用 (4,8,8) 或 (4,4,4)），显著降低中远期历史的 token 数量</li><li><strong>潜在转移监督</strong>：冻结的 <strong>DreamDojo</strong> 编码器从相邻帧提取 32 维潜在转移向量；在 <strong>Mixture-of-Transformers (MoT)</strong> 架构中引入第三个专家（latent-action expert），对过去和未来转移块进行条件流匹配重建，通过结构化的联合自注意力掩码控制信息流，避免未来信息泄漏到动作专家</li><li><strong>训练与推理解耦</strong>：训练时联合优化未来视频预测、动作生成、过去和未来潜在转移四个目标（各目标加权）；推理时移除未来视频预测分支和潜在转移专家，仅保留多尺度历史编码与动作生成，实现高效推理</li><li><strong>联合流匹配目标</strong>：所有专家通过 T5 编码的语言特征进行条件化，动作专家额外接收本体感知状态；视频与动作时间步独立采样，过去与未来潜在转移共享动作时间步；使用条件流匹配最小化速度预测误差</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RMBench</strong>：9 个双手机器人操作任务，包括 5 个 M(1) 任务和 4 个 M(n) 任务；每个任务 50 个专家演示，评估 100 次 rollout</li><li><strong>RoboMME</strong>：16 个任务，覆盖 Counting、Permanence、Reference、Imitation 四个套件；每个任务 100 个训练演示，50 个固定测试 episode；部分任务还包含演示视频作为上下文</li><li><strong>真实世界任务</strong>：使用 7-DoF Franka Panda 机械臂，包含 Button Pressing、Object Recall、Sequential Uncovering 三个记忆依赖任务；每个任务 50 个演示，20 次评估</li><li><strong>模型规模</strong>：视频专家初始化自 <strong>Wan2.2-TI2V-5B</strong>；动作专家和潜在转移专家为两个独立参数化的 <strong>1B DiT</strong>（同样从 Wan2.2 权重初始化）；Wan2.2 VAE、T5 文本编码器、DreamDojo 编码器在训练中保持冻结</li><li><strong>训练资源</strong>：论文未明确列出具体 GPU 型号，但采用 BF16 混合精度、AdamW 优化器、余弦学习率调度；RMBench 使用全局 batch size 128 训练 500 epochs，RoboMME 使用 batch size 256 训练 20,000 步</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：RMBench、RoboMME、三个真实世界 Franka 机械臂任务</li><li><strong>主要指标</strong>：任务成功率（%）、动作块推理延迟（ms）</li><li><strong>RMBench 结果</strong>：平均成功率 <strong>87.0%</strong>，在 9 个任务中 5 个达到 100% 成功；比 <strong>Fast-WAM</strong>（5.9%）、<strong>MemoryVLA</strong>（41.7%）、<strong>EventVLA</strong>（67.8%）分别高 81.1、45.3、19.2 个百分点；在 Press Button 任务上达到 93.0%，接近使用外部视觉规划器的 <strong>MaP-WAM</strong>（96.0%）</li><li><strong>RoboMME 结果</strong>：平均成功率 <strong>69.5%</strong>，比 <strong>LTM-π</strong>（58.54%）、<strong>TacitVLA</strong>（48.10%）、π0.5（17.93%）分别高 10.96、21.40、51.57 个百分点；在 Reference 和 Imitation 套件上分别比 LTM-π 高 23.0 和 29.0 个百分点</li><li><strong>真实世界结果</strong>：平均成功率 <strong>76.7%</strong>，显著优于 LingBot-VA（60.0%）、Fast-WAM（11.7%）、π0（13.3%）</li><li><strong>推理效率</strong>：动作块推理延迟 244 ms，比 LingBot-VA 默认快 <strong>2.8×</strong>；相同推理优化下快 <strong>4.0×</strong></li><li><strong>消融研究</strong>：潜在转移监督在四种压缩尺度下均带来 5.9–12.9 个百分点的提升；多尺度表示优于相同 token 预算下的均匀采样（69.50% vs 66.88%）；过去与未来转移监督具有互补性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03472/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">World-as-Prompt: Rewriting Robot Observations for Robust Policy Execution</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03374/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">UA-WAM: Unified Action Representation For World Action Model</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

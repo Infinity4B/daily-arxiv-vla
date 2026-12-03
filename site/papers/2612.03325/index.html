@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Beyond Text Coordinates: A Dorsal Pathway for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出了一种新的视觉-语言-动作模型（VLA），其核心思想是引入一条背侧通路（dorsal pathway），直接从冻结的视觉语言模型（VLM）隐藏状态中读取空间几何信息（点、功能热图、视觉轨迹），而不是像传统方法那样生成文本坐标或使用不透明的动作令牌。 要解决的问题：现有 VLA 模型将空间定位表达为自回归文本坐标，需要逐个生成数字并解析回像素，效率低且易出错；或者将空间信息隐藏在不透明的动作令牌中，难以检查和解释。论文主张将空间接地视为类型化接口预测，将“是什么”（腹侧）和“在哪里/如何做”（背侧）分离。 通过类型化空间令牌作为语言推理到物理动作之间的桥梁，模型在多个基准上取得有竞争力的性能，并显著提升了推理效率和可解释性。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03325">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Beyond Text Coordinates: A Dorsal Pathway for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03325" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03325" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出了一种新的视觉-语言-动作模型（VLA），其核心思想是引入一条背侧通路（dorsal pathway），直接从冻结的视觉语言模型（VLM）隐藏状态中读取空间几何信息（点、功能热图、视觉轨迹），而不是像传统方法那样生成文本坐标或使用不透明的动作令牌。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03325.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03325.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03325.webp" alt="Beyond Text Coordinates: A Dorsal Pathway for Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者所属机构包括：清华大学深圳国际研究生院（SIGS, Tsinghua University）、上海…</p>
+        <ul class="article-facts"><li>arXiv 2612.03325</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者所属机构包括：<strong>清华大学深圳国际研究生院（SIGS, Tsinghua University）</strong>、<strong>上海交通大学</strong>、<strong>武汉理工大学</strong>、<strong>Spring Fall Technologies（英国）</strong>、<strong>香港城市大学（City University of Hong Kong）</strong></li><li>通讯作者为 <strong>Xiaojun Zhu</strong>（邮箱：zhu.xiaojun@sz.tsinghua.edu.cn，单位：清华大学深圳国际研究生院）和 <strong>Huiming Chen</strong>（邮箱：chiellini.lee@gmail.com，单位：香港城市大学）</li><li>论文作者：<strong>Xiwen Chen</strong>、<strong>Zelin Li</strong>、<strong>Zhiruo Zhou</strong>、<strong>Chenwei Wang</strong>、<strong>Huiming Chen</strong>、<strong>Xiaojun Zhu</strong>、<strong>Houde Liu</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出了一种新的<strong>视觉-语言-动作模型（VLA）</strong>，其核心思想是引入一条<strong>背侧通路（dorsal pathway）</strong>，直接从冻结的视觉语言模型（VLM）隐藏状态中读取空间几何信息（点、功能热图、视觉轨迹），而不是像传统方法那样生成文本坐标或使用不透明的动作令牌。</li><li>要解决的问题：现有 VLA 模型将空间定位表达为<strong>自回归文本坐标</strong>，需要逐个生成数字并解析回像素，效率低且易出错；或者将空间信息隐藏在不透明的动作令牌中，难以检查和解释。论文主张将空间接地视为<strong>类型化接口预测</strong>，将“是什么”（腹侧）和“在哪里/如何做”（背侧）分离。</li><li>通过类型化空间令牌作为语言推理到物理动作之间的桥梁，模型在多个基准上取得有竞争力的性能，并显著提升了推理效率和可解释性。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>提出背侧通路架构</strong>：冻结的<strong>Embodied-R1</strong>骨干保持腹侧角色（识别和推理），三个轻量级类型化头（<strong>Pointing</strong>、<strong>OFG</strong>、<strong>VTG</strong>）从隐藏状态中读出点、功能热图和视觉轨迹，并条件化一个<strong>无文本输入的流匹配动作专家</strong>。该专家只能通过几何信息接收语言指令，实现了语言到控制的唯一通路。在<strong>SimplerEnv WidowX</strong>上取得 SOTA（<strong>78.1%</strong>），在 <strong>Google Robot</strong> 和 <strong>LIBERO</strong> 上分别达到 <strong>73.9%</strong> 和 <strong>86.3%</strong>，且无需强化学习或测试时搜索；移除类型化令牌后，专家在 <strong>LIBERO-Goal</strong> 上成功率从 <strong>80.8%</strong> 暴跌至 <strong>9.0%</strong>。</li><li><strong>高效的类型化空间读出</strong>：轻量级头直接从 VLM 隐藏状态解码点、功能热图和视觉轨迹，在五个接地套件上泛化，且推理速度比骨干的文本坐标解码快 <strong>6.68–6.90 倍</strong>，同时保持了接地质量。</li><li><strong>基于契约的教师训练框架</strong>：类型化接口驱动一个确定性的<strong>契约式拾放系统</strong>，该系统作为教师生成模拟演示用于训练动作专家。在真实机器人（<strong>AgileX PiPER</strong>）上，用相同方法和数据训练的模型显著超越 <strong>π₀.₅</strong> 基线，成功率从 <strong>52.7%</strong> 提升至 <strong>80.7%</strong>（+28.0 个百分点）。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>总体架构</strong>：策略接收 RGB 观测（以及腕部图像和本体感知）和语言指令，通过冻结的 <strong>Embodied-R1</strong>（36 层 Qwen2.5-VL，宽度 2048）得到隐藏状态。类型化模块从隐藏状态中解码三种空间信息：<strong>点（Pointing）</strong>、<strong>物体功能接地热图（OFG）</strong> 和<strong>视觉轨迹（VTG）</strong>。这些类型化空间令牌与压缩的密集视觉令牌、小型可训练 DINOv2-S 像素路径以及具身令牌一起输入<strong>流匹配动作专家</strong>（adaLN-Zero DiT，8 块，宽度 512，8 头，87.3M 参数），输出 7 自由度动作块。</li><li><strong>类型化读出设计</strong>：Pointing 头使用学习到的指针查询输出归一化图像坐标；OFG 头通过 FiLM 调制视觉特征图并使用卷积热图解码器保留空间范围；VTG 头使用时序查询输出 8 个归一化图像空间航点。各头分别用 SmoothL1、热图损失以及轨迹/网格/因果/平滑损失进行监督。</li><li><strong>关键创新</strong>：动作专家<strong>不接受任何文本令牌</strong>，语言信息只能通过类型化空间令牌到达控制器，确保了空间接口的不可绕过性。训练分为两阶段：先训练类型化模块（几何热身、LoRA 专业化、任务延续），再冻结该模块训练动作专家（在 WidowX 和 Google Robot 上使用教师生成演示，在 LIBERO 上使用官方人类演示）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：<strong>SimplerEnv WidowX</strong>（四个任务：勺子在毛巾上、胡萝卜在盘子上、方块堆叠、茄子入篮，每任务 24 个官方评估布局）；<strong>SimplerEnv Google Robot</strong>（视觉匹配任务：12 个可乐罐拾取和 4 个靠近移动条件，模型为每个任务族使用一个独立专家）；<strong>LIBERO</strong>（全部四个套件，共 40 个任务，每任务 50 个官方初始状态）。</li><li><strong>训练数据</strong>：LIBERO 使用官方人类演示；WidowX 和 Google Robot 使用契约教师生成的模拟演示（通过类型化头 + 运动规划后端，仅使用 RGB 和指令训练学生）。还使用了多个接地评估数据集：<strong>VABench-P</strong>、<strong>Part-Affordance-2K</strong>、<strong>RefCOCO</strong>、<strong>AGD20K</strong>、<strong>RoboAff</strong> 等。</li><li><strong>模型规模</strong>：骨干为 <strong>Embodied-R1</strong>（基于 <strong>Qwen2.5-VL</strong>，36 层，隐藏维度 2048）；动作专家总参数 <strong>87.3M</strong>（去除像素路径后为 65.0M）；像素路径使用 <strong>DINOv2-S</strong>（224px，8×8 池化 + 类别令牌）。</li><li><strong>训练资源</strong>：使用 <strong>40-GB NVIDIA A100</strong> 和<strong>双 48-GB RTX A6000</strong> GPU；WidowX 专家训练 12,000 步（batch 128，学习率 2×10⁻⁴）；Google Robot 专家训练 10,000 步（batch 96，学习率 1.5×10⁻⁴）；LIBERO 专家分两阶段共训练 13,500 步（batch 48，学习率 1.5×10⁻⁴）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>主要结果</strong>：在官方协议下，模型在 <strong>SimplerEnv WidowX</strong> 上取得 <strong>78.1%</strong> 的成功率，为对比系统中最优；在 <strong>SimplerEnv Google Robot</strong> 上达到 <strong>73.9%</strong>；在 <strong>LIBERO</strong> 上达到 <strong>86.3%</strong>（Spatial 74.0%，Object 99.0%，Goal 83.4%，Long 88.8%）。</li><li><strong>类型化接口的关键性</strong>：测试时移除类型化令牌导致 WidowX 成功率下降 <strong>25.0 个百分点</strong>，Google Robot 下降 <strong>44.1</strong>，LIBERO 下降 <strong>32.2</strong>。训练时去除类型化令牌的专家在 <strong>LIBERO-Goal</strong> 上仅 <strong>9.0%</strong>，而完整模型为 <strong>80.8%</strong>；说明语言信息必须通过类型化接口传递。</li><li><strong>接地质量与效率</strong>：在 <strong>VABench-P</strong> 上点接地准确率 <strong>64.3%</strong>（骨干为 63.7%），在 <strong>Part-Affordance-2K</strong> 上 <strong>57.3%</strong>（骨干为 40.9%）。类型化读出（Pointing 和 OFG 头）推理速度比文本解码快 <strong>6.68–6.90 倍</strong>。</li><li><strong>真实机器人部署</strong>：在 <strong>AgileX PiPER</strong> 上执行拾放任务，50 次试验 × 3 个视觉场景（无干扰物、黄色圆柱干扰、红色圆柱干扰）。模型成功 <strong>121/150</strong> 次（<strong>80.7%</strong>），而同样训练的 <strong>π₀.₅</strong> 成功 <strong>79/150</strong> 次（<strong>52.7%</strong>），提升 <strong>28.0</strong> 个百分点（95% 置信区间 [17.5, 37.7]）。失败分析显示抓取前和到达托盘阶段的失败分别减少三分之二；π₀.₅ 的推理延迟是模型的 <strong>2.87 倍</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03337/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">AeroChrono: A Geometry-Guided Temporal Vision-Language-Action Model for Fine-Grained UAV Flight</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03293/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RCVA: Reality-Consistent Visual Augmentation for Trajectory-Compatible Task Transfer and Instruction Grounding in VLA Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

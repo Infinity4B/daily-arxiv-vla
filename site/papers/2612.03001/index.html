@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AeroVLA+: A Minimalist End-to-End Vision-Language-Action Framework for UAV Navigation with Onboard Deployment - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 AeroVLA+，一个面向无人机导航的极简端到端视觉-语言-动作（VLA）框架，用于解决现有分层方法依赖逐步 oracle 引导或外部目标检测器的问题。 通过双视图感知、模糊方向提示和统一运动/停止动作空间，使策略直接从视觉观测和语言指令中输出连续 3-DoF 运动指令与降落/停止决策。 在 TravelUAV 仿真基准上验证已知与未知环境导航能力，并在 Jetson Orin NX 上部署 Q8 量化策略完成真实飞行闭环测试，初步证明无需真实微调即可实现 sim-to-real 迁移。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03001">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">AeroVLA+: A Minimalist End-to-End Vision-Language-Action Framework for UAV Navigation with Onboard Deployment</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03001" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03001" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 AeroVLA+，一个面向无人机导航的极简端到端视觉-语言-动作（VLA）框架，用于解决现有分层方法依赖逐步 oracle 引导或外部目标检测器的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03001.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03001.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03001.webp" alt="AeroVLA+: A Minimalist End-to-End Vision-Language-Action Framework for UAV Navigation with Onboard Deployment 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Peng Xu、Chengcheng Wang、Shaohua Wan：电子科技大学（成都）及电子科技…</p>
+        <ul class="article-facts"><li>arXiv 2612.03001</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Peng Xu</strong>、<strong>Chengcheng Wang</strong>、<strong>Shaohua Wan</strong>：<strong>电子科技大学</strong>（成都）及<strong>电子科技大学深圳高等研究院</strong></li><li><strong>Linbo Wang</strong>：<strong>安徽大学</strong>计算机科学与技术学院（合肥）</li><li><strong>Xiaoheng Deng</strong>：<strong>中南大学</strong>电子信息学院（长沙）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>AeroVLA+</strong>，一个面向无人机导航的极简端到端视觉-语言-动作（VLA）框架，用于解决现有分层方法依赖逐步 oracle 引导或外部目标检测器的问题。</li><li>通过双视图感知、模糊方向提示和统一运动/停止动作空间，使策略直接从视觉观测和语言指令中输出连续 3-DoF 运动指令与降落/停止决策。</li><li>在 <strong>TravelUAV</strong> 仿真基准上验证已知与未知环境导航能力，并在 <strong>Jetson Orin NX</strong> 上部署 Q8 量化策略完成真实飞行闭环测试，初步证明无需真实微调即可实现 sim-to-real 迁移。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>极简端到端导航框架</strong>：结合双视图感知、模糊方向提示与统一动作空间，去除逐步 oracle 引导和外部物体检测器，使策略自主决定运动与停止。</li><li><strong>方向提示与策略响应分析</strong>：研究目标方位角与专家动作的关系，比较不同提示粒度和表示在闭环导航中的影响，并通过注意力可视化和文本扰动分析策略响应。</li><li><strong>机载部署与真实世界评估</strong>：在嵌入式无人机平台上部署 Q8 量化 AeroVLA 策略，完成真实闭环导航与停止试验，测量推理延迟与能耗，分析 sim-to-real 限制。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>双视图感知</strong>：将前视和俯视 RGB 图像沿高度拼接为垂直马赛克，在降低冗余的同时保留前向导航与精确地面定位线索；微调时冻结视觉编码器，仅训练主视觉连接器。</li><li><strong>模糊方向提示</strong>：利用目标位置先验和当前 UAV 姿态计算目标相对方位角，将其离散化为“正前方”“右前方/左前方”“右侧/左侧”“右后/左后”等粗粒度语义提示，替代密集 step-by-step oracle 引导。</li><li><strong>几何一致监督</strong>：结合横向深度图过滤方位角较大但专家偏航速率接近 0 且横向无障碍的帧（约 4%），减少标签冲突并保留障碍物绕行样本。</li><li><strong>统一动作空间</strong>：预测三维连续运动量（前向位移 Δx、垂直位移 Δz、航向变化 Δψ），每维离散为 99 个数字 token；终止帧标注零动作和 LAND token，推理时出现 LAND 或零动作码即停止，否则反量化输出运动命令。</li><li><strong>训练目标</strong>：采用行为克隆，对目标输出序列使用自回归负对数似然；语言骨干通过 LoRA 适配，主视觉连接器全参数微调。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：<strong>TravelUAV</strong> 基准的 <strong>UAV-Need-Help</strong> 任务，约 12k 条人类驾驶轨迹；训练集 7,922 条，测试集含 Seen 1,418 条、Unseen Object 629 条、Unseen Map 958 条。</li><li><strong>模型</strong>：主模型为 <strong>OpenVLA-7B</strong>；额外评估 <strong>Qwen3-VL-2B</strong>、<strong>Qwen3.5-2B</strong>、<strong>Gemma4-E2B-it</strong>、<strong>SmolVLM2-2.2B-Instruct</strong> 等骨干，考察框架跨模型适用性。</li><li><strong>训练配置</strong>：OpenVLA-7B 冻结视觉编码器，LoRA rank 64、scaling 128、dropout 0.05，约 2.98% 可训练参数；约 42 万帧训练 5 个 epoch，在 4 张 <strong>RTX 4090</strong>（24 GB）上约 35 小时，BF16 精度，峰值学习率 2e-4，batch size 64。</li><li><strong>机载部署</strong>：<strong>Q8 量化</strong>策略部署于 <strong>Jetson Orin NX</strong>，实测推理频率 <strong>1.17 Hz</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：导航误差（NE）、成功率（SR）、oracle 成功率（OSR）、路径加权成功率（SPL），在 AirSim 仿真闭环中评估。</li><li><strong>Seen 环境</strong>：AeroVLA（OpenVLA-7B）整体 SR <strong>47.96%</strong>、SPL <strong>38.54%</strong>，显著优于 LongFly（SR 36.39%）；在 Hard 长程子集上的 SR 优势扩大至 12.36 个百分点。</li><li><strong>未知物体（UO）泛化</strong>：整体 SR 达 <strong>56.60%</strong>，表明无需外部检测器也能借助预训练开放词汇表示识别未知目标类别并停止。</li><li><strong>未知地图（UM）泛化</strong>：整体 SR <strong>37.58%</strong>、SPL <strong>28.22%</strong>，约为 LongFly（SR 11.27%）的三倍，显示反应式策略无需显式空间记忆即可迁移。</li><li><strong>计算效率</strong>：同一 RTX 4099 上 GPU 显存 17 GB、总推理延迟 0.38 s；相比 TravelUAV 的 20 GB 和 0.63 s 更轻量，且省去辅助模块与 Grounding DINO 的 0.37 s 开销。</li><li><strong>消融实验</strong>：去除几何一致过滤时 UM SR 降至 32.15%；使用五视图替代双视图 UM SR 降至 21.71%；用自定义动作 token 替代数字 token 也会明显降低 SR/SPL。</li><li><strong>真实世界</strong>：Jetson Orin NX 上 Q8 量化策略以 1.17 Hz 实现闭环飞行，初步验证无需真实世界微调的 sim-to-real 迁移。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03011/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">To Imagine Is to Decide: Post-Training World-Action Models with Hierarchical Credit Assignment</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.02984/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">EnterCity: Observation-Grounded Generation of Enterable Cities with Shared BIM Interfaces</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

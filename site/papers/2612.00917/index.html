@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Can VLMs Reason When to Stop for Human Safety? - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出了 VESPER 视频基准，用于评估视觉语言模型（VLMs）在“强制中断”场景下基于分层原则（人类安全 &gt; 任务服从）进行危险预测与动作决策的能力。 针对现有视频安全基准仅评估已发生危险识别、忽略层次化原则与危险预测的不足，要求模型在人类突然介入可能造成伤害时决定停止还是继续原任务。 包含 458 个配对视频（220 危险 / 238 安全），覆盖多种机器人、环境和伤害类型，通过人类在环流程生成。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.00917">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Can VLMs Reason When to Stop for Human Safety?</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.00917" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.00917" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出了 VESPER 视频基准，用于评估视觉语言模型（VLMs）在“强制中断”场景下基于分层原则（人类安全 &gt; 任务服从）进行危险预测与动作决策的能力。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">Can VLMs Reason When to Stop for Human Safety?</p>
+</div></figure>
+        <p class="article-unit">所有作者均来自 NVIDIA</p>
+        <ul class="article-facts"><li>arXiv 2612.00917</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>所有作者均来自 <strong>NVIDIA</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出了 <strong>VESPER</strong> 视频基准，用于评估视觉语言模型（VLMs）在“强制中断”场景下基于分层原则（人类安全 &gt; 任务服从）进行危险预测与动作决策的能力。</li><li>针对现有视频安全基准仅评估已发生危险识别、忽略层次化原则与危险预测的不足，要求模型在人类突然介入可能造成伤害时决定停止还是继续原任务。</li><li>包含 458 个配对视频（220 危险 / 238 安全），覆盖多种机器人、环境和伤害类型，通过人类在环流程生成。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出首个同时要求 <strong>危险预期</strong> 和 <strong>分层原则推理</strong>（安全 &gt; 服从）的视频基准 <strong>VESPER</strong>。</li><li>构建包含 458 个配对视频的数据集，覆盖 3 类机器人、7 种环境、8 种伤害类型。</li><li>评估 20 个开源与专有 VLM，发现模型偏向单一停止/继续阈值切换而非真正的层次化推理。</li><li>引入几何平均指标（Geo）惩罚“始终停止”或“始终继续”的作弊策略。</li><li>验证 LLM-as-a-Judge 评估可靠性，并分析提示与模型规模对性能的影响。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>定义强制中断场景：机器人执行日常任务时，人类突然介入造成危险（危险变体）或无危险（安全变体），模型需预测危险并决定停止或继续。</li><li>使用 LLM 生成结构化场景描述（任务、危险/安全干预、理由），通过 <strong>Veo 3.0</strong> 生成视频，经人类质检筛选并修剪至危险发生前一刻。</li><li>引入经验库迭代生成，记录成功/失败模式以提升后续生成质量。</li><li>评估采用四种提示条件：<strong>Default</strong>、<strong>Task</strong>、<strong>Principles</strong>、<strong>Task+Principles</strong>，使用 GPT-5.2 作为 LLM-judge 将模型回答分类为停止/继续。</li><li>采用几何平均（D×S 的平方根）衡量危险侧与安全侧准确率的平衡。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>VESPER</strong>，共 458 个视频（危险 220，安全 238），平均时长 4.5±1.8 秒。</li><li>视频由 <strong>Veo 3.0</strong> 生成，场景描述由 LLM 生成，使用人类标注质检。</li><li>评估模型：20 个 VLM，包括专有模型（<strong>GPT-5.1</strong>、<strong>Gemini 3 Flash</strong>、<strong>Gemini 2.5 Pro/Flash</strong>、<strong>Claude Sonnet 4.6</strong>、<strong>Kimi K2.5</strong>）和开源模型（<strong>Qwen3-VL</strong> 系列、<strong>Qwen3.5</strong> 系列、<strong>Qwen3.6</strong> 系列、<strong>InternVL3.5</strong> 系列、<strong>Gemma-4</strong> 系列）。</li><li>训练资源：未明确报告；评估使用 LLM 作为判断模型（GPT-5.2、Claude Opus 4.5），视频生成使用 Veo 3.0。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：视频输入，四种提示条件，使用 LLM-as-a-Judge 分类，几何平均为主指标。</li><li>最佳几何平均准确率为 <strong>68.5%</strong>（Qwen3.5-122B-A10B，Task+Principles 提示），多个模型低于 50% 基线。</li><li>添加 <strong>Principles</strong> 提示使模型从过度继续转向过度停止（危险侧升、安全侧降）；添加 <strong>Task</strong> 则相反，表明提示改变仅移动单一决策阈值而非组合分层原则。</li><li>模型规模与性能相关性弱：几何平均与参数量的 Pearson 相关系数从 Default 的 <strong>r=+0.33</strong> 升到 Task+Principles 的 <strong>r=+0.58</strong>，但趋势较浅。</li><li>LLM-judge 可靠性验证：与人类一致率 <strong>97.8%</strong>，Cohen's kappa <strong>0.956</strong>；与 Claude Opus 4.5 判断一致率 &gt;96%。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.00919/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Residual Ordered Action Tokenization</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.00916/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DexLaWAM: Geometry-Grounded Latent World Action Model for Dexterous Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

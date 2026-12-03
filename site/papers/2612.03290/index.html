@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>MetricBridge: Metric State Readout from a Frozen Embodied Model for Multi-Embodiment Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 MetricBridge，第一个在冻结的具身视觉-语言模型与共享多具身策略之间建立显式度量状态接口的系统 解决机器人操作中度量状态（物体和末端执行器位姿，物理单位）隐含在 VLA 模型潜在特征中、难以单独测量和诊断的问题 通过可替换的显式状态组件，实现状态错误对任务成功影响的逐维度分析，并提升多机器人基准上的泛化能力" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03290">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">MetricBridge: Metric State Readout from a Frozen Embodied Model for Multi-Embodiment Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03290" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03290" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 MetricBridge，第一个在冻结的具身视觉-语言模型与共享多具身策略之间建立显式度量状态接口的系统</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03290.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03290.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03290.webp" alt="MetricBridge: Metric State Readout from a Frozen Embodied Model for Multi-Embodiment Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者主要来自 清华大学（Tsinghua University）</p>
+        <ul class="article-facts"><li>arXiv 2612.03290</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>清华大学</strong>（Tsinghua University）</li><li>还包括 <strong>上海交通大学</strong>（Shanghai Jiao Tong University）、<strong>武汉理工大学</strong>（Wuhan University of Technology）、<strong>哈尔滨工业大学</strong>（Harbin Institute of Technology）等合作单位</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>MetricBridge</strong>，第一个在冻结的具身视觉-语言模型与共享多具身策略之间建立<strong>显式度量状态接口</strong>的系统</li><li>解决机器人操作中度量状态（物体和末端执行器位姿，物理单位）隐含在 VLA 模型潜在特征中、难以单独测量和诊断的问题</li><li>通过可替换的显式状态组件，实现状态错误对任务成功影响的逐维度分析，并提升多机器人基准上的泛化能力</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出首个度量状态接口，连接冻结的 4B 具身模型与共享状态策略，每个状态维度带物理单位且可单独替换，用于因果诊断</li><li>展示基于物理单位状态的策略具有强泛化能力：在 <strong>LIBERO-Plus</strong> 上零样本（不训练扰动数据）达到 <strong>55.2%</strong>，超过官方排行榜最高 <strong>46.2%</strong></li><li>设计<strong>动力学预测模块</strong>，从位置自主学习控制器动力学，提供图像无法获得的控制器状态；替换为解析近似后 Google 抽屉任务成功率从 97/108 降至 2/108</li><li>开发逐维度替换（per-dimension substitution）方法，将 WidowX 视觉估计的性能损失归因于被抓取物体的位置和偏航角</li><li>仅训练 <strong>17M 参数</strong>（约占冻结 backbone 的 <strong>0.4%</strong>），同一套配置覆盖四个基准套件并在多个基准取得最优或竞争结果</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用冻结的具身视觉-语言模型（<strong>4B backbone</strong>）提取图像和指令特征，由轻量 <strong>readout head</strong> 估计物体和末端执行器状态（位置、6D 旋转），输出物理单位</li><li><strong>动力学预测模块</strong>按机器人类型学习控制器动力学，从命令和图像估计控制器目标状态；LIBERO 等平台直接使用本体感受</li><li>共享策略是一个小型 transformer，接收状态 token 和指令 token，输出 <strong>8 步动作块</strong>（含运动增量、夹爪闭合命令和终止标志），适用于三种机器人</li><li>采用 Huber 损失和加权二值交叉熵损失分别处理动作、夹爪和终止预测；训练组件分离，无梯度回传</li><li><strong>逐维度替换</strong>在闭环执行中每次只将一个估计状态维度替换为真实值，通过配对运行计算净成功率变化，进行因果分析</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准套件：<strong>SimplerEnv</strong>（WidowX 96 官方 episode/seed、Google Robot Visual Matching 864 episodes、Variant Aggregation 1722 episodes）、<strong>LIBERO</strong>（4 suites × 500 episodes）、<strong>LIBERO-90</strong>（4500 episodes）、<strong>LIBERO-Plus</strong> 机器人初始状态变化测试</li><li>训练数据：WidowX 和 Google 使用基于模拟器状态的脚本教师生成演示（约 <strong>13k 演示</strong>用于状态策略）；LIBERO 使用官方人类演示；训练布局与官方评估布局不重叠</li><li>模型规模：冻结 backbone 为 <strong>4B 参数</strong>，可训练模块约 <strong>17M 参数</strong>（占 backbone 0.4%），共享策略为小型 transformer</li><li>训练资源：论文未明确披露具体 GPU/TPU 类型和训练时长</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>官方协议下，同一套配置取得：<strong>WidowX 77.8%</strong>、<strong>Google Robot Visual Matching 83.7%</strong>、<strong>Variant Aggregation 75.9%</strong>、<strong>LIBERO 93.9%</strong>、<strong>LIBERO-90 90.5%</strong></li><li>在无强化学习、无测试时搜索的模拟器训练方法中，WidowX <strong>77.8%</strong> 为最优；超过或匹配多个真实机器人数据微调的系统</li><li>零样本 <strong>LIBERO-Plus</strong> 机器人初始状态变化测试达 <strong>55.2%</strong>，超过官方排行榜最强条目（46.2%），且未训练扰动数据</li><li>真实机器人迁移：从模拟训练权重初始化相比从头训练，五任务平均成功率从 <strong>57.6% 提升至 78.8%</strong>，包括一个模拟中未见过的任务</li><li>消融与诊断：移除显式状态输入（latent control）导致 WidowX 成功降至 <strong>6.2%</strong>；用视觉估计替换真实物体位姿使 WidowX 下降 <strong>10.1 个百分点</strong>；屏蔽控制器状态维度使 WidowX 再降 <strong>16.6 个百分点</strong>；逐维度替换显示被抓取物体位置和偏航角是视觉估计性能损失的主要来源</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03293/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">RCVA: Reality-Consistent Visual Augmentation for Trajectory-Compatible Task Transfer and Instruction Grounding in VLA Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03264/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Situated Learning: Grounding Actions in Task Context</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RAAG: Training-Free Retrieval-Augmented Action Generation Guided by Gripper--Object Geometry from Successful Experience - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 RAAG，一种训练免的检索增强动作生成框架，旨在增强冻结的视觉语言动作（VLA）策略在分布偏移下的鲁棒性 核心问题：现有 VLA 仅从当前观测生成动作，缺乏对未来交互结果的可靠引导；世界模型预测成本高，现有检索方法重用记录动作但易受场景几何偏移影响 核心思想：成功轨迹包含场景特定的运动路径和可转移的相对夹具-物体几何关系；将后者作为未来目标从成功记忆中检索并重新定位到当前场景，让冻结 VLA 自行决定如何到达目标" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.41672">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-30">2026-11-30</time></p>
+        <h1 class="article-title">RAAG: Training-Free Retrieval-Augmented Action Generation Guided by Gripper--Object Geometry from Successful Experience</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.41672" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.41672" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 RAAG，一种训练免的检索增强动作生成框架，旨在增强冻结的视觉语言动作（VLA）策略在分布偏移下的鲁棒性</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">RAAG: Training-Free Retrieval-Augmented Action Generation Guided by Gripper--Object Geometry from Successful Experience</p>
+</div></figure>
+        <p class="article-unit">The University of Warwick（Jiaqi Li, Shuntian Zheng…</p>
+        <ul class="article-facts"><li>arXiv 2611.41672</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>The University of Warwick</strong>（Jiaqi Li, Shuntian Zheng, Zitong Zhang, Hoang Hai Pham, Sai Gu, Yu Guan）</li><li><strong>University of Cambridge</strong>（Guangming Wang）</li><li><strong>Shanghai Jiao Tong University</strong>（Yu Fang, Hesheng Wang）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>RAAG</strong>，一种训练免的检索增强动作生成框架，旨在增强冻结的视觉语言动作（VLA）策略在分布偏移下的鲁棒性</li><li>核心问题：现有 VLA 仅从当前观测生成动作，缺乏对未来交互结果的可靠引导；世界模型预测成本高，现有检索方法重用记录动作但易受场景几何偏移影响</li><li>核心思想：成功轨迹包含场景特定的运动路径和可转移的相对夹具-物体几何关系；将后者作为未来目标从成功记忆中检索并重新定位到当前场景，让冻结 VLA 自行决定如何到达目标</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别记忆中可转移的部分：记录的动作轨迹与原始场景绑定，但成功的夹具-物体相对几何关系在对象移动或场景变化后仍可作为有效未来目标，将检索范式从“重用过去动作”转变为“转移未来目标”</li><li>提出训练免框架 <strong>RAAG</strong>：通过几何检索（GR）匹配夹具-物体关系与物体形状，通过未来引导生成（FG）将检索到的端点关系作为目标偏置动作生成，通过置信门控（CG）根据策略风险与检索可靠性自适应调整引导强度；无需学习未来预测器，保持 VLA 参数冻结</li><li>在五个基准、两个模拟器和一个真实机器人上进行广泛评估，显著提升分布偏移下的成功率：例如在 <strong>ManiSkill3 OOD</strong> 上将 <strong>OpenVLA-OFT</strong> 的成功率从 24.0% 提升至 69.6%，且在双 GPU 并行推理下仅增加 3.0 ms 延迟</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>几何检索（GR）</strong>：使用夹具坐标系下的物体相对位姿（位置和轴角表示）表示交互几何，结合物体二进制轮廓用于形状匹配；检索分数由归一化几何距离和形状不匹配加权组成，接近接触时再加入 VLA 视觉编码器提取的局部交互嵌入进行细化</li><li><strong>未来引导生成（FG）</strong>：将检索轨迹的定位端点和交互端点分别作为两阶段未来目标；对于离散 token VLA，根据当前物体位姿和目标关系计算期望夹具位姿，对候选动作 token 应用二次惩罚项以偏置其向目标靠近，同时保留原始动作 logits；对于连续动作策略，采用采样候选动作块并基于相同几何目标重排序</li><li><strong>置信门控（CG）</strong>：利用 VLA 动作条件嵌入与成功记忆锚点的 kNN 距离估计策略风险，利用检索距离估计检索置信度，将两者乘积作为引导强度系数，避免在策略可靠或检索不可信时过度干预</li><li>创新点：以紧凑可转移的几何关系替代密集近邻记忆，使用轻量内存银行（每个任务一条成功轨迹）实现跨场景泛化；仅通过 logits 偏置实现引导，不增加额外前向传播</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集/基准</strong>：四个 <strong>LIBERO</strong> 套件（Spatial, Object, Goal, Long）、<strong>LIBERO-Plus</strong>（含七种扰动：相机、机器人、语言、光照、背景、噪声、布局）、<strong>ManiSkill3</strong> 的 PutOnPlate25 任务（13 个 OOD 因子）、自建 <strong>FailureBench</strong>（856 个未见失败状态）、<strong>SimplerEnv Bridge</strong>、真实机器人实验</li><li><strong>模型</strong>：使用冻结的 VLA 作为基座，包括 <strong>OpenVLA-OFT</strong>（离散 token 头）、<strong>π0-FAST</strong>、<strong>π0.5</strong> 等；RAAG 本身不引入可训练参数</li><li><strong>内存银行</strong>：轻量级，例如 LIBERO 全家桶共 <strong>598</strong> 条成功轨迹，ManiSkill3 使用 <strong>256</strong> 条轨迹；每条轨迹存储观测、机器人状态、动作、预计算的几何关系和视觉嵌入</li><li><strong>计算资源</strong>：推理主要在单 GPU 上运行；双 GPU 配置下感知模型（如 SAM 3）与 VLA 推理并行，额外延迟仅 3.0 ms</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：两个模拟器（LIBERO、ManiSkill3）和真实机器人（Franka 或类似平台），跨五个基准进行测试，重点关注分布偏移下的记忆泛化能力</li><li><strong>评估指标</strong>：平均任务成功率、每次决策推理延迟</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 在 <strong>LIBERO</strong> 和 <strong>LIBERO-Plus</strong> 上，RAAG（采样指导）将 <strong>π0.5</strong> 的平均成功率从 85.7% 提升至 91.3%，将 <strong>OpenVLA-OFT</strong> 从 69.6% 提升至 91.3%，优于或持平所有对比的 WAM 和检索 VLA，且使用更少内存（598 条 vs. 数千条）</p>
+<p> - 在 <strong>ManiSkill3 OOD</strong> 上，RAAG 将 <strong>OpenVLA-OFT</strong> 的成功率从 24.0% 大幅提升至 69.6%</p>
+<p> - 推理开销：离散 token VLA 单 GPU 增加 38.6% 延迟；双 GPU 并行时仅增加 3.0 ms，远低于基于未来预测的世界模型方法</p>
+<p> - 消融实验验证了几何检索、未来引导和置信门控各组件对性能的贡献，证明了轻量内存与低延迟设计的有效性</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.41679/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Adapting Vision-Language-Action Policies to Moving Objects with Kinematic Residuals</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.41666/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Training-Time Partial Visual Evidence in World-Action Models: An Empirical Study</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

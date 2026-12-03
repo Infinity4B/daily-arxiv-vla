@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Regularized Online Residual RL for High-Dimensional Action Chunks - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 RRL-AC（Regularized Residual Learning for Action Chunks），用于在固定墙钟预算内对预训练视觉-语言-动作（VLA）策略进行在线强化学习微调。 核心问题是高维动作块空间下数据覆盖稀疏，导致残差策略容易利用高估的 Q 值，破坏预训练策略性能；同时 VLA 计算和数据收集成本高，制约策略改进效率。 通过算法-系统协同设计，在正则化残差学习的基础上引入异步在线学习基础设施，实现稳定且高效的策略提升。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.01035">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Regularized Online Residual RL for High-Dimensional Action Chunks</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.01035" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.01035" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 RRL-AC（Regularized Residual Learning for Action Chunks），用于在固定墙钟预算内对预训练视觉-语言-动作（VLA）策略进行在线强化学习微调。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">Regularized Online Residual RL for High-Dimensional Action Chunks</p>
+</div></figure>
+        <p class="article-unit">KAIST</p>
+        <ul class="article-facts"><li>arXiv 2612.01035</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>KAIST</strong></li><li><strong>RLWRLD</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>RRL-AC（Regularized Residual Learning for Action Chunks）</strong>，用于在固定墙钟预算内对预训练视觉-语言-动作（VLA）策略进行在线强化学习微调。</li><li>核心问题是高维动作块空间下数据覆盖稀疏，导致残差策略容易利用高估的 Q 值，破坏预训练策略性能；同时 VLA 计算和数据收集成本高，制约策略改进效率。</li><li>通过算法-系统协同设计，在正则化残差学习的基础上引入异步在线学习基础设施，实现稳定且高效的策略提升。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>正则化块级残差 actor-critic</strong>，结合 in-sample 值引导、保守 critic 正则化、先验支撑集成悲观和自适应残差锚定，缓解高维动作块空间中的值估计误差与利用问题。</li><li>设计 <strong>异步学习流水线</strong>，重叠经验收集、数据准备、优化和部署，复用紧凑 VLA 缓存，仅同步残差权重，降低学习和部署开销。</li><li>在六个 <strong>DexJoCo</strong> 任务上验证 264 维和 528 维动作块下的策略提升，并在真实双臂机器人上以 <strong>580 维动作块</strong>将水壶组装成功率从 33.3% 提升至 80.0%。</li><li>通过消融研究、执行视野和收集规模分析、系统性能剖析，系统性评估了正则化机制和数据供给对策略改进的影响。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>将决策过程建模为 <strong>块级 MDP</strong>，以动作块 \(A_t \in \mathcal{A}^H\) 为扩展动作，块内动作在 \(H\) 步内无重规划执行。</li><li>冻结 VLA 基础策略，训练轻量残差网络 \(f_\psi\)，对基础动作块 \(\bar{A}\) 预测有界残差修正，得到修正动作块 \(A_\psi\)。</li><li>采用 <strong>in-sample 值引导</strong>，不查询下一策略动作，通过状态值网络 \(V(x)\) 构建 TD 目标，避免不可靠值传播；使用分布值学习估计引导值。</li><li>引入 <strong>策略-动作 critic 正则化</strong>，对当前策略动作相对记录动作的 Q 值超出边际部分进行惩罚，抑制对数据覆盖较差区域的高估。</li><li>使用 <strong>随机化先验集成</strong> 保持 critic 多样性，并通过悲观 actor 分数 \(Q_{\rm act} = \mu_Q - \rho \sigma_Q\) 惩罚集成分歧，避免策略向不确定区域更新。</li><li>采用 <strong>自适应残差锚定</strong>，通过 EMA 跟踪平均位移并调整锚定系数 \(\beta\)，将残差修正均值控制在预算 \(\epsilon\) 内。</li><li>异步系统通过缓存 VLA token 和基础动作建议、紧凑重放表示和仅残差权重同步，提升经验吞吐 3.1 倍、更新吞吐约 87 倍。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>DexJoCo</strong> 仿真基准，覆盖六个任务，动作块维度为 <strong>264 维</strong> 和 <strong>528 维</strong>（双臂 Panda-Allegro 设置）。</li><li>真实机器人验证使用 <strong>580 维动作块</strong> 的双臂水壶组装任务。</li><li>基础 VLA 为冻结的扩散 Transformer 动作头模型（类似 <strong>GR00T</strong> 或 <strong>RLDX</strong>），残差网络为轻量级 actor-critic。</li><li>论文未在提供的文本中披露具体参数量和 GPU/TPU 型号；资源评估主要围绕异步系统的吞吐提升和墙钟预算进行。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在六个 DexJoCo 任务、匹配的三小时墙钟预算下，<strong>RRL-AC</strong> 均优于基础 BC 策略，表现为一致的性能增益。</li><li>在线 RL 基线在部分任务上仅有限提升或显著退化，凸显正则化残差学习的稳定性优势。</li><li>消融实验表明多个正则化组件具有互补作用，执行视野和收集规模研究验证了块维度和经验供给对策略改进的影响。</li><li>系统剖析显示异步执行将经验吞吐提升约 <strong>3.1 倍</strong>，VLA 计算卸载和紧凑缓存将更新吞吐提升约 <strong>87 倍</strong>。</li><li>真实世界验证中，500 维以上动作块任务的双臂水壶组装成功率从 <strong>33.3% 提升至 80.0%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.01063/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">GESTO: Can Robot Policies Act on What We Mean, Not Just What We Say?</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.01027/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">AlignVLA: Action and Progress Alignment for Robust Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

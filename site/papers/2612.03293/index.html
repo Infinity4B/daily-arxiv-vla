@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RCVA: Reality-Consistent Visual Augmentation for Trajectory-Compatible Task Transfer and Instruction Grounding in VLA Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 RCVA（Reality-Consistent Visual Augmentation） 统一框架，用于将视觉-语言-动作（VLA）模型从源任务迁移到新的对象条件任务，无需收集真实目标任务演示 解决直接使用图像编辑基础模型生成训练数据时的三大挑战：物理交互不一致、合成图像与真实相机域外观差距、多物体场景下指令接地能力弱 通过保留原始动作轨迹，仅变换视觉观察和语言指令，实现轨迹兼容的目标对象转移，并在真实机器人上验证了有效性" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03293">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">RCVA: Reality-Consistent Visual Augmentation for Trajectory-Compatible Task Transfer and Instruction Grounding in VLA Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03293" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03293" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 RCVA（Reality-Consistent Visual Augmentation） 统一框架，用于将视觉-语言-动作（VLA）模型从源任务迁移到新的对象条件任务，无需收集真实目标任务演示</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.03293.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.03293.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.03293.webp" alt="RCVA: Reality-Consistent Visual Augmentation for Trajectory-Compatible Task Transfer and Instruction Grounding in VLA Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">复旦大学：可信具身人工智能研究所（Institute of Trustworthy Embodied…</p>
+        <ul class="article-facts"><li>arXiv 2612.03293</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>复旦大学</strong>：可信具身人工智能研究所（Institute of Trustworthy Embodied AI）、上海市多模态具身人工智能重点实验室（Shanghai Key Laboratory of Multimodal Embodied AI）</li><li><strong>新加坡管理大学</strong>（Singapore Management University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>RCVA（Reality-Consistent Visual Augmentation）</strong> 统一框架，用于将视觉-语言-动作（VLA）模型从源任务迁移到新的对象条件任务，<strong>无需收集真实目标任务演示</strong></li><li>解决直接使用图像编辑基础模型生成训练数据时的三大挑战：<strong>物理交互不一致</strong>、<strong>合成图像与真实相机域外观差距</strong>、<strong>多物体场景下指令接地能力弱</strong></li><li>通过保留原始动作轨迹，仅变换视觉观察和语言指令，实现轨迹兼容的目标对象转移，并在真实机器人上验证了有效性</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>形式化定义了<strong>轨迹兼容的对象条件迁移</strong>问题，并通过 <strong>RCVA</strong> 提供统一的解决方案</li><li>提出<strong>现实一致的演示精炼</strong>（物理一致性滤波 + 编辑到真实域对齐）与 <strong>DCIG（Decoupled Contrastive Instruction Grounding）</strong>，分别解决交互不一致、域差距和指令接地问题</li><li>在三种代表性 VLA 架构（<strong>π0</strong>、<strong>π0.5</strong>、<strong>OpenVLA-OFT</strong>）上开展真实机器人实验，证明无需真实目标演示即可实现超过 70% 的平均单对象成功率，并展示了合成数据与真实数据的互补性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>轨迹保持演示合成</strong>：利用 <strong>GPT-image-2</strong> 图像编辑模型，通过两阶段规范化替换视觉锚点（源对象和目标容器），并插入空间控制的干扰物以构造多物体观察，全程保留原始动作轨迹</li><li><strong>现实一致的观察精炼</strong>：采用 <strong>Seed-2.0-Pro</strong> 多模态大模型进行物理一致性滤波，拒绝违背交互阶段、支撑关系或存在物体穿透的生成帧；使用轻量级残差 U-Net 进行 <strong>编辑到真实域对齐</strong>，通过往返编辑构造近似配对训练，校正合成图像的全局外观统计</li><li><strong>DCIG（解耦对比指令接地）</strong>：根据交互阶段构造反事实指令（如预抓取阶段使用场景中不存在的物体，抓取后使用可见干扰物），附加一个指令-观察兼容性评分头，采用 InfoNCE 对比损失；对比损失的梯度只更新共享视觉-语言骨干，<strong>不经过动作解码器</strong>，避免用反事实指令直接监督动作，推理时丢弃辅助头，无额外计算开销</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>源任务数据集</strong>：150 个真实机器人演示（将红色方块放入盘子），通过远程操作 <strong>Franka Research 3</strong> 机械臂采集，使用固定第三人称单目相机</li><li><strong>生成数据</strong>：通过 RCVA 将源演示转换为三个目标任务（柠檬、黄鸭、香蕉放入篮子），并额外生成带干扰物的双对象演示；对香蕉任务额外收集 150 个真实演示用于混合训练</li><li><strong>模型</strong>：微调三种 VLA 架构：<strong>π0</strong>、<strong>π0.5</strong>、<strong>OpenVLA-OFT</strong>；具体参数量未在论文中明确，训练使用标准深度学习基础设施，未提及具体 GPU 型号</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：真实机器人 <strong>Franka Research 3</strong>，固定第三人称单目相机，单对象测试为 12–16 个不同初始抓取位置，三对象测试为 3 个物体 × 6 种排列共 18 次试验</li><li><strong>主要指标</strong>：单对象采用归一化成功率（0/0.5/1），三对象采用阶段评分（0/0.25/0.5/0.75/1）并计算目标对象判别准确率</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 单对象设置下，三种模型平均成功率分别为 <strong>π0：75.7%</strong>、<strong>π0.5：75.0%</strong>、<strong>OpenVLA-OFT：72.6%</strong>，全部无需真实目标演示</p>
+<p> - 消融实验显示，移除域对齐或物理滤波均导致性能显著下降（如 π0.5 移除域对齐后下降 46.9 个百分点，OpenVLA-OFT 移除物理滤波后下降 31.3 个百分点）</p>
+<p> - 真实-合成混合训练中，π0.5 和 OpenVLA-OFT 在 50% 和 75% 真实数据比例时分别较纯真实基线提升 9.4 和 15.6 个百分点</p>
+<p> - 三对象杂乱场景中，<strong>DCIG</strong> 使 π0.5 成功率从 34.7% 提升至 <strong>87.5%</strong>，OpenVLA-OFT 从 16.7% 提升至 <strong>75.0%</strong>；目标对象判别准确率分别从 50.0% 和 33.3% 提升至 <strong>100%</strong> 和 <strong>88.9%</strong></p>
+<p> - 注意力映射（IPAM）和补丁贡献分析（PACA）证实 DCIG 增强了模型对指令指定目标区域的依赖</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03325/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Beyond Text Coordinates: A Dorsal Pathway for Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03290/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">MetricBridge: Metric State Readout from a Frozen Embodied Model for Multi-Embodiment Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

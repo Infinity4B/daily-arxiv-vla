@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CliffStop: How many steps do WAMs need? - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究世界-动作模型（World-Action Models, WAMs）在推理时如何减少去噪调用次数，而不依赖昂贵的蒸馏训练。 现有少步推理方法（如 Flash-WAM、AnyStep-WAM）需要额外训练，且步数减少后成功率明显下降；论文发现合理放置调用点时，仅需 3~4 次调用即可保持成功率，而再少一次调用性能会急剧下降。 提出 CliffStop，一种无需训练的停止规则，通过离线重放自动确定每个控制块所需的去噪调用次数和位置，并可选地通过 CliffStop+R 进一步跳过 transformer 块以降低单次调用成本。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.02072">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">CliffStop: How many steps do WAMs need?</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.02072" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.02072" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究世界-动作模型（World-Action Models, WAMs）在推理时如何减少去噪调用次数，而不依赖昂贵的蒸馏训练。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">CliffStop: How many steps do WAMs need?</p>
+</div></figure>
+        <p class="article-unit">ETH Zurich（苏黎世联邦理工学院）</p>
+        <ul class="article-facts"><li>arXiv 2612.02072</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>ETH Zurich</strong>（苏黎世联邦理工学院）</li><li><strong>Nankai University</strong>（南开大学）</li><li><strong>Tsinghua University</strong>（清华大学）</li><li><strong>The Hong Kong Polytechnic University</strong>（香港理工大学）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>世界-动作模型（World-Action Models, WAMs）</strong>在推理时如何减少去噪调用次数，而不依赖昂贵的蒸馏训练。</li><li>现有少步推理方法（如 Flash-WAM、AnyStep-WAM）需要额外训练，且步数减少后成功率明显下降；论文发现<strong>合理放置调用点</strong>时，仅需 3~4 次调用即可保持成功率，而再少一次调用性能会急剧下降。</li><li>提出 <strong>CliffStop</strong>，一种<strong>无需训练</strong>的停止规则，通过离线重放自动确定每个控制块所需的去噪调用次数和位置，并可选地通过 <strong>CliffStop+R</strong> 进一步跳过 transformer 块以降低单次调用成本。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>发现性能悬崖现象</strong>：在三个已发布的 WAM 上，当调用次数减少到 3~4 次时成功率保持稳定，但进一步减少会导致最高 29 个百分点的成功率骤降；该现象可离线通过动作偏差分数预测。</li><li><strong>提出 CliffStop 方法</strong>：一种训练无关的规则，仅利用一次已发布策略的离线重放记录，同时选择去噪调用的<strong>数量</strong>和<strong>放置位置</strong>，无需闭环搜索或训练。</li><li><strong>提出 CliffStop+R 扩展</strong>：在固定调用次数后，通过离线重放识别可跳过的 transformer 块，并用低秩适配器（LoRA）进行少量训练补偿，进一步降低剩余调用的计算深度。</li><li><strong>在多个 WAM 上验证</strong>：在 RoboTwin 2.0 基准上，CliffStop 选择的调度在 LingBot-VA、Motus、Fast-WAM 上分别将调用次数从 77、10、11 降至 4、3、3，成功率变化仅 −0.7 至 +0.1 个百分点，去噪加速达 3.6×~18.3×。</li><li><strong>真实机器人验证</strong>：模拟中选出的调度直接迁移到真实机器人（AgileX ALOHA），在三个任务上取得 98/120 成功率，与已发布调度的 97/120 相当。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>离线重放与容差定义</strong>：记录已发布策略执行时的观测和初始噪声，然后在相同输入上重放不同候选调度，产生配对动作；参考动作来自已发布调度。定义<strong>容差</strong>为参考动作在噪声重采样和更细积分网格下的最大变化，用于衡量调度偏差是否超出策略自身波动。</li><li><strong>超限分数（Exceedance Fraction）</strong>：计算动作偏差超过容差的块比例；该分数随调用次数增加而急剧下降后保持低位，形成“悬崖”形状。</li><li><strong>停止规则</strong>：从最小调用数开始逐个增加，选择第一个满足两个条件的调用数：超限分数 ≤ α（低）且再增加一次调用带来的分数下降 ≤ δ（收益很小）。在每个调用数下，选择超限分数最低的放置。</li><li><strong>CliffStop+R</strong>：在选定调度下，按“每次调用、每个模态、每个块”定义可跳过的单元，通过贪心选择每次加入时间节省与偏差增加之比最优的单元组；训练低秩适配器补偿跳过带来的动作变化，最终在推理时合并权重，无额外适配器分支。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>基准</strong>：<strong>RoboTwin 2.0</strong>，包含 50 个双手操作任务，分干净（clean）和随机（randomized）两种设置，每个任务评估 100 个回合。</li><li><strong>模型</strong>：三个已发布的 WAM 检查点：<strong>LingBot-VA</strong>（25 视频步+50 动作步+2 额外前向，共 77 次调用/块）、<strong>Motus</strong>（10 次联合调用）、<strong>Fast-WAM</strong>（1 视频调用+10 动作调用，共 11 次调用）。</li><li><strong>训练资源</strong>：CliffStop 选择调度需 1~9 GPU-hours 的离线重放；单个闭环调度评估超过 200 GPU-hours；CliffStop+R 训练在 LingBot-VA 上约 1.5 GPU-hours，在 Motus 上约 9 GPU-hours；推理延迟在 NVIDIA GH200 GPU 上测量。</li><li><strong>真实机器人</strong>：AgileX ALOHA 双臂机器人，三个任务（苹果入盒、苹果+桃子入盒、从水果中挑粉色物体入盒），微调一个 LingBot-VA 模型（前两个任务各 30 个演示，第三个任务未参与训练）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：任务成功率（成功回合比例，平均干净和随机设置）、去噪调用加速比（denoiser-only speed-up）、整块加速比（whole-chunk speed-up）。</li><li><strong>主要结果</strong>（RoboTwin 2.0 上）：</li></ul>
+<p> - LingBot-VA：CliffStop 将调用数从 77 降至 4，平均成功率 90.1%（已发布 90.8%，变化 −0.7 点），去噪加速 18.3×；CliffStop+R 进一步将加速提高到 22.1×，成功率 90.4%（−0.4 点）。</p>
+<p> - Motus：调用数从 10 降至 3，平均成功率 86.6%（已发布 86.9%，变化 −0.3 点），去噪加速 3.6×；CliffStop+R 整块加速 4.0×。</p>
+<p> - Fast-WAM：调用数从 11 降至 3，平均成功率 92.0%（已发布 91.9%，变化 +0.1 点），去噪加速 4.7×。</p>
+<ul><li><strong>与少步蒸馏方法对比</strong>：在同为 2 步/分支的设置下，CliffStop 的成功率高于 Flash-WAM（90.1% vs 85.54%），且无需训练；加速比接近（18.3× vs 19.0×）。</li><li><strong>真实机器人结果</strong>：三个任务总计 CliffStop 成功 98/120，已发布调度 97/120；在第一个任务上 CliffStop 为 40/40，优于已发布的 39/40。</li><li><strong>消融与分析</strong>：超限分数与闭环成功率变化呈单调相关；CliffStop 选出的放置比均匀放置或 AYS 放置带来更小的成功率损失；CliffStop+R 在跳块后经低秩适配可恢复性能，而减少调用则不可恢复。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.02077/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">LeanWAM: Lean Imagination for Efficient World Action Model Training</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.02020/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">World Action Models Are Strong Semi-Supervised Imitation Learners</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

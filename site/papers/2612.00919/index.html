@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Residual Ordered Action Tokenization - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ROAT（Residual Ordered Action Tokenization），用于视觉-语言-动作（VLA）模型中的动作分词接口。 解决现有有序动作分词方法 OAT 依赖单阶段有限标量量化（FSQ）导致精细动作细节丢失的问题。 通过残差细化在不扩大词表的条件下提升动作重建保真度，同时保留渐进式解码与 anytime inference 能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.00919">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Residual Ordered Action Tokenization</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.00919" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.00919" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ROAT（Residual Ordered Action Tokenization），用于视觉-语言-动作（VLA）模型中的动作分词接口。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Residual Ordered Action Tokenization</p>
+</div></figure>
+        <p class="article-unit">上海大学通信与信息工程学院（第一单位）：Kai Zhao、Zhixing Yang、Qihua Wu、…</p>
+        <ul class="article-facts"><li>arXiv 2612.00919</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>上海大学通信与信息工程学院</strong>（第一单位）：Kai Zhao、Zhixing Yang、Qihua Wu、Yaying Lei、Pudu He、Haoran Jiang、Enquan Yang、Wubang Yuan、Dan Zeng</li><li><strong>南开大学计算机学院</strong>：DengPing Fan</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ROAT（Residual Ordered Action Tokenization）</strong>，用于视觉-语言-动作（VLA）模型中的动作分词接口。</li><li>解决现有有序动作分词方法 <strong>OAT</strong> 依赖单阶段有限标量量化（FSQ）导致精细动作细节丢失的问题。</li><li>通过残差细化在不扩大词表的条件下提升动作重建保真度，同时保留渐进式解码与 anytime inference 能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>ROAT</strong> 框架，突破固定词表下有序动作 tokenizer 的表示瓶颈，同时保持灵活的 anytime 解码。</li><li>设计 <strong>仿射残差量化（Affine Residual Quantization）</strong>，通过可学习对角缩放与平移对齐残差分布，解决共享网格不匹配问题。</li><li>设计 <strong>交错对建模（Interleaved Pair Modeling）</strong>，采用完整位置前缀掩码与交错 token 序列，解决残差 token 的前缀不兼容问题。</li><li>在四个仿真基准和两个物理操作任务上验证有效性，相比 OAT 平均仿真成功率提升 <strong>9.5 个百分点</strong>，且参数和计算开销几乎可忽略。</li><li>代码与模型已开源：https://github.com/intcomp/roat</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>动作分块经编码器得到 K 个有序潜向量 B，使用两阶段 FSQ 进行量化。</li><li>第一阶段 FSQ 得到基向量 u_i 和基 token；残差 r_i = b_i - u_i 通过可学习仿射变换 S r_i + t 映射到共享网格。</li><li>第二阶段 FSQ 对校准后残差量化得到 q_i 和残差 token，再经逆仿射变换得到修正向量 c_i，最终细化向量 b̂_i = u_i + c_i。</li><li><strong>Interleaved Pair Modeling</strong> 在 tokenizer 预训练时对完整 token 对进行前缀掩码；策略训练时交错排列基 token 与残差 token，保证任意前缀可解码完整动作块。</li><li>训练分两阶段：先训练 tokenizer（编码器、量化器、解码器），再冻结 tokenizer 训练自回归策略。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>LIBERO</strong>、<strong>RoboMimic</strong>、<strong>MetaWorld</strong>、<strong>MimicGen</strong></li><li>真实机器人：两个物理操作任务（论文摘要提及，提供片段未给出具体任务名称）</li><li>模型规模与训练硬件：未在提供片段中明确列出参数量和 GPU/TPU 配置</li><li>开源资源：代码与模型位于 https://github.com/intcomp/roat</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估指标：动作重建误差、闭环任务成功率、不同潜位置数量下的表现</li><li>相比 OAT，ROAT 在所有评估的潜位置数量上均获得更低重建误差和更高成功率</li><li>在四种仿真基准上，使用 8 个潜位置时平均成功率比 OAT 提升 <strong>9.5 个百分点</strong></li><li>在真实世界两个物理操作任务上也保持有效，且带来几乎可忽略的参数与计算开销</li><li>消融实验验证了仿射残差量化和交错对建模两个核心组件的有效性</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.00978/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Kairos3.2: Steerability-Centric Scaling of World-Action Pretraining for Reliable Embodied Agents</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.00917/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Can VLMs Reason When to Stop for Human Safety?</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

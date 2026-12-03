@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reciprocal World-Action Pretraining for Action-Only Control Across Embodiments - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 JAM（Joint World–Action Modeling），一种世界-动作模型（WAM）预训练框架，旨在解决现有 WAM 中世界和动作预测耦合方式单一导致的信息不对称问题。 核心目标：通过双向耦合（reciprocal coupling）世界流和动作流，使每个目标的表示能够相互塑造，从而提高跨 embodiment 的机器人控制性能。 论文还引入 2D Motion Tracks 作为 embodiment 无关的图像空间运动预测目标，连接机器人原生动作与其视觉效果，并融入人类视频数据。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.00657">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">Reciprocal World-Action Pretraining for Action-Only Control Across Embodiments</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.00657" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.00657" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 JAM（Joint World–Action Modeling），一种世界-动作模型（WAM）预训练框架，旨在解决现有 WAM 中世界和动作预测耦合方式单一导致的信息不对称问题。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">Reciprocal World-Action Pretraining for Action-Only Control Across Embodiments</p>
+</div></figure>
+        <p class="article-unit">论文作者所属研究机构未在提供的 HTML 中明确列出（根据代码仓库链接，作者可能来自 lixuan27…</p>
+        <ul class="article-facts"><li>arXiv 2612.00657</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者所属研究机构未在提供的 HTML 中明确列出（根据代码仓库链接，作者可能来自 lixuan27 相关的机构，但具体单位未知）。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>JAM</strong>（<strong>J</strong>oint World–<strong>A</strong>ction <strong>M</strong>odeling），一种世界-动作模型（WAM）预训练框架，旨在解决现有 WAM 中世界和动作预测耦合方式单一导致的信息不对称问题。</li><li>核心目标：通过双向耦合（reciprocal coupling）世界流和动作流，使每个目标的表示能够相互塑造，从而提高跨 embodiment 的机器人控制性能。</li><li>论文还引入 <strong>2D Motion Tracks</strong> 作为 embodiment 无关的图像空间运动预测目标，连接机器人原生动作与其视觉效果，并融入人类视频数据。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>JAM</strong> 框架：使用 MM-DiT 风格的联合注意力双向耦合世界流和动作流，文本通过交叉注意力条件两者；世界、动作和 Motion Track 变量独立加噪，使联合采样、仅动作策略和逆动力学成为同一网络的条件分布。</li><li>证明双向耦合（reciprocal coupling）在预训练中改善闭环控制，优于解耦流；任一方向的单向耦合都没有显著优势。</li><li>展示 <strong>Motion Tracks</strong> 作为跨 embodiment 的共享预测目标，将机器人动作与图像空间位移关联，并支持从无动作标签的人类自我中心视频中学习。</li><li>验证联合预训练不要求测试时联合生成未来帧：适配后的权重可直接作为仅动作策略使用，在 humanoid 和 mobile manipulator 上性能匹配或超过联合采样。</li><li>在 6 个模拟基准和真实机器人上评估，JAM 随计算量、模型容量和 Motion Track 标签量扩展性能。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>双流互逆架构</strong>：世界流保留预训练视频 Transformer 的编码器和输出投影，动作流包含状态 token、动作 token 和 Motion Track token，各有独立投影和噪声依赖的自适应归一化；两流在每层通过联合注意力互相读取对方的键和值。</li><li><strong>独立腐蚀与整流流训练</strong>：对世界、动作、轨迹变量分别施加独立高斯噪声和腐蚀水平，模型预测去噪速度，训练目标为各模态的加权 MSE 损失。</li><li><strong>Motion Track 生成</strong>：将机器人执行器点或人手关节点投影到图像平面，计算相对于起始帧的归一化位移和可见性，作为共享的 embodiment 无关预测目标。</li><li><strong>多源数据混合</strong>：预训练数据包括机器人演示、模拟轨迹和人类自我中心视频；模拟数据占约 47% 的采样比例；人类视频仅用于训练 Motion Track 分支。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>预训练数据：质量过滤的机器人演示、模拟轨迹、自我中心视频（具体数据集名称未在摘要中列出，但包括模拟和真实机器人数据）。</li><li>模型规模：未提供具体参数量，但基于预训练视频 Transformer；预训练从 140K checkpoint 开始（可能指训练步数）。</li><li>训练资源：未明确提及 GPU 类型或数量，但属于大规模预训练。</li><li>代码已开源：github.com/lixuan27/JAM-official。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>基准环境</strong>：VLA-Arena、RoboTwin 2.0、LIBERO、LIBERO-PRO、RoboCasa365、RoboCasa-GR1，覆盖单臂、双臂、移动和 humanoid 等 embodiments。</li><li><strong>主要指标</strong>：任务成功率（success rate）。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - VLA-Arena 平均成功率 <strong>53.0</strong>，超过 π0（44.6）、π0-FAST（44.4）、π0.5（44.3）、GR00T-N1.6（27.8）、Motus（38.9）、DreamZero（23.7）。</p>
+<p> - RoboTwin 2.0 Clean 场景成功率 <strong>86.6</strong>，Mean <strong>57.4</strong>，均为最高。</p>
+<p> - LIBERO-PRO 平均成功率 <strong>51.9</strong>，最高；LIBERO 平均成功率 <strong>97.3</strong>，接近最优。</p>
+<p> - RoboCasa365 移动操作平均成功率 <strong>23.1</strong>，最高；RoboCasa-GR1 联合采样 <strong>39.3</strong>，但仅动作推理提升至 <strong>47.6</strong>。</p>
+<p> - 仅动作控制（action-only）在 humanoid 和 mobile manipulator 上匹配或超过联合采样，且逆动力学优势随预训练增长。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.00805/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CoIntent: A Mixture of Intent-Skill Experts for Vision-Language Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.00519/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">MIKU: Training-Free Adaptation of Vision-Language-Action Models via Retrieval-Augmented Flow Steering</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

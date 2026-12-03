@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Says Left, Reaches Right: Language and Action Diverge in a Hybrid VLA - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究混合视觉-语言-动作模型 Galaxea G0.5 中，语言表示与动作行为是否共享同一个可读的“全局工作空间”。 核心问题是：通过 Jacobian lens (J-lens) 读取和编辑模型的言语表示，能否预测或控制机器人手臂的物理动作。 研究发现言语与动作存在显著分离：编辑语言表示可改写计划文本但无法改变实际动作；动作主要由循环 GatedDeltaNet (GDN) 记忆驱动，而语言依赖注意力机制。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2611.41640">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-11-30">2026-11-30</time></p>
+        <h1 class="article-title">Says Left, Reaches Right: Language and Action Diverge in a Hybrid VLA</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2611.41640" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2611.41640" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究混合视觉-语言-动作模型 Galaxea G0.5 中，语言表示与动作行为是否共享同一个可读的“全局工作空间”。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">Says Left, Reaches Right: Language and Action Diverge in a Hybrid VLA</p>
+</div></figure>
+        <p class="article-unit">Aadi Palnitkar：University of Maryland</p>
+        <ul class="article-facts"><li>arXiv 2611.41640</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Aadi Palnitkar</strong>：<strong>University of Maryland</strong></li><li><strong>Dmytro Kurdydyk</strong>：<strong>Independent Researcher</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究混合视觉-语言-动作模型 <strong>Galaxea G0.5</strong> 中，语言表示与动作行为是否共享同一个可读的“全局工作空间”。</li><li>核心问题是：通过 <strong>Jacobian lens (J-lens)</strong> 读取和编辑模型的言语表示，能否预测或控制机器人手臂的物理动作。</li><li>研究发现言语与动作存在显著分离：编辑语言表示可改写计划文本但无法改变实际动作；动作主要由循环 <strong>GatedDeltaNet (GDN)</strong> 记忆驱动，而语言依赖注意力机制。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>首次对 VLA 模型进行 <strong>J-lens</strong> 分析，定位到概念首次在注意力块 15 被读取（对象名词在块 19）。</li><li>揭示言语-动作分离现象：词语（计划和手臂 token）主要依赖注意力块，动作 token 依赖循环 GDN 块；<strong>J-lens</strong> 编辑能翻转 88% 的计划侧别但重定向 0% 的手臂动作。</li><li>提供基础模型对比：<strong>Qwen3.5-2B-Base</strong>（G0.5 的初始化模型）在文本任务中 96% 遵循强制书面计划，而 G0.5 的手臂动作仅 6% 遵循，表明分离可能来自机器人训练或任务差异。</li><li>通过激活修补和记忆交换实验，量化了注意力块与 GDN 块对语言和动作的不同贡献（注意力块 15 承担 0.44 的计划词效应；全部 GDN 块承担 1.00 的动作 token 效应）。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>Jacobian lens (J-lens)</strong> 拟合文本 token 的表示方向（侧别对比向量），并应用于 VLA 的残差流。</li><li>采用多种干预手段：<strong>J-lens swap</strong>（交换两个侧别词在 lens 坐标上的投影）、<strong>teacher-forced replay</strong>（保持 token 干净以计算反事实变化）、<strong>memory swap</strong>（交换 GDN 状态或注意力 key/value）、以及<strong>激活修补</strong>（activation patching）。</li><li>关键创新在于将可解释性工具（J-lens）应用于混合架构 VLA，并通过分块类型（注意力 vs GDN）的修补实验分离语言与动作的因果路径。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>主要数据集：<strong>Galaxea Open-World Dataset</strong>（120 个任务样本，75 个符合条件且 35 个有手臂动作）；补充使用 <strong>Galaxea 公共演示</strong>（221 个 episodes）。</li><li>模型：<strong>Galaxea G0.5</strong>（骨干网络为 24 块，其中 6 个全注意力块和 18 个 <strong>GatedDeltaNet (GDN)</strong> 块，基于 <strong>Qwen3.5-2B</strong> 初始化，约 2B 参数）；对照基础模型 <strong>Qwen3.5-2B-Base</strong>。</li><li>训练资源：每个主要实验使用单张 <strong>48GB NVIDIA RTX A6000</strong> GPU；部分实验使用 <strong>NVIDIA L40S</strong>、<strong>H100</strong>、<strong>L4</strong> 和 <strong>RTX 5070 Ti</strong>。J-lens 拟合在 128 个提示上耗时约 4.2 小时。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：贪婪解码，在 75 个符合条件的样本上测试干预效果；手臂“达到”定义为关节最大范围超过 0.3 rad。</li><li>主要指标：计划翻转率（flipped plan rate）、动作重定向率（redirect rate）、停止率（stop rate）以及动作 token 的 logit 变化效应份额。</li><li>关键结果：</li></ul>
+<p> - <strong>J-lens swap</strong> 翻转 88% 的计划侧别（随机对照 0-6%），但重定向 0% 的手臂动作（反事实指令重定向 29%）。</p>
+<p> - 强制计划词和手臂 token 后，仅 9% 的样本其他臂动作；加上反事实提示的 <strong>GDN 记忆</strong>后重定向率升至 60%。</p>
+<p> - 激活修补显示：注意力块 15 承担 0.81 的 lens 读数效应和 0.44 的计划词效应，但动作 token 效应为 0；全部 18 个 GDN 块承担 1.00 的动作 token 效应，而全部 6 个注意力块仅 0.37。</p>
+<p> - <strong>Qwen3.5-2B-Base</strong> 在文本任务中遵循强制计划的比例为 96%，而 G0.5 的手臂动作遵循比例仅为 6%，凸显机器人训练后言语-动作分离加剧。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2611.41642/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">MIKASA-Robo-MMM: Evaluating Memory in Mobile Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2611.37948/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CogACT2: Pretraining Simple Vision-Language-Action Models for Strong and Generalizable Robotic Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

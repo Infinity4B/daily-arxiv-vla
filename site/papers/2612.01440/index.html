@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DreamPulse: Multi-Rate RGB-Event Sensing for World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 DreamPulse，一种基于多速率 RGB-事件感知的世界动作模型（World Action Model），用于机器人操作。 核心目标是利用事件相机提供的精细时序亮度变化信号来辅助训练，但在部署时仅需 RGB 视觉输入，从而在不增加硬件负担的情况下提升模型在低光照、运动模糊等退化场景下的鲁棒性与动作预测效率。 需解决的问题：现有世界动作模型依赖密集的中级 RGB 视频预测，计算开销大；而直接使用事件相机的策略在部署时要求额外硬件。DreamPulse 通过事件残差替代中级视频预测，既保留动态信息又大幅降低计算量。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.01440">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-01">2026-12-01</time></p>
+        <h1 class="article-title">DreamPulse: Multi-Rate RGB-Event Sensing for World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.01440" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.01440" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 DreamPulse，一种基于多速率 RGB-事件感知的世界动作模型（World Action Model），用于机器人操作。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">DreamPulse: Multi-Rate RGB-Event Sensing for World Action Models</p>
+</div></figure>
+        <p class="article-unit">清华大学（Tsinghua University）</p>
+        <ul class="article-facts"><li>arXiv 2612.01440</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong>（Tsinghua University）</li><li><strong>山东大学</strong>（Shandong University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>DreamPulse</strong>，一种基于多速率 RGB-事件感知的世界动作模型（World Action Model），用于机器人操作。</li><li>核心目标是利用事件相机提供的精细时序亮度变化信号来辅助训练，但在部署时仅需 RGB 视觉输入，从而在不增加硬件负担的情况下提升模型在低光照、运动模糊等退化场景下的鲁棒性与动作预测效率。</li><li>需解决的问题：现有世界动作模型依赖密集的中级 RGB 视频预测，计算开销大；而直接使用事件相机的策略在部署时要求额外硬件。DreamPulse 通过事件残差替代中级视频预测，既保留动态信息又大幅降低计算量。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>DreamPulse</strong> 架构，使用事件残差（event residual）替代密集的中级 RGB 帧预测，训练时间减少 81%，推理延迟减少 64%（相对 DreamZero）。</li><li>设计 <strong>轻量级事件编解码器</strong>（1.77M 参数），将极性分离的事件窗口压缩为紧凑潜变量（压缩 200×），并设计重建损失函数以保持时空结构。</li><li>提出 <strong>Event Residual Dynamics</strong> 模块，其中 <strong>EventBridge</strong> 将预测事件残差与 RGB 特征变化对齐，<strong>PulseRollout</strong> 实现事件与动作潜变量的联合去噪生成。</li><li>在 <strong>LIBERO-Plus</strong> 基准上取得光照变化下 <strong>84.6%</strong> 成功率、总体 <strong>79.6%</strong> 成功率；在物理 Franka 机械臂拾放任务中 <strong>20/20</strong> 成功（正常光照）。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>多速率事件表示</strong>：将时间区间划分为 1/15 秒的窗口，对每个极性分别计算事件计数图，利用 log 强度变化与计数之间的近似关系保留运动细节。</li><li><strong>事件监督构建</strong>：使用 <strong>V2CE</strong>（视频到连续事件模拟器）和 <strong>LDATI</strong> 从 RGB 演示数据生成事件监督，替代需要真实事件相机的数据。</li><li><strong>轻量级事件编解码器</strong>：采用多尺度残差编码器-解码器设计，将 4 个窗口的 8 个时间-极性通道经 PixelUnshuffle、卷积和残差块压缩为 16×16×32 潜变量，再用 Softplus 解码还原非负计数。</li><li><strong>事件残差动力学</strong>：共享因果扩散 Transformer（DiT）联合建模事件残差潜变量、动作序列和终端 RGB 状态；训练使用 flow matching，并通过 <strong>EventBridge</strong>（对齐损失）约束事件残差与 RGB 端点特征差异一致；推理采用 <strong>PulseRollout</strong> 联合去噪事件和动作潜变量，无需渲染未来图像。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：<strong>LIBERO-Plus</strong>（含 10,030 个变异任务的鲁棒性基准）；物理拾放数据集（46 个演示，38 训练/4 验证/4 测试）；事件编解码器预训练集 2,463 个回合。</li><li><strong>模型规模</strong>：事件编解码器 <strong>1.77M</strong> 参数；训练样本 token 数为 2,036（DreamPulse）vs 14,500（DreamZero）。</li><li><strong>训练资源</strong>：<strong>H20 GPU</strong>（8 卡用于训练，1 卡用于推理）；物理部署使用 <strong>2 个 RTX A6000 GPU</strong> 生成动作块。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：训练/推理时间在 H20 GPU 上测量；模拟鲁棒性在 LIBERO-Plus 基准；物理实验使用 Franka 机械臂 + Robotiq 夹爪 + 双 RealSense 相机（180×320 RGB）。</li><li><strong>主要指标</strong>：训练更新时间（秒/更新）、动作块请求延迟（秒/24 动作）、任务成功率（%）。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 相比 DreamZero，训练更新时间从 19.58s 降至 3.69s（<strong>加速 5.30×</strong>，减少 81%）；24 动作块推理延迟从 5.86s 降至 2.10s（<strong>加速 2.79×</strong>，减少 64%）。</p>
+<p> - LIBERO-Plus 总体成功率 <strong>79.6%</strong>（加权），光照变化子类 <strong>84.6%</strong>，噪声 83.3%，背景 86.0%。</p>
+<p> - 物理拾放任务成功 <strong>20/20（100%）</strong>；块请求中位延迟 2.48s，95 分位 2.61s。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.01467/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PONIX: Pseudo-Task-Free Continual Adaptation of Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.01416/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LATCH-VLA: Binding Historical Events to Closed-Loop Robot Actions</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
