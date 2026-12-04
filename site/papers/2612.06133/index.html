@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>S$^2$Mem: From Sparse Cues to Decision-Relevant Memory in Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 S2Mem，解决长时域机器人操作中的双重稀疏问题：决定性视觉线索在决策时转瞬即逝，且大部分演示动作仅从当前视图即可预测，导致标准动作微调削弱模型对历史信息的读取和依赖。 目标是使视觉-语言-动作（VLA）策略能够保留、解释并主动利用过去的视觉证据进行决策，而不仅仅是存储历史帧。 通过三个互补的设计实现：多尺度事件记忆、表示保持适应和掩蔽过去事件重建。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06133">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">S$^2$Mem: From Sparse Cues to Decision-Relevant Memory in Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06133" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06133" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 S2Mem，解决长时域机器人操作中的双重稀疏问题：决定性视觉线索在决策时转瞬即逝，且大部分演示动作仅从当前视图即可预测，导致标准动作微调削弱模型对历史信息的读取和依赖。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.06133.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.06133.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.06133.webp" alt="S$^2$Mem: From Sparse Cues to Decision-Relevant Memory in Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">吉林大学人工智能学院（School of Artificial Intelligence, Jilin…</p>
+        <ul class="article-facts"><li>arXiv 2612.06133</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>吉林大学人工智能学院</strong>（School of Artificial Intelligence, Jilin University）</li><li><strong>Dexmal</strong>（作者实习单位）</li><li><strong>中国科学技术大学</strong>（University of Science and Technology of China）</li><li><strong>香港城市大学</strong>（City University of Hong Kong）</li><li><strong>清华大学</strong>（Tsinghua University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>S2Mem</strong>，解决长时域机器人操作中的双重稀疏问题：决定性视觉线索在决策时转瞬即逝，且大部分演示动作仅从当前视图即可预测，导致标准动作微调削弱模型对历史信息的读取和依赖。</li><li>目标是使视觉-语言-动作（VLA）策略能够<strong>保留、解释并主动利用过去的视觉证据</strong>进行决策，而不仅仅是存储历史帧。</li><li>通过三个互补的设计实现：<strong>多尺度事件记忆</strong>、<strong>表示保持适应</strong>和<strong>掩蔽过去事件重建</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别<strong>双重稀疏性</strong>和<strong>历史读取瓶颈</strong>，将历史证据使用分解为可访问性（accessibility）、可解码性（decodability）和行为依赖（behavioral reliance）三个维度。</li><li>提出 <strong>S2Mem</strong> 框架，结合视觉-运动事件选择、非对称表示保持适应以及无需辅助 VQA 或子任务文本监督的掩蔽过去事件重建。</li><li>在 <strong>RoboTwin-MeM</strong> 上达到 96.3% 成功率（超过 EventVLA 21.1 个百分点），在 <strong>RMBench</strong> 上达到 85.3%（超过 17.5 个百分点），在<strong>真实世界七个设置</strong>中达到 80.9%（超过 41.4 个百分点）。</li><li>通过<strong>反事实视觉历史干预</strong>获得 92.0% 的目标切换准确率，验证了模型在闭环中对过去视觉证据的真实依赖。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>多尺度事件记忆（Multi-Scale Event Memory, MEM）</strong>：结合近期视觉窗口、DCT 编码的本体感受历史和动态关键帧库；在帧被驱逐时，利用视觉线索和事后运动信息进行选择保留。</li><li><strong>表示保持适应（Representation-Preserving Adaptation, RPA）</strong>：对 VLM 使用秩 16 的 LoRA 更新，冻结视觉塔和原始权重，动作专家完全可训练，从而保留历史语义读取能力。</li><li><strong>掩蔽过去事件重建（Masked Past-Event Reconstruction, MPE）</strong>：遮蔽时间戳局部事件，训练记忆查询恢复冻结的 DINOv2 空间特征，为稀疏动作监督提供直接的内容监督。</li><li>训练目标为流匹配损失与事件重建损失的加权和；选择器单独使用分类交叉熵训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboTwin-MeM</strong>：8 个双手操作任务，每任务 50 条演示轨迹，评估每任务 50 集。</li><li><strong>RMBench</strong>：9 个记忆依赖任务，分为 M(1)（单次观察）和 M(n)（多次观察）两组，共 450 个评估集。</li><li><strong>真实世界平台</strong>：Mobile ALOHA 和 DOS W1，包含 5 个标准任务和 2 个 OOD 设置，每任务 20–30 次试验。</li><li><strong>基础模型</strong>：DM0.5，动作专家采用流匹配（flow matching）；视觉特征提取使用冻结的 DINOv2。</li><li><strong>推理资源</strong>：单张 RTX 4090，优化后每个 50 步动作块的推理延迟约 424–428 ms。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：RoboTwin-MeM（400 集）、RMBench（450 集）、真实世界任务（140–210 次试验）；指标为成功率。</li><li><strong>RoboTwin-MeM</strong>：S2Mem 平均成功率 96.3%，比已发表的 EventVLA (VA+KEM) 高 21.1 pp，比复现版本高 25.0 pp；最大增益出现在需要回忆隐藏信息或顺序的任务。</li><li><strong>RMBench</strong>：总体 85.3%，M(1) 组 80.0%，M(n) 组 92.0%；在 Cover Blocks 和 Press Button 上分别从 Recent Only 基线的 17.0% 和 3.0% 提升至 100.0% 和 90.0%。</li><li><strong>真实世界</strong>：平均 80.9%，超过 EventVLA 41.4 pp；按钮计数任务在更换硬件后仍达 100.0%，更换覆盖物后达 60.0%。</li><li><strong>消融实验</strong>：RPA 在所有内存配置下提升 16.3–36.0 pp；MPE 相比未来关键帧预测提升 6.8–19.8 pp；DCT 运动历史移除损失 4.3–8.8 pp。</li><li><strong>行为诊断</strong>：反事实历史干预达到 92.0% 目标切换准确率，证明策略真正依赖历史证据进行决策。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06153/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Aligning Imagination to Action: Self-Imagination Post-Training for World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.06076/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Exploration through Splicing</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

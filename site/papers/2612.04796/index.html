@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Repair2Skill: A Vision-Language-Action Framework for Robotic Furniture Repair - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Repair2Skill，一个面向机器人家具维修的 视觉-语言-动作（VLA）框架，专注于维修规划与仿真执行验证 核心目标是解决维修任务与装配任务的本质差异：维修需要 故障定位、反向依赖推理 和与 结构退化物体 的安全交互 系统通过合成数据训练损伤检测器、构建维修导向依赖图、使用约束大语言模型生成结构化维修计划，并在 PyBullet 仿真中验证行动顺序与依赖满足" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.04796">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">Repair2Skill: A Vision-Language-Action Framework for Robotic Furniture Repair</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.04796" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.04796" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Repair2Skill，一个面向机器人家具维修的 视觉-语言-动作（VLA）框架，专注于维修规划与仿真执行验证</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">Repair2Skill: A Vision-Language-Action Framework for Robotic Furniture Repair</p>
+</div></figure>
+        <p class="article-unit">论文作者均来自 Towson University（陶森大学）</p>
+        <ul class="article-facts"><li>arXiv 2612.04796</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者均来自 <strong>Towson University</strong>（陶森大学）</li><li>作者包括 <strong>Mukesh Mani Tripathi</strong>、<strong>Huang Xin</strong>、<strong>Qingqing Li</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Repair2Skill</strong>，一个面向机器人家具维修的 <strong>视觉-语言-动作（VLA）框架</strong>，专注于维修规划与仿真执行验证</li><li>核心目标是解决维修任务与装配任务的本质差异：维修需要 <strong>故障定位、反向依赖推理</strong> 和与 <strong>结构退化物体</strong> 的安全交互</li><li>系统通过合成数据训练损伤检测器、构建维修导向依赖图、使用约束大语言模型生成结构化维修计划，并在 <strong>PyBullet</strong> 仿真中验证行动顺序与依赖满足</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>维修导向问题表述</strong>：显式建模损伤状态、逆向拆卸要求和访问约束，区分于传统前向装配流水线</li><li>构建 <strong>端到端视觉-语言-动作框架 Repair2Skill</strong>：集成损伤感知、依赖感知规划与仿真验证于统一流程</li><li>引入 <strong>约束 LLM 规划方法</strong>：使用固定动作词汇和严格 JSON schema，确保维修计划可确定性解析且安全可行</li><li>开发 <strong>可扩展程序化合成数据生成管线</strong>：无需人工标注即可生成多样且平衡的损伤检测训练数据</li><li>提供 <strong>全面评估与消融研究</strong>：验证各架构约束、数据多样性和模块设计对系统可靠性的必要性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>损伤感知模块</strong>：采用 <strong>SSDLite-MobileNetV3-Large</strong> 检测器，联合预测 8 类结构部件和 5 类损伤类型；使用基于覆盖率（coverage）的关联方法将损伤区域匹配到结构部件</li><li><strong>维修规划模块</strong>：构建 <strong>维修导向依赖图</strong>，编码结构支撑和访问阻塞两类关系；通过 <strong>约束提示工程</strong> 限定 LLM 只输出固定动作词汇（inspect, remove, replace, tighten, clean）和严格 JSON schema 的维修计划</li><li><strong>执行验证模块</strong>：在 <strong>PyBullet</strong> 中使用运动学原语和 KUKA iiwa 模型可视化并验证维修计划，检验行动顺序、依赖满足和 JSON 解析稳定性</li><li><strong>合成数据生成</strong>：程序化生成 10,000 张图像，包含几何与光度增强，自动提取 COCO 格式标注</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>训练数据</strong>：程序化合成数据集，包含 <strong>10,000 张图像</strong>，覆盖 <strong>8 类结构部件</strong> 和 <strong>5 类损伤类型</strong>（裂纹、缺失、断裂、松动、划痕），每类损伤约 2,000 个样本</li><li><strong>模型规模</strong>：SSDLite-MobileNetV3-Large 作为检测主干，参数量未直接披露；模型训练采用 <strong>50 epochs</strong>、Adam 优化器、余弦退火调度（初始学习率 0.001，批量大小 8）</li><li><strong>训练资源</strong>：论文未明确披露 GPU 具体型号，但检测器在 <strong>Raspberry Pi 5</strong> 上实现 <strong>15 FPS</strong> 推理，PyBullet 仿真运行约 6–7 FPS</li><li><strong>测试数据</strong>：真实图像测试集用于评估检测器的跨域泛化能力</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>检测性能</strong>：合成测试集上 <strong>89.3% mAP@0.5</strong>，真实图像上 <strong>76.8% mAP@0.5</strong>；大结构部件（座椅、靠背）达到 ≥85% AP，细微损伤类型（划痕、松动）为 60–70% AP</li><li><strong>计划生成质量</strong>：约束 LLM 在 <strong>500 个测试场景</strong> 下实现 <strong>100% 有效 JSON 生成</strong>；人工评估 100 个计划显示 <strong>98% 遵循依赖顺序</strong>、<strong>100% 动作安全可逆</strong>、<strong>96% 工具选择合理</strong>、<strong>92% 逻辑完整可行</strong></li><li><strong>基线对比</strong>：Repair2Skill 在计划有效性（100%）、边缘案例成功率（92%）和安全性（0% 不安全动作）上均优于随机序列、装配逆向、模板规划和未约束 LLM 等基线</li><li><strong>消融研究</strong>：移动作词汇表约束导致 23% 计划不可解析；去除依赖上下文使 31% 计划违反顺序约束；去除 JSON schema 使 18% 输出格式错误；合成数据多样性消融显示完整多样性对真实域泛化至关重要</li><li><strong>架构对比</strong>：MobileNetV3 在精度（76.8% 真实 mAP）、速度（15 FPS）和内存（287 MB）之间提供最佳折衷，优于 ResNet-50（78.9% mAP 但仅 3.2 FPS）、EfficientNet-B0（77.1% mAP、8.3 FPS）和 MobileNetV2（73.2% mAP、18.2 FPS）</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.04886/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Continual Imitation Learning in World Action Models: Understanding Forgetting Across Modules</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.04672/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Look or Wait: Dispersion-Gated Sensor Acquisition for Driving Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CLoSe-WAM: Closed-Loop Self-Correction for World-Action Driving Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 CLoSe-WAM，一种针对驾驶世界-动作模型（WAM）的闭环自校正方法，解决模型在开环训练中无法获得自身规划反馈的问题 通过训练阶段（慢循环）和部署阶段（快速循环）提升模型生成计划的质量以及车辆执行计划时的轨迹贴合度 重点解决两个问题：模型偏离人类驾驶路径后的恢复能力不足，以及无法准确响应交通事件背后的因果原因" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.05381">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">CLoSe-WAM: Closed-Loop Self-Correction for World-Action Driving Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.05381" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.05381" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 CLoSe-WAM，一种针对驾驶世界-动作模型（WAM）的闭环自校正方法，解决模型在开环训练中无法获得自身规划反馈的问题</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">CLoSe-WAM: Closed-Loop Self-Correction for World-Action Driving Models</p>
+</div></figure>
+        <p class="article-unit">University of Southern California</p>
+        <ul class="article-facts"><li>arXiv 2612.05381</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University of Southern California</strong></li><li><strong>Woven by Toyota</strong></li><li><strong>Toyota Research Institute</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>CLoSe-WAM</strong>，一种针对驾驶世界-动作模型（WAM）的闭环自校正方法，解决模型在开环训练中无法获得自身规划反馈的问题</li><li>通过训练阶段（慢循环）和部署阶段（快速循环）提升模型生成计划的质量以及车辆执行计划时的轨迹贴合度</li><li>重点解决两个问题：模型偏离人类驾驶路径后的恢复能力不足，以及无法准确响应交通事件背后的因果原因</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>训练 WAM 在偏离日志路径时能够恢复：每个恢复演示将特权教师的恢复轨迹与沿该轨迹渲染的视频配对进行监督</li><li>构造反事实事件对：通过改变同一场景中一辆车的行为生成事件场景及其孪生场景，教师分别驾驶两者，展示何时减速、何时继续行驶，从而消除对道路布局的虚假因果依赖</li><li>提出无需重新训练的执行校准方法：比较请求转弯与实测航向变化，估计执行完成比例，并动态缩放下一计划的横向位移以补偿转弯不足</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>慢循环（训练）</strong> 分为两轮：第一轮在重建模拟器中让 WAM 自行驾驶，直至特权教师接管；训练样本包含教师恢复轨迹和渲染视频；第二轮使用成对驾驶数据，每对包含一个事件场景和一个仅改变一辆车行为的孪生场景，教师与 WAM 交互后提供训练目标</li><li><strong>快速循环（部署）</strong> 采用在线执行校准：通过最小二乘法拟合最近若干个有效重规划间隔中请求转弯与实测转弯的比值 \( g \)，然后将下一计划所有航点的横向坐标乘以 \( 1/g \) 并限制在安全范围内，补偿跟踪控制器的转弯不足</li><li>整个方法无需对控制器建模，也无需在执行阶段修改模型参数</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>NAVSIM navtrain</strong> 的人类驾驶日志进行基础 WAM 训练，以及从同一日志重建的模拟器进行慢循环数据采集</li><li>模型基于 <strong>Cosmos 3</strong>，包含 <strong>4B</strong> 和 <strong>16B</strong> 参数两个版本</li><li>慢循环两轮各训练 <strong>10k</strong> 步；4B 模型的恢复演示集包含 <strong>5,475</strong> 个样本（274 个场景），反事实事件对集包含 <strong>1,882</strong> 对（101 个场景）</li><li>论文未明确说明具体 GPU/TPU 训练硬件</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>NavSafe v0.1.0</strong> 闭环基准（280 个场景，28 类事件）和 <strong>Navhard-CL</strong> 的 Navhard-Base 集（421 个场景）上评估</li><li>主要指标包括驾驶分数（DS）、成功率（SR）、碰撞时间、舒适度、交通违规率等</li><li><strong>CLoSe-WAM (16B)</strong> 在 NavSafe 上取得 <strong>75.8</strong> 的驾驶分数，为所有对比方法中最高；<strong>CLoSe-WAM (4B)</strong> 取得 <strong>71.0</strong>，均显著超过各自基础 WAM（分别提升 <strong>27.3</strong> 和 <strong>25.7</strong> 点）</li><li>成功率从基础 4B 模型的 <strong>15.4%</strong> 提升至 <strong>55.6%</strong>，16B 模型从 <strong>28.2%</strong> 提升至 <strong>60.7%</strong></li><li>在 Navhard-CL 上，CLoSe-WAM (16B) 驾驶分数为 <strong>64.58</strong>，超过基础 WAM 的 <strong>62.16</strong>，且三项指标均为表中最高</li><li>消融实验表明：闭环恢复演示比固定离线恢复数据或仅教师驾驶样本更有效；反事实事件对只有在包含孪生场景时才显著提升事件场景得分；执行校准对多个外部规划器（LTF、DrivoR、SimWAM）也能带来提升，无需重新训练</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.05412/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">When Action History Overrides Vision: Understanding and Mitigating Late-Layer Copying in Multimodal Game Agents</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.05317/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Pass-Critic: A Phase-Semantic Critic with Online-to-Offline Memory for Deployed Vision-Language-Action Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

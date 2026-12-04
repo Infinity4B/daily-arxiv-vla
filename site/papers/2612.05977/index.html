@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Beyond Joint Generation: Learning Visual--Action Consistency in World Action Models for Cross-Embodiment Navigation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="针对世界动作模型（WAMs）在联合生成未来视觉观察与动作时存在的 视觉–动作一致性差距（VACG） 问题，提出 NaviX-WAM 框架。 现有方法主要优化单模态预测准确性，但未显式约束同一生成样本内视觉与动作描述同一物理过渡，导致导航性能受限。 论文通过预训练与后训练两个阶段的一致性学习，在多种具身导航任务上显著提升性能。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.05977">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">Beyond Joint Generation: Learning Visual--Action Consistency in World Action Models for Cross-Embodiment Navigation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.05977" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.05977" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">针对世界动作模型（WAMs）在联合生成未来视觉观察与动作时存在的 视觉–动作一致性差距（VACG） 问题，提出 NaviX-WAM 框架。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.05977.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.05977.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.05977.webp" alt="Beyond Joint Generation: Learning Visual--Action Consistency in World Action Models for Cross-Embodiment Navigation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">浙江大学（Zhejiang University, China）</p>
+        <ul class="article-facts"><li>arXiv 2612.05977</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>浙江大学</strong>（Zhejiang University, China）</li><li><strong>阿里巴巴高德地图</strong>（AMAP, Alibaba Group, China）</li><li><strong>西安交通大学</strong>（Xi’an Jiaotong University, China）</li><li>论文项目负责人为 <strong>Zedong Chu</strong> 与 <strong>Yu Zhang</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>针对世界动作模型（WAMs）在联合生成未来视觉观察与动作时存在的 <strong>视觉–动作一致性差距（VACG）</strong> 问题，提出 <strong>NaviX-WAM</strong> 框架。</li><li>现有方法主要优化单模态预测准确性，但未显式约束同一生成样本内视觉与动作描述同一物理过渡，导致导航性能受限。</li><li>论文通过预训练与后训练两个阶段的一致性学习，在多种具身导航任务上显著提升性能。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>形式化定义了 <strong>视觉–动作一致性差距（VACG）</strong>，揭示联合生成中跨模态不一致的根本局限。</li><li>提出 <strong>Transition-Consistent Anchor Conditioning (TCAC)</strong>：在预训练中通过稀疏视觉和动作锚点进行条件完成，学习共享物理过渡。</li><li>提出 <strong>Visual–Action Intra-Sample Trajectory Alignment (VISTA)</strong>：在后训练中从自由生成的视频恢复视觉轨迹，并与动作轨迹对齐，直接优化 VACG。</li><li>设计统一的<strong>交错潜在表示</strong>与文本条件导航接口，支持同一架构适配地面机器人、无人机和自动驾驶车辆。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>统一交错潜在表示</strong>：将视觉观察与航点动作交替排列在同一扩散序列中，动作帧与视觉帧对应同一时间步，通过单一扩散 Transformer 处理，无需额外动作头。</li><li><strong>TCAC</strong>：在预训练时随机揭示少量清晰的视觉和动作锚点，要求模型重建其余扩散潜在，强制跨模态推理与时间连续性。</li><li><strong>VISTA</strong>：在强化学习后训练中，利用冻结的 <strong>π³</strong> 和 <strong>MoGe-2</strong> 从生成的视频帧恢复相机轨迹，并与累积的动作轨迹在方向与形状上对齐，作为一致性奖励。</li><li>采用 <strong>EDM</strong> 目标进行扩散训练，并使用<strong>群组策略优化</strong>结合参考模型正则化更新模型参数。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的数据集包括：</li></ul>
+<p> - <strong>CityWalker</strong>（城市四足机器人点目标导航）</p>
+<p> - <strong>OpenFly</strong>（无人机指令跟随导航）</p>
+<p> - <strong>nuScenes</strong>（自动驾驶轨迹规划）</p>
+<ul><li>模型骨干为 <strong>Cosmos-Predict2-2B</strong>，参数量约 2B，使用 <strong>Wan2.1</strong> 时空 VAE 和 <strong>T5</strong> 文本编码器。</li><li>预训练（TCAC）使用 <strong>384 块 NVIDIA H20 GPU</strong>，后训练（VISTA）使用 <strong>128 块 NVIDIA H20 GPU</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>CityWalker</strong>：场景平均 MAOE 达到 <strong>9.3°</strong>，优于 SocialNav 的 10.2°，且训练数据量更少。</li><li><strong>OpenFly</strong>：在 test-unseen 上，SR 提升至 <strong>64.3%</strong>（基线 26.2%），SPL 提升至 <strong>52.4%</strong>（基线 18.0%），NE 达到 83.8m。</li><li><strong>nuScenes</strong>：在 UniAD 协议下取得最佳平均 L2 误差 <strong>0.83m</strong> 与碰撞率 <strong>0.34%</strong>；在 ST-P3 协议下获得第二佳平均结果，3 秒指标最佳。</li><li>消融实验表明，完整模型（TCAC + VISTA）在 <strong>VATE</strong>（轨迹误差）和 <strong>VADA</strong>（方向一致性）上表现最优，且对动作干预响应最强，证实了减少 VACG 的有效性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06007/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">DriveZip: Geometry- and Semantics-Guided Visual Token Compression for Driving Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.05971/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Next-WAM: Any-to-any World Action Model for Robotic Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

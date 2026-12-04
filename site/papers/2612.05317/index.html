@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pass-Critic: A Phase-Semantic Critic with Online-to-Offline Memory for Deployed Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Pass-Critic，一种相位语义 critic，用于在测试时对部署的视觉-语言-动作（VLA）策略进行动作块选择。 针对现有选择器将候选动作压缩为单标量分数导致无法区分错误语义、且判断经验未被重用的问题，提出将语义验证与经验重用相结合的闭环控制框架。 该框架在四个操作基准上验证了有效性，提升了冻结策略的成功率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.05317">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">Pass-Critic: A Phase-Semantic Critic with Online-to-Offline Memory for Deployed Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.05317" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.05317" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Pass-Critic，一种相位语义 critic，用于在测试时对部署的视觉-语言-动作（VLA）策略进行动作块选择。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Pass-Critic: A Phase-Semantic Critic with Online-to-Offline Memory for Deployed Vision-Language-Action Policies</p>
+</div></figure>
+        <p class="article-unit">Beihang University（School of Automation Science and…</p>
+        <ul class="article-facts"><li>arXiv 2612.05317</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Beihang University</strong>（School of Automation Science and Electrical Engineering; School of Biological Science and Medical Engineering）</li><li><strong>SynapX</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Pass-Critic</strong>，一种相位语义 critic，用于在测试时对部署的视觉-语言-动作（VLA）策略进行动作块选择。</li><li>针对现有选择器将候选动作压缩为单标量分数导致无法区分错误语义、且判断经验未被重用的问题，提出将语义验证与经验重用相结合的闭环控制框架。</li><li>该框架在四个操作基准上验证了有效性，提升了冻结策略的成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>相位语义 critic</strong>：将测试时动作选择从标量评分重构为相位感知的语义验证，将候选动作分类为 <strong>Progressing</strong>、<strong>Premature</strong>、<strong>Redundant</strong>、<strong>Infeasible</strong> 四类。</li><li><strong>在线到离线双记忆</strong>：将瞬态测试时判断转化为可跨事件重用的结构化经验，通过相位对齐检索逐步改进候选评估与生成。</li><li><strong>一致增益</strong>：在四个操作基准上，使用冻结的 <strong>π0.5</strong> 策略，<strong>Pass-Critic</strong> 取得了最佳整体性能，<strong>Dual Memory</strong> 进一步将顺序部署成功率提升最多 2.1 个百分点。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 LLM 为每个任务生成一个任务 DAG，并通过训练好的进度估计器推断当前前沿 \(z_t\)（已完成阶段的前驱集合）。</li><li>对每个候选动作构建 416 维特征向量，包含当前 DAG 状态、任务指令、候选条件图像摘要、动作块及其上下文、以及检索对齐块。</li><li><strong>Pass-Critic</strong> 是一个 3×256 GELU MLP，包含四个预测头：相位头（past/frontier/future）、可行性头、排名头、风险头。</li><li>仅当候选被判定为 <strong>Progressing</strong> 且通过校准的接受测试（基于排名分数与锚点分数之差）时才替换默认动作；否则根据主导失败类型触发有界恢复（最多 2 轮）。</li><li><strong>Dual Memory</strong> 包括在线缓冲区（记录每次决策及自评估结果）和离线存储（按任务合并经验），通过相位对齐检索影响 critic 输入特征和候选生成偏差。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准：<strong>RoboTwin 2.0</strong>（Rep10 个双臂任务）、<strong>LIBERO-10</strong>（10 个任务）、<strong>CALVIN</strong>（ABC→D，1200 个固定场景链）、<strong>ManiSkill3</strong>（PutOnPlateInScene25Main，含 SFT 和 RL-FT 基础策略）。</li><li>基础策略：冻结的 <strong>π0.5</strong> VLA 策略，候选数 \(K=8\)（1 个 anchor + 7 个 challengers）。</li><li>模型规模：<strong>Pass-Critic</strong> 是一个轻量级 MLP（3×256），训练时使用 CLIP 嵌入，特征维度 416；进度估计器使用轻量 MLP。</li><li>计算资源：未明确披露 GPU/TPU 细节，但采用冻结策略和轻量网络，验证计算开销小。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>RoboTwin 2.0</strong> 上，<strong>Pass-Critic</strong> 将成功率从 43.5%（贪婪解码）提升至 58.5%（+15.0 个百分点），显著优于标量选择器（V-GPS+anchor 52.5%）。</li><li>在 <strong>LIBERO-10</strong> 上，成功率从 93.0% 提升至 97.5%，接近 99.0% 的 oracle 上界。</li><li>在 <strong>CALVIN</strong> ABC→D 上，平均链长从 3.65 提升至 4.08，且在更深链位置（Len-4/5）增益更显著（+11 pp）。</li><li>在 <strong>ManiSkill3</strong> 上，SFT 基础策略从 55.0% 提升至 62.0%，RL-FT 基础从 80.0% 提升至 86.0%。</li><li><strong>Dual Memory</strong> 在 RoboTwin 顺序部署中，将已强控制器（含语义准入与校准接受）的成功率从 59.0% 进一步提升至 61.1%（95% CI [+0.4, +3.7]，McNemar p=0.0154）。</li><li>消融研究表明，四路语义判定优于标量评分（56.5% vs 49.5%）和二元相位（51.5%），相位信息比可行性信息贡献更大。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.05381/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CLoSe-WAM: Closed-Loop Self-Correction for World-Action Driving Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.05268/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CrossWAM: Imagine, Execute, Refine for Zero-Shot Cross-Embodiment Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

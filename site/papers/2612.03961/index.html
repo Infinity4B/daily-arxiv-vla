@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Denoising-Time Heterogeneity in VLA Action Generation: A Controlled Study via Step-Wise Expert Aggregation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究 VLA 动作生成 中的去噪时间异质性：不同噪声水平是否需要用不同的计算或信息源，即专家有用性是否随去噪时间变化。 提出一种受控干预方法：用固定的时间调度在速度场级别混合两个完整动作专家，保持专家容量匹配，仅改变各专家被强调的去噪阶段。 通过前向 vs 反向调度、语义锚定专家（IF/Mem/DA）和同构专家（Ori+Ori）对照，检验去噪阶段分配是否对动作生成有实质影响。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03961">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Denoising-Time Heterogeneity in VLA Action Generation: A Controlled Study via Step-Wise Expert Aggregation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03961" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03961" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究 VLA 动作生成 中的去噪时间异质性：不同噪声水平是否需要用不同的计算或信息源，即专家有用性是否随去噪时间变化。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Denoising-Time Heterogeneity in VLA Action Generation: A Controlled Study via Step-Wise Expert Aggregation</p>
+</div></figure>
+        <p class="article-unit">清华大学（Baolong Gao, Yuhan Dong）</p>
+        <ul class="article-facts"><li>arXiv 2612.03961</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong>（Baolong Gao, Yuhan Dong）</li><li><strong>同济大学</strong>（Xudong Zhang）</li><li><strong>北京师范大学</strong>（Yikai Wang，通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究 <strong>VLA 动作生成</strong> 中的<strong>去噪时间异质性</strong>：不同噪声水平是否需要用不同的计算或信息源，即专家有用性是否随去噪时间变化。</li><li>提出一种受控干预方法：用固定的时间调度在<strong>速度场级别</strong>混合两个完整动作专家，保持专家容量匹配，仅改变各专家被强调的去噪阶段。</li><li>通过前向 vs 反向调度、语义锚定专家（IF/Mem/DA）和同构专家（Ori+Ori）对照，检验去噪阶段分配是否对动作生成有实质影响。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出将<strong>逐步专家聚合</strong>作为匹配容量条件下的受控干预，用于测试 VLA 动作生成中去噪时间分配是否重要。</li><li>建立<strong>去噪时间专家风险分析</strong>：给出逐点最优混合权重的闭式解、击败常数混合的充分条件，以及阶段优势下的前向 vs 反向分离定理。</li><li>引入<strong>无路由器的去噪空间投影诊断</strong>，可视化阶段专家贡献，使感知到记忆的交接可观测，无需在部署时估计目标场。</li><li>通过语义锚定、无锚定（Ori+Ori）和跨基准对照，提供证据表明去噪阶段分配（而非仅专家数量）导致调度敏感性。</li><li>额外的 <strong>Fast-WAM</strong> 容量匹配控制显示，在总参数几乎不变的情况下，拆分专家并采用非恒定调度仍可带来一致的小幅提升。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基于<strong>流匹配</strong>（Flow Matching）框架，使用线性路径 \(x_t=(1-t)x_0+t\epsilon\) 和目标速度场 \(u_t=\epsilon-x_0\)。</li><li>将两个完整动作专家在速度场级别按时间调度混合：\(v(x,t)=w(t)v_I(x,t)+(1-w(t))v_{II}(x,t)\)，调度函数采用 S 型曲线 \(w(t;\beta)=\beta+(1-2\beta)s(t)\)，满足中心对称条件 \(w(t)+w(1-t)=1\)。</li><li>采用<strong>锚定探针</strong>（Anchored probes）注入专家模块：<strong>图像前瞻（IF）</strong>、<strong>情景记忆检索（Mem）</strong>、<strong>深度任意（DA）</strong> 等，通过 AdaRMS 风格的缩放调制归一化层，但不参与路由。</li><li>训练与推理使用同一固定调度，不学习路由器；训练损失为标准流匹配平方误差，推理时用聚合场进行数值积分。</li><li>理论部分定义逐点风险 \(\mathcal{R}_t(w)\)，导出最优权重 \(w_t^* = 1/2 + (B(t)-A(t))/(2C(t))\)，并在阶段优势假设下证明前向调度优于反向调度。</li><li><strong>Ori+Ori</strong> 控制使用两个同构专家（复制同一初始化），通过调度加权目标使同族分支在微调中功能分化，以测试无语义锚定下的调度敏感性。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>（Spatial, Object, Goal, 10 四个套件）和 <strong>CALVIN</strong>（ABC-D，零样本 D 评估，1000 次 5 指令 rollout）。</li><li>模型主干：LIBERO 使用 <strong>π₀.₅</strong> 骨干，CALVIN 使用 <strong>π₀</strong> 骨干；额外 <strong>Fast-WAM</strong> 控制使用不同骨干。</li><li>锚定专家：<strong>图像前瞻（IF）</strong>、<strong>记忆（Mem）</strong>、<strong>深度任意（DA）</strong>；Ori 表示单块策略，Ori+Ori 表示同构专家聚合。</li><li>全专家 LIBERO 实验在 <strong>8× NVIDIA A800 GPU</strong> 上微调约一天。</li><li>Fast-WAM 拆分版本参数为 <strong>1,021,311,374</strong>，单块为 <strong>1,020,886,023</strong>，差异仅 <strong>0.0417%</strong>；推理延迟约为单块的 <strong>1.85×</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：IF+Mem 前向 S 曲线（β=0.2）4 种子平均 <strong>97.64 ± 0.12</strong>，高于单块 Ori（96.82 ± 0.14）和常数混合（96.91 ± 0.13）；Ori+Ori S 曲线（97.35 ± 0.09）高于常数（96.45 ± 0.16）。</li><li><strong>CALVIN</strong>：IF+Mem 前向调度 3 运行平均 <strong>81.04 ± 0.41</strong>，比 π₀ 基线高 <strong>+4.34 pp</strong>，比反向 Mem+IF（77.89 ± 0.36）高 <strong>3.15 pp</strong>；Ori+Ori S 曲线（79.69 ± 0.33）高于常数（78.41 ± 0.27）。</li><li><strong>DA+Mem</strong>：方向性较弱，前向优势并非均匀；例如 β=0.2/0.8 前向 +0.65 pp、反向 +0.00 pp，而 β=0.1/0.9 两者均 +0.35 pp。</li><li><strong>Fast-WAM</strong>：Split-S 三种子平均 <strong>97.68 ± 0.13</strong>，比 Split-Mean（97.37 ± 0.25）和单块（97.37 ± 0.15）高 <strong>+0.32 pp</strong>，但统计显著性未建立。</li><li>低维 <strong>diffusion_policy</strong> 控制实验中，改变去噪时间混合调度在 <strong>transport_lowdim_abs</strong> 和 <strong>tool_hang_lowdim_abs</strong> 上产生可测量差异，表明效应不限于特定 VLA 实现。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.04051/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PACE: Progress Actively-internalized Conditioning Execution for Long-horizon Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03897/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Beyond Static Policies: Deployment-Time Intelligence Across the Execution Timeline of Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

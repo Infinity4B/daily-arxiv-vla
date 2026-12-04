@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Praxis-1: From Video Pretraining to Robot Control - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="Praxis-1 是一个基于 27B 参数混合专家（MoE）视频基础模型 的视觉运动策略，通过预测未来视频块与动作块来实现机器人控制。 核心问题是：如何将大规模视频预训练模型转换为可实时执行的机器人策略，同时不破坏原有视频知识。 通过对比“真实未来视频”与“模型想象未来视频”读出的动作误差，发现误差主要来自视频预测，而非动作映射，为后续投入指明了方向。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.04352">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Praxis-1: From Video Pretraining to Robot Control</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.04352" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.04352" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">Praxis-1 是一个基于 27B 参数混合专家（MoE）视频基础模型 的视觉运动策略，通过预测未来视频块与动作块来实现机器人控制。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">Praxis-1: From Video Pretraining to Robot Control</p>
+</div></figure>
+        <p class="article-unit">论文作者所属研究机构未在提供的 HTML 片段中明确列出；根据 GitHub 仓库 github.co…</p>
+        <ul class="article-facts"><li>arXiv 2612.04352</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者所属研究机构未在提供的 HTML 片段中明确列出；根据 GitHub 仓库 <code>github.com/runwayml/praxis-1-oss</code> 与发布信息，可推断为 <strong>Runway ML</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>Praxis-1 是一个基于 <strong>27B 参数混合专家（MoE）视频基础模型</strong> 的视觉运动策略，通过预测未来视频块与动作块来实现机器人控制。</li><li>核心问题是：如何将大规模视频预训练模型转换为可实时执行的机器人策略，同时不破坏原有视频知识。</li><li>通过对比“真实未来视频”与“模型想象未来视频”读出的动作误差，发现误差主要来自视频预测，而非动作映射，为后续投入指明了方向。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出了基于大规模稀疏视频主干的世界动作架构：动作专家作为第二个解码器读取主干编码器的多深度特征，且动作/姿态 token 不进入主干。</li><li>设计了将全注意力视频模型转换为 <strong>chunk-causal 世界模型</strong> 的训练与推理统一方案，支持闭环控制。</li><li>通过 <strong>oracle-versus-deployment 分析</strong> 证明视频预测是当前动作误差的主要瓶颈，而非动作读取。</li><li>在五种机器人形态上完成微调与验证，包括 DROID 单臂、YAM 双臂、两个未见过的机器人以及 SO-101 低成本臂。</li><li>提出两阶段联合采样与实时分块（RTC）策略，使单个 H100 GPU 即可实现实时控制。</li><li>优化训练吞吐，将 chunk-causal 中训练的 MFU 从 10.5% 提升到 17.8%。</li><li>开放发布四个 checkpoint 及推理、服务、仿真、微调代码，使用 Apache 2.0 许可证。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>主干采用 <strong>DDT 风格的编码器-解码器</strong>，在冻结的 Wan2.2 VAE 潜在空间中运行，并使用冻结的 Qwen3.5-2B 文本编码器。</li><li>主干共 <strong>26.9B 参数</strong>，每个 token 激活 2.8B；<strong>314M 参数的动作专家</strong>通过交叉注意力从主干编码器读取 8 个不同深度的特征。</li><li>将预训练的全注意力模型转换为 <strong>chunk-causal</strong> 模型：每个短块基于之前块的干净副本进行去噪，使用块因果掩码、逐块噪声等级和共享位置编码。</li><li>训练流程分为：大规模视频预训练 → 具身视频中训练 → 动作专家训练 → 每机器人短微调。</li><li>推理时采用 <strong>两阶段联合去噪</strong> 和实时分块（RTC），使视频预测、动作生成与机器人执行并行，避免机器人停顿。</li><li>采用 <strong>NVFP4 量化</strong> 对路由专家进行压缩，以降低单卡推理成本。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>预训练使用大规模通用视频、图像、音频数据，以及冻结的 <strong>Wan2.2 VAE</strong> 和 <strong>Qwen3.5-2B</strong> 文本编码器。</li><li>中训练具身视频混合为：<strong>48% 自我中心人类视频、37% 机器人视频、14% 通用视频</strong>。</li><li>机器人数据包含约 <strong>10k 小时带动作的机器人视频</strong>，涵盖 <strong>DROID、YAM、RT-1、SO-101、Noble Machines</strong> 等形态。</li><li>模型规模：主干 <strong>26.9B 参数（2.8B 每 token 激活）</strong>；动作专家 <strong>314M 参数</strong>；总规模约 <strong>27B</strong>。</li><li>推理服务于单个 <strong>H100 GPU</strong> 上实现约 0.14–0.18 秒返回 1.6 秒运动；发布版本包含 NVFP4 量化版本。</li><li>训练吞吐优化后的中训练 MFU 为 <strong>17.8%</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>离线指标</strong>：在 32 个 DROID 保留窗口上，使用真实未来视频读出动作的 oracle 误差为 <strong>1.14 cm</strong>，使用模型想像未来视频的部署误差为 <strong>5.71 cm</strong>，差距约 5 倍。</li><li><strong>RoboLab-120</strong>：发布时 Praxis-1（DROID 微调）在 NVIDIA RoboLab-120 排行榜上以 <strong>555/1200 个回合</strong> 成为顶级世界动作模型和顶级开源机器人基础模型。</li><li><strong>SimplerEnv</strong>：在 RT-1 数据上微调后达到 <strong>80.0%</strong>，而 FLUX 3 Action 在相同数据上为 <strong>39.7%</strong>。</li><li><strong>真实机器人</strong>：在 Franka 臂上取得 <strong>88/100 个回合成功</strong>，对比 FLUX 3 Action 的 80/100。</li><li><strong>双臂 YAM</strong>：完成日常任务（倒扣杯子、装箱、清理瓶子等），在相同站点上比前沿 LLM 智能体快约 <strong>16 倍</strong>，完成每个任务的成本约为 <strong>1/60</strong>。</li><li><strong>采样效率</strong>：DROID 和 YAM checkpoint 仅需 <strong>两个联合去噪步骤</strong>即可达到与 4、8、20 步相当或更高的闭环仿真得分。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.04358/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SomaWAM: Learning How the Body Meets the World</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.04466/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CASC: Cross-Attention Safety Critic for Failure Prediction and Mitigation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

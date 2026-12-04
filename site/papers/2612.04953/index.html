@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>System-Level Pipeline Architectures for Eliminating Inference and Data Redundancy in Autonomous Robots - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文围绕自主机器人中 视觉语言模型（VLM） 和 视觉-语言-动作模型（VLA） 的推理与数据冗余问题，从系统级角度梳理如何消除重复计算、降低执行延迟。 核心目标是：在保持可靠、及时决策的前提下，减少重复推理、复用已有中间结果、优化计算执行架构与设备间协调。 将已有方法统一为 调度（Scheduling）、复用（Reuse）、执行（Execution） 三个互补维度，并分析其设计假设、权衡和对端到端机器人性能的影响。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.04953">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">System-Level Pipeline Architectures for Eliminating Inference and Data Redundancy in Autonomous Robots</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.04953" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.04953" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文围绕自主机器人中 视觉语言模型（VLM） 和 视觉-语言-动作模型（VLA） 的推理与数据冗余问题，从系统级角度梳理如何消除重复计算、降低执行延迟。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">System-Level Pipeline Architectures for Eliminating Inference and Data Redundancy in Autonomous Robots</p>
+</div></figure>
+        <p class="article-unit">Kin Chit Chao、Shu Jui Chang、Di Wu 均隶属于 密歇根大学安娜堡分校（U…</p>
+        <ul class="article-facts"><li>arXiv 2612.04953</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Kin Chit Chao</strong>、<strong>Shu Jui Chang</strong>、<strong>Di Wu</strong> 均隶属于 <strong>密歇根大学安娜堡分校</strong>（University of Michigan, Ann Arbor, MI, United States）。</li><li>论文为系统级综述，不涉及新建实验数据集或训练新模型。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文围绕自主机器人中 <strong>视觉语言模型（VLM）</strong> 和 <strong>视觉-语言-动作模型（VLA）</strong> 的推理与数据冗余问题，从系统级角度梳理如何消除重复计算、降低执行延迟。</li><li>核心目标是：在保持可靠、及时决策的前提下，减少重复推理、复用已有中间结果、优化计算执行架构与设备间协调。</li><li>将已有方法统一为 <strong>调度（Scheduling）</strong>、<strong>复用（Reuse）</strong>、<strong>执行（Execution）</strong> 三个互补维度，并分析其设计假设、权衡和对端到端机器人性能的影响。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出一个三分类体系：按 <strong>调用信号</strong> 划分调度方法，按 <strong>保留的表示</strong> 划分复用方法，按 <strong>控制管线中改变的环节</strong> 划分执行机制。</li><li>对每一类方法进行批判性综述，将报告的效率提升与背后的假设、硬件环境、评估设置关联起来（对应论文表1、表2、表3）。</li><li>总结跨方法发现：如调度信号存在盲区、跳过推理时使用的替代行为决定可反应性、复用增益依赖场景变化速度、不同论文加速指标不可直接比较等。</li><li>提出未来方向：新鲜度感知调度、跨层级协调复用、可变延迟下的自适应执行、以及以纠错动作时间为指标的系统级评估。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>调度</strong>：决定何时调用昂贵推理；按调用信号分为时间驱动、观察驱动、动作/任务驱动、不确定性驱动，以及基于强化学习的编排策略；并区分决策机制（规则、学习估计器、学习策略）和调用目标（高层推理或完整动作策略）。</li><li><strong>复用</strong>：沿感知到动作管线按五个层次划分保留结果：输入 token、潜在特征、模型内部状态（KV cache）、推理文本、动作；同时比较复用范围（连续控制步、去噪步、跨任务检索）和失效策略（规则、学习）。</li><li><strong>执行</strong>：关注剩余计算如何组织、推理如何与动作执行重叠、工作负载如何在机器人与云/边缘设备间分配；区分异步执行、并行/投机解码、动作分块交接和跨设备更新等问题。</li><li>典型系统示例：<strong>HiRT</strong> 采用快慢双系统与缓存特征，<strong>REIS</strong> 结合视觉变化门控、KV 缓存和验证级联，<strong>Fast ECoT</strong> 缓存链式思考并并行生成剩余字段。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>综述涉及的评测基准包括 <strong>LIBERO</strong>、<strong>ALFRED</strong>、<strong>SimplerEnv</strong>、<strong>SO-101</strong>、<strong>VLABench</strong>、<strong>Bridge V2</strong> 以及多类真实机器人操作任务。</li><li>提到的模型包括 <strong>OpenVLA</strong>、<strong>OpenVLA-OFT</strong>、<strong>ECoT</strong>、<strong>CogACT</strong>、<strong>π0</strong>、<strong>π0.5</strong> 等 VLA/扩散动作模型；其中 <strong>OpenVLA</strong> 在 bfloat16 精度下约需 <strong>15 GB GPU 内存</strong>，在桌面 <strong>RTX 4090</strong> 上运行频率约 <strong>6 Hz</strong>；嵌入式平台 <strong>Jetson Orin NX</strong> 共享 CPU/GPU 内存仅 <strong>8–16 GB</strong>。</li><li>单次 <strong>ECoT</strong> 决策可能耗时约 <strong>5 s</strong>，而 <strong>OpenVLA</strong> 无推理时不到 <strong>200 ms</strong>；综述未提供统一训练资源，且引用的效率数字来自不同硬件与实现设置，不可直接横向比较。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>主要评估指标：任务成功率/集精度、控制频率、推理延迟、加速比（GPU 延迟、墙钟、FLOPs、端到端速度）、模型调用次数、任务完成时间等；论文强调指标单位不一致导致跨论文比较困难。</li><li>调度典型结果：<strong>HiRT</strong> 降低 <strong>58%</strong> 推理延迟并将动态任务成功率从 48% 提升到 <strong>75%</strong>；<strong>REIS</strong> 在 <strong>ALFRED</strong> 上取得 <strong>15.58×</strong> 执行加速，但集精度从 55.4% 降至 51.2%；<strong>TUD</strong> 在 <strong>SO-101</strong> 上成功率从 46.7% 提升到 <strong>83.3%</strong>，同时减少约 <strong>75%</strong> 通才调用。</li><li>复用典型结果：<strong>Fast ECoT</strong> 将每步延迟从约 5.0 s 降至 <strong>2.2 s</strong>（异步更新可到 0.69 s），<strong>LIBERO</strong> 成功率从 73.3% 升至 <strong>80.0%</strong>；<strong>ActionCache</strong> 在 <strong>VLABench</strong> 上将动作解码器最高加速 <strong>10.44×</strong>；<strong>DySta</strong> 报告 <strong>SimplerEnv</strong> <strong>2.26×</strong>、<strong>LIBERO</strong> <strong>1.70×</strong> 加速。</li><li>跨方法发现：未受控的复用会显著降低性能（如 Fast ECoT 永不刷新推理时成功率跌至 <strong>35%</strong>）；场景变化快的阶段复用收益最小；大多数方法单层使用，很少报告缓存内存占用（<strong>AMS</strong> 报告单步可产生数百 MB 缓存）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.05002/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Lower Cost, Better Actions: ManipISA for Open-Weight Robot Agents</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.04922/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Coarse-to-Refine: Trajectory Self-Refinement in Single Autoregressive Pass for Driving VLA</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

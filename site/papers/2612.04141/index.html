@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Look Back, Look Ahead, Act Now: Bridging World Prediction and Robot Action - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 GateWAM，一个面向机器人操作的置信度门控世界-动作框架，旨在弥合“理解当前世界”与“推理未来变化”之间的差距。 针对现有世界-动作模型依赖昂贵视频生成且未来预测可能误导动作的问题，GateWAM 通过预测多个紧凑的未来阶段目标假设，并利用可靠性门控机制动态选择是否采用未来引导，从而实现目标导向的机器人操作。 该框架统一整合过去观察、当前感知和预测的未来目标，使 VLA 策略能够同时考虑时间上下文和任务进展。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.04141">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Look Back, Look Ahead, Act Now: Bridging World Prediction and Robot Action</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.04141" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.04141" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 GateWAM，一个面向机器人操作的置信度门控世界-动作框架，旨在弥合“理解当前世界”与“推理未来变化”之间的差距。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Look Back, Look Ahead, Act Now: Bridging World Prediction and Robot Action</p>
+</div></figure>
+        <p class="article-unit">论文作者 Zuoxu Wang、Davood Soleymanzadeh、Minghui Zheng、…</p>
+        <ul class="article-facts"><li>arXiv 2612.04141</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者 <strong>Zuoxu Wang</strong>、<strong>Davood Soleymanzadeh</strong>、<strong>Minghui Zheng</strong>、<strong>Xiao Liang</strong> 均隶属于 <strong>Texas A&amp;M University</strong>（通信作者 Xiao Liang，邮箱 xliang@tamu.edu）。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>GateWAM</strong>，一个面向机器人操作的置信度门控世界-动作框架，旨在弥合“理解当前世界”与“推理未来变化”之间的差距。</li><li>针对现有世界-动作模型依赖昂贵视频生成且未来预测可能误导动作的问题，GateWAM 通过预测多个紧凑的未来阶段目标假设，并利用可靠性门控机制动态选择是否采用未来引导，从而实现目标导向的机器人操作。</li><li>该框架统一整合过去观察、当前感知和预测的未来目标，使 VLA 策略能够同时考虑时间上下文和任务进展。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>紧凑多未来预测</strong>：提出 <strong>Multi-Future Prediction (MFP)</strong> 模块，预测多个紧凑的潜在未来阶段目标表示，避免生成密集视频，并捕获多种有效解决方案。</li><li><strong>统一的过去-现在-未来条件化</strong>：设计 <strong>阶段条件未来融合（SCFF）</strong> 和 <strong>过去-现在-未来联合注意力（PPF）</strong>，将历史关键帧、当前观察和选定的未来目标无缝集成到动作生成中。</li><li><strong>可靠性感知动作选择</strong>：开发 <strong>GateNet</strong>，利用预测分散度、跨视图几何一致性和策略上下文，在“未来条件动作”和“无未来引导动作”之间做出可靠抉择，避免不可靠预测的负面影响。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>GateWAM 建立在记忆增强的 <strong>BridgeVLA</strong> 架构之上，保留其冻结的 <strong>PaliGemma</strong> 骨干网络和关键帧记忆。</li><li>首先使用轻量级条件头估计当前操作阶段和目标，随后 <strong>MFP</strong> 生成 K=4 个候选未来潜码，并通过冻结解码器重构为视觉特征空间中的未来特征。</li><li>通过 <strong>SCFF</strong> 根据阶段概率调制未来特征，然后在粗粒度阶段利用 <strong>PPF 注意力</strong> 融合当前、历史和未来特征，生成多视图平移热图。</li><li>使用跨视图几何一致性准则（最小重投影误差）选择最一致的未来假设，并借助 <strong>GateNet</strong> 基于预测分散度、一致性指标和策略上下文判断是否采用未来条件分支。</li><li>最终细粒度阶段细化选定分支的预测，输出平移、旋转、夹爪状态和碰撞等完整机器人动作。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的数据集包括 <strong>18 个 RLBench 仿真操作任务</strong>、<strong>GemBench</strong> 和 <strong>COLOSSEUM</strong> 基准。</li><li>模型基于 <strong>BridgeVLA</strong> 和 <strong>PaliGemma</strong> 预训练骨干（具体参数量未明确说明）。</li><li>训练资源方面，论文未明确提及 GPU 类型或数量。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>RLBench</strong> 仿真环境（18 个任务）、<strong>GemBench</strong>、<strong>COLOSSEUM</strong> 以及真实机器人平台（三种操作任务）。</li><li>主要评估指标：任务成功率（Success Rate, %）和平均排名。</li><li>关键实验结果：在 18 个 RLBench 任务上，<strong>GateWAM (MFP K=4 + Gate)</strong> 平均成功率为 <strong>94.67%</strong>，显著高于 Goal OFF 的 91.44%，接近 Oracle 未来目标的 95.19%；在 GemBench 上为 <strong>52.68%</strong>，COLOSSEUM 上为 <strong>66.2%</strong>；真实机器人实验验证了框架的实用性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.04174/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Fast and Adaptive Visual Memory for Video and World Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.04110/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SpatioSight: From Motion Intent to Spatially Informed Flight Actions for Aerial Vision-Language Navigation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

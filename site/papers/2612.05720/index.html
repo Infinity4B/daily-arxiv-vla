@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ARISE: Understanding Failure Modes and Improving the Performance of RLT in Practice - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对基于强化学习令牌（RLT）的视觉-语言-动作（VLA）模型在线微调方法，系统分析了其实践中的失败模式 发现公开实现 RLInf-RLT 在精度操作任务上可能出现训练崩溃，包括 Critic hacking 和 failed capability inheritance 两类问题 提出 ARISE 训练配方，通过五项技术防止失败并超越 RLInf-RLT 的性能" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.05720">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">ARISE: Understanding Failure Modes and Improving the Performance of RLT in Practice</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.05720" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.05720" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对基于强化学习令牌（RLT）的视觉-语言-动作（VLA）模型在线微调方法，系统分析了其实践中的失败模式</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.05720.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.05720.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.05720.webp" alt="ARISE: Understanding Failure Modes and Improving the Performance of RLT in Practice 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者来自 Dobot Robotics、Zhejiang University、Osaka Unive…</p>
+        <ul class="article-facts"><li>arXiv 2612.05720</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者来自 <strong>Dobot Robotics</strong>、<strong>Zhejiang University</strong>、<strong>Osaka University</strong> 以及 <strong>Independent Researcher</strong></li><li>通讯作者为 <strong>Guanwu Li</strong>（lixi@dobot-robots.com）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对基于强化学习令牌（<strong>RLT</strong>）的视觉-语言-动作（<strong>VLA</strong>）模型在线微调方法，系统分析了其实践中的失败模式</li><li>发现公开实现 <strong>RLInf-RLT</strong> 在精度操作任务上可能出现训练崩溃，包括 <strong>Critic hacking</strong> 和 <strong>failed capability inheritance</strong> 两类问题</li><li>提出 <strong>ARISE</strong> 训练配方，通过五项技术防止失败并超越 RLInf-RLT 的性能</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别并分析了 RLT 在新任务上的两种关键失败模式：<strong>Critic hacking</strong>（价值函数被 Actor 操纵而爆炸）和 <strong>failed capability inheritance</strong>（轻量 Actor 无法重建 VLA 的完整能力）</li><li>提出 <strong>ARISE</strong>（Anchored Residual Improvement from Successful Experience）训练配方，包含 <strong>Split-Path Clipping</strong>、<strong>Critic LayerNorm</strong>、<strong>Residual Actor</strong>、<strong>Success Anchors</strong> 和 <strong>Chunk-Level gSDE</strong> 五项技术</li><li>在三个精度操作基准上验证：<strong>Letter Ensemble</strong> 仅需 560 个在线 episode 达到 78% 成功率（RLInf-RLT 需 1,200 个且需 LayerNorm 稳定，否则崩溃为 0%）；<strong>Build Tower</strong> 达到 74% 而 RLInf-RLT 保持 0%（尽管冻结 VLA 基线为 60%）</li><li>实现基于 RLInf-RLT 并开源</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Split-Path Clipping</strong>：分离 Q 值和行为克隆（BC）损失的裁剪路径，始终从合法动作学习，在越界时保留 BC 梯度回传</li><li><strong>Critic LayerNorm</strong>：在 Critic 网络每个隐藏层线性变换后、ReLU 前插入 LayerNorm，防止 Q 值爆炸和梯度失衡</li><li><strong>Residual Actor</strong>：采用残差结构，Actor 学习对 VLA 参考动作的有界修正（通过 <code>tanh</code> 和缩放因子 δ），动作复制由跳连接完成；输出层零初始化使初始策略等价于 VLA</li><li><strong>Success Anchors</strong>：BC 目标根据 episode 结果选择——成功 episode 使用实际执行动作，失败 episode 回退到 VLA 参考动作，使探索保持在成功经验附近</li><li><strong>Chunk-Level gSDE</strong>：将 gSDE 状态依赖噪声的周期从单步改为每 n 个动作块，在长时程任务中保持协调查前缓解步级噪声的累积漂移</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准环境：<strong>ManiSkill Side Peg Insertion</strong>（临界阶段）、<strong>Letter Ensemble</strong>（RoboFineMani@CoRL 2026，临界阶段）、<strong>RoboDojo Build Tower</strong>（完整 episode，1,050 步时域）</li><li>基础 VLA 模型：基于 <strong>π0.5</strong> 的行为克隆模型（BC5000 及微调版本）和 <strong>WALL-OSS-1.0-lite</strong></li><li>新增模块为轻量 MLP Actor 和 Critic（具体参数量未在原文给出）</li><li>训练预算：Letter Ensemble 每轮 16 episodes 共 100 轮；Build Tower 每轮 64 episodes 共 20 轮；未提及具体 GPU/TPU 资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：三个仿真基准上的封闭环节测试成功率，测试时禁用探索噪声，使用固定测试集（Peg 100 starts，Letter 100 starts，Build Tower 50 layouts）</li><li>主要指标：测试成功率、归一化面积下曲线（nAUC）</li><li>关键结果：</li></ul>
+<p> - <strong>Side Peg Insertion</strong>：冻结 VLA 86%，RLInf-RLT 89%→97%，ARISE 92%→99%</p>
+<p> - <strong>Letter Ensemble</strong>：冻结 VLA 28%，RLInf-RLT 0%（Critic hacking 崩溃），ARISE 35%→86%</p>
+<p> - <strong>Build Tower</strong>：冻结 VLA 60%，RLInf-RLT 0%，ARISE 66%→74%</p>
+<p> - 消融实验显示 <strong>Critic LayerNorm</strong> 是避免崩溃的关键，<strong>Residual Actor</strong> 带来约 1.5 倍样本效率提升，<strong>Success Anchors</strong> 进一步将 78% 成功率所需的 episode 数从 1,200 降至 560</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.05733/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Think Less, Act Better: Adaptive Reasoning for Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.05699/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">What Transfers to Action: Linking VLM Capabilities to VLA Performance</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Look or Wait: Dispersion-Gated Sensor Acquisition for Driving Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究驾驶视觉-语言-动作（VLA）模型在传感器输入不足时能否通过自身采样分歧（dispersion）判断何时需要获取更多信息 核心问题：VLA 模型无论传感器信息是否足够都会输出轨迹，缺少原生信号提示输入不足，导致部署时要么全预算浪费、要么无预算盲目 在 10B 驾驶 VLA（Alpamayo 1.5）上，通过限制为前向摄像头并模拟恢复传感器，证明同一统计量可以定价何时看（look）、何时等待（wait）以及获取哪个传感器" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.04672">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Look or Wait: Dispersion-Gated Sensor Acquisition for Driving Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.04672" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.04672" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究驾驶视觉-语言-动作（VLA）模型在传感器输入不足时能否通过自身采样分歧（dispersion）判断何时需要获取更多信息</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Look or Wait: Dispersion-Gated Sensor Acquisition for Driving Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">作者来自 Clemson University（美国克莱姆森大学）</p>
+        <ul class="article-facts"><li>arXiv 2612.04672</li><li>6 节精读</li><li>约 12 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者来自 <strong>Clemson University</strong>（美国克莱姆森大学）</li><li>具体单位包括：<strong>Department of Automotive Engineering</strong>（汽车工程系）和 <strong>School of Computing</strong>（计算学院）</li><li>通讯作者：<strong>Cigdem Kokenoz</strong>（汽车工程系，ckokeno@clemson.edu）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究驾驶视觉-语言-动作（VLA）模型在传感器输入不足时能否通过自身采样分歧（<strong>dispersion</strong>）判断何时需要获取更多信息</li><li>核心问题：VLA 模型无论传感器信息是否足够都会输出轨迹，缺少原生信号提示输入不足，导致部署时要么全预算浪费、要么无预算盲目</li><li>在 10B 驾驶 VLA（<strong>Alpamayo 1.5</strong>）上，通过限制为前向摄像头并模拟恢复传感器，证明同一统计量可以定价<strong>何时看（look）</strong>、<strong>何时等待（wait）</strong>以及<strong>获取哪个传感器</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>split-half dispersion 测量协议</strong>：用一半样本计算 dispersion，用另一半样本计算 committed plan，避免预测器与结果共享样本，从而判断 VLA 是否知道何时需要更多信息</li><li>证明 <strong>dispersion 能预测自身误差</strong>（rho=+0.33）并定位传感器获取价值（摄像头增益随 dispersion 四分位从 +0.58m 升至 +1.49m）；校准阈值可迁移，开启 30% 帧捕获 43% 收益；同一统计量驱动 deferral，关闭 43% 的 oracle risk-coverage gap</li><li>通过摄像头剂量反应发现需要<strong>看得更远而非更宽</strong>：一个 tele 摄像头关闭 86% 的 late-horizon gap，两个 side cameras 仅关闭 34%，且三个摄像头可能比两个更差</li><li>控制实验证明<strong>语言指令（“ask”）作为获取通道失败</strong>：半盲模型从不因指令受益；plain-format 文本仅作为条件提示，错误指令与正确指令帮助相同；仅训练格式下内容才到达有视力模型</li><li>对 <strong>best-of-K 评分进行顺序统计审计</strong>：匹配样本 spread 的噪声模型可解释 92–97% 的 best-of-K 差距，证明“好样本存在”主要是顺序统计而非信息；建议部署场景应评分 committed plan</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>Alpamayo 1.5</strong>（10B 驾驶 VLA，8.2B 推理 VLM + 轨迹专家），输入为四摄像头×四帧 + 1.5 秒 ego history，输出 6.4 秒轨迹；采样 K=16 轨迹，分割为两半，从一半计算 dispersion（3秒处端点平均配对距离），从另一半计算 committed plan（均值轨迹）</li><li>模拟传感器获取：设置 <strong>1-cam</strong>（仅前广角摄像头，作为降级策略）和 <strong>4-cam</strong>（全四摄像头）条件，以及中间配置（1-cam+tele、1-cam+两侧摄像头），以测量摄像头增益（ADE 差）</li><li>统计方法：clip-clustered bootstrap 置信区间、Spearman 相关（含控制 ego speed 的 rank-partial 变体）、阈值在 half clips 上校准并在另一半评估</li><li><strong>部署配方</strong>：在廉价 rig 上每决策时刻采 m=2 个额外样本，计算 dispersion；若 disp &gt; 阈值（如 25% 预算下 tau_2=2.34m），则 look（开启 tele 或全 rig）；若无法获取则 wait（延迟、减速或切换）；否则提交均值计划</li><li>语言实验设计：在 committed turns 和 pre-turn 时刻，用无/正确/错误路线指令，在两种传感器条件、两种提示格式（plain sentences 与训练导航格式）下测试 signed compliance 和 error gap</li><li>顺序统计审计：为每帧拟合匹配自身样本 spread 的高斯噪声模型，重放 best-of-K 计算以估计顺序统计贡献；并检验真实多模态性（每轴分裂测试 + Monte-Carlo null）</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>PhysicalAI-AV validation clips</strong>：Alpamayo 1.5 原生数据集，从 ego-motion 日志挖掘决策时刻，保留 768 帧（179 个 clips），分层为 turning 268、pre-turn 150、mild-curve 100、straight 250</li><li><strong>NAVSIM navtest</strong>：用于 DiffusionDrive 复制的数据，790 个场景（131 个 logs），分层为 commanded turns、unannounced turns 和 straight driving</li><li>模型：<strong>Alpamayo 1.5</strong>（10B 参数）和 <strong>DiffusionDrive</strong>（截断扩散规划器，20 anchor modes，输入三个拼接前置摄像头和 LiDAR）</li><li>推理成本：K=16 采样约 9.5 秒（full rig 单次约 1.4 秒）；+tele 配置单次 5.4 秒；论文提到所有样本已归档，分析无需 GPU 即可重跑</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>使用原生数据上的模拟传感器恢复进行评估，所有置信区间为 clip-clustered（DiffusionDrive 为 log-clustered），主要指标为 committed plan 的 ADE（1–3s 和 4–6s 窗口）</li><li>恢复全部摄像头带来 <strong>+1.01m</strong>（1–3s）和 <strong>+5.60m</strong>（4–6s）的每帧增益；增益集中于转弯（+2.06m）而非直行（+0.34m）；pre-turn 帧在 late window 恢复 +2.99m</li><li>dispersion 与自身误差的相关为 <strong>rho=+0.33</strong>（控制速度后 +0.35），与摄像头增益相关 <strong>rho=+0.26</strong>；预测增益从最低四分位的 +0.58m 升至最高四分位的 +1.49m</li><li>可迁移阈值（25% 预算，tau=2.13m）在未见帧上开启 30% 帧，捕获 43% 收益，被标记帧增益 +1.55m vs 未标记 +0.89m；m=2 阈值 tau=2.34m 标记 29% 帧，捕获 37% 收益</li><li>deferral 结果：按 dispersion 排名延迟最高风险帧，关闭随机到 oracle risk-coverage 差距的 <strong>43%</strong>（速度仅 4%，token entropy 14%）</li><li>摄像头剂量反应：tele 摄像头关闭 late-horizon gap 的 <strong>86%</strong>，两侧摄像头关闭 34%，且三摄像头 rig 比两摄像头更差（误差非单调）</li><li>语言实验：半盲模型在正确指令下 late window 仅改善 +0.11m（相机恢复 +2.99m）；plain-format 正确指令 +0.46m，错误指令 +0.41m；训练格式下正确指令 signed pull +0.87m，错误 -0.21m，内容信号存在</li><li>best-of-K 审计：1-cam 下匹配 null 解释 92% 的 best-of-8 gap，4-cam 下解释 96%；DiffusionDrive 上解释 97%；多模态帧仅 5–7%，oracle 模式选择仅恢复 best-of-16 gap 的 ≤4%</li><li>DiffusionDrive 复制：LiDAR 恢复增益 +0.22m（3–4s 为 +0.44m），侧面 crop 恢复无效；采样 dispersion 与增益相关 <strong>rho=+0.29</strong>，优于预注册的 mode spread（-0.04）和置信熵（+0.12）；top-25% 预算捕获 68% 收益，阈值迁移标记 26% 场景并捕获 78% 增益，两样本 probe 已提供几乎完整信号（rho_gain=+0.26）</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.04796/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Repair2Skill: A Vision-Language-Action Framework for Robotic Furniture Repair</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.04359/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">WAMderer: Spatially Grounded World-Action Model for Coherent Traversals</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

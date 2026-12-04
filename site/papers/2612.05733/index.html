@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Think Less, Act Better: Adaptive Reasoning for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 AWARE（Action-aWare Adaptive Reasoning for Embodied control），一种离线方法，使视觉-语言-动作（VLA）策略学会在每个控制步何时推理、推理什么、推理多少。 解决现有具身链式思维（CoT）策略在每一步生成完整长推理痕迹，导致推理延迟高、且推理内容不随状态变化的问题。 从完整推理策略出发，利用其自身的动作预测识别紧凑、动作相关的推理痕迹，并通过自蒸馏回训，在保持动作行为的同时减少显式推理。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.05733">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">Think Less, Act Better: Adaptive Reasoning for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.05733" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.05733" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 AWARE（Action-aWare Adaptive Reasoning for Embodied control），一种离线方法，使视觉-语言-动作（VLA）策略学会在每个控制步何时推理、推理什么、推理多少。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.05733.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.05733.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.05733.webp" alt="Think Less, Act Better: Adaptive Reasoning for Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Microsoft</p>
+        <ul class="article-facts"><li>arXiv 2612.05733</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Microsoft</strong></li><li><strong>ETH Zürich</strong></li><li><strong>Georgia Institute of Technology</strong></li><li><strong>INSAIT</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>AWARE</strong>（Action-aWare Adaptive Reasoning for Embodied control），一种离线方法，使视觉-语言-动作（VLA）策略学会在每个控制步<strong>何时推理、推理什么、推理多少</strong>。</li><li>解决现有具身链式思维（CoT）策略在每一步生成完整长推理痕迹，导致推理延迟高、且推理内容不随状态变化的问题。</li><li>从完整推理策略出发，利用其自身的动作预测识别紧凑、动作相关的推理痕迹，并通过自蒸馏回训，在保持动作行为的同时减少显式推理。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>动作感知的推理选择</strong>：以动作预测误差作为任务相关信号，自动为每个状态选择对当前动作最有用的推理原语子集。</li><li>提出<strong>一致性蒸馏（Consistency Distillation）</strong>：将选中的短推理痕迹蒸馏回原策略，在动作 token 分布和隐藏状态上对齐教师，保持完整推理的动作行为。</li><li>在仿真和真实机器人上证明 <strong>AWARE</strong> 能减少推理原语：仿真最多 30%，真实 WidowX 机器人减少 40.85%，同时任务成功率与完整推理相当。</li><li>通过<strong>因果干预</strong>证明学习到的推理选择直接影响控制：将正确推理用于错误操作阶段会使任务成功率从 88% 降至 46%。</li><li>发现<strong>状态依赖的推理模式</strong>：不同操作阶段（接近、抓取、搬运、对准、释放）会系统性地保留或跳过不同推理原语。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>以具有完整具身推理的 VLA 为起点，数据集包含观测、演示动作和完整推理痕迹（由多个语义推理原语组成）。</li><li>对每个样本构造候选掩码，保留不同推理原语子集；冻结的完整推理策略基于每个候选痕迹解码动作，并计算与演示动作的 L1 动作误差。</li><li>选择动作误差最小的候选；若误差并列，优先选择更短的痕迹（<strong>动作优先、长度破平</strong>），得到状态依赖的推理目标。</li><li>用一致性蒸馏训练学生模型：监督选中推理痕迹和真实动作，同时在动作 token 上使用 KL 散度对齐教师（完整推理）的分布，并对齐动作 token 的隐藏状态。</li><li>被省略的推理原语保留原语边界并替换为单个 skip token；推理和动作仍以单个自回归策略调用生成，无需外部路由或在线搜索。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO-90</strong>：90 个语言条件操作任务，Franka Panda 机器人，使用 <strong>MiniVLA（Qwen2.5-0.5B + DINOv2/SigLIP）</strong>，7 个推理原语。</li><li><strong>LIBERO-PRO</strong>：在 LIBERO-90 基础上引入物体、环境和位置扰动，用于分布转移评估。</li><li><strong>RoboCasa</strong>：Kinova Jaco 机器人，两个 pick-and-place 任务，使用 <strong>MiniVLA（Qwen2.5-0.5B）</strong>，3 个推理原语（物体包围框、夹爪路径、下一动作）。</li><li><strong>真实机器人 WidowX</strong>：使用 <strong>OpenVLA-ECoT（Llama-2 7B + DINOv2/SigLIP）</strong>，ECoT 七原语推理格式，四个 pick-and-place 任务。</li><li>训练资源：大多数策略在 <strong>NVIDIA GH200</strong> 上训练；LIBERO-90 action-only 策略使用 <strong>NVIDIA H100</strong>；固定掩码策略使用 <strong>AMD MI325X</strong>；真实机器人推理在 <strong>NVIDIA H200 TensorRT-LLM</strong> 上运行。</li><li>模型规模：MiniVLA 约 <strong>0.5B</strong> 参数；OpenVLA-ECoT 约 <strong>7B</strong> 参数。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>LIBERO-90</strong> 上，AWARE 成功率 <strong>88.2%</strong>，与完整推理 <strong>87.6%</strong> 相当；推理原语跳过率 <strong>11.7%</strong>，推理 token 从 229 降至 192（减少 16.2%），推理解码延迟减少 <strong>87 ms</strong>。</li><li>在 <strong>RoboCasa</strong> 上，AWARE 成功率 <strong>32.0%</strong>，高于完整推理 <strong>28.5%</strong>，远高于无推理 <strong>11.5%</strong>；推理原语跳过率 <strong>29.8%</strong>，推理 token 从 108 降至 76.3（减少 29.4%），解码延迟减少 <strong>73 ms</strong>。</li><li>在 <strong>LIBERO-PRO</strong> 分布转移下，AWARE 在物体、环境和位置扰动任务上分别达到 <strong>72.5%、47.7%、22.6%</strong>，与完整推理（68.6%、48.3%、19.7%）相当或更好。</li><li>在 <strong>真实 WidowX</strong> 机器人上，AWARE 与完整推理 OpenVLA-ECoT 成功率相当，推理原语跳过率 <strong>40.85%</strong>，总输出 token 减少 <strong>18.5%</strong>，推理解码延迟减少 <strong>239 ms/次</strong>。</li><li>因果干预实验：在 LIBERO-90 上替换为其他状态的推理痕迹使成功率从 <strong>88.0%</strong> 最多下降 <strong>41.8 个百分点</strong>；在 RoboCasa 上最多下降 <strong>22.2 个百分点</strong>；对高频原语的扰动比对低频原语扰动造成更大的成功下降。</li><li>固定掩码对比：在未见指令的 WidowX 任务上，AWARE 在 12 次中 10 次成功抓取，固定掩码策略仅 4 次；任务进度 <strong>45.8% vs 25.0%</strong>，表明自适应推理优于同预算的固定推理子集。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.05789/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Learning Task Completion: Unified Training for VLA and Egocentric Video</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.05720/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ARISE: Understanding Failure Modes and Improving the Performance of RLT in Practice</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

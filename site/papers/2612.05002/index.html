@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Lower Cost, Better Actions: ManipISA for Open-Weight Robot Agents - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ManipISA，一个面向开放权重机器人代理的交互式代码执行框架，旨在降低每次成功操作的成本（CPS）并提升性能。 核心问题：现有基于前沿专有模型的机器人使用代理（RUA）推理成本高昂，而低成本的开放权重模型通常直接控制性能不足；如何通过系统分层设计让低成本 LLM 也能实现具有竞争力的机器人操作。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.05002">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">Lower Cost, Better Actions: ManipISA for Open-Weight Robot Agents</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.05002" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.05002" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ManipISA，一个面向开放权重机器人代理的交互式代码执行框架，旨在降低每次成功操作的成本（CPS）并提升性能。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Lower Cost, Better Actions: ManipISA for Open-Weight Robot Agents</p>
+</div></figure>
+        <p class="article-unit">湖南大学（Hunan University）</p>
+        <ul class="article-facts"><li>arXiv 2612.05002</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>湖南大学</strong>（Hunan University）</li><li><strong>南洋理工大学</strong>（Nanyang Technological University）</li><li><strong>中国科学技术大学</strong>（University of Science and Technology of China）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ManipISA</strong>，一个面向开放权重机器人代理的交互式代码执行框架，旨在降低每次成功操作的成本（CPS）并提升性能。</li><li>核心问题：现有基于前沿专有模型的机器人使用代理（RUA）推理成本高昂，而低成本的开放权重模型通常直接控制性能不足；如何通过系统分层设计让低成本 LLM 也能实现具有竞争力的机器人操作。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>ISA 风格的规划器-运行时契约</strong>，将高层任务规划与低层运动执行分离，通过具有显式位置和方向语义的几何动作指令连接两者。</li><li>开发 <strong>目标保持执行运行时</strong>，负责运动求解、跟踪偏差监控和基于测量状态的到达验证，且所有数值过程<strong>无需额外 LLM 调用</strong>。</li><li>在三个仿真基准上实现低 CPS 且具有竞争力的操作性能，<strong>DeepSeek Flash</strong> 规划器在 <strong>RoboDojo</strong> 上达到 32.65% 成功率和 <strong>$0.4592 CPS</strong>。</li><li>证明该指令接口同时支持前沿规划器：<strong>GPT-6 Astra</strong> 作为规划器时可达到 57.14% 成功率和 Score 61.31。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>ManipISA</strong> 提供统一指令执行接口，将动作的几何含义、执行约束和返回结果绑定，灵感来自计算机指令集架构（ISA）的分层抽象。</li><li>动作指令提供 <code>move_to</code>（直接位姿）和 <code>move_points</code>（有序三点）两种接口，支持欧拉角或三点定义目标位姿，并通过逆运动学求解保持目标位姿。</li><li>运行时包含 <strong>目标保持</strong>（求解时不允许翻转夹爪方向或替换邻近位姿）、<strong>跟踪偏差响应</strong>（检测关节跟踪偏差并停止执行返回重规划状态）、<strong>基于测量状态的到达验证</strong>（位置误差 ≤5mm，姿态误差 ≤5°）。</li><li>每个代码单元最多执行一个改变状态的机器人原语，执行后自动返回新图像和状态反馈，形成闭环重规划。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集/基准：<strong>RoboDojo</strong>（42 个任务，覆盖泛化、精度、长程、记忆、开放指令五个维度）、<strong>RoboTwin 2.0</strong>（50 任务 Clean 设置）、<strong>RoboCasa365</strong>。</li><li>模型规模与参数量：论文未明确披露参数量；使用的 LLM 包括 <strong>DeepSeek Flash</strong>、<strong>GPT-6 Astra</strong>、<strong>Claude Fable 5.2</strong>、<strong>Qwen3.8-Flash-Next</strong>，推理设置分别为 high 或 xhigh 推理努力。</li><li>训练资源：本文不涉及模型训练，仅使用现成 LLM 作为规划器进行推理评估；感知模块使用 <strong>SAM 3</strong> 进行分割。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：三个仿真基准；RoboDojo 主评估覆盖 42 个任务 × 10 个随机种子，共 420 次评估（部分因通信中断重新运行）。</li><li>主要指标：<strong>成功率 (SR)</strong>、<strong>RoboDojo 进度分数 (Score 0-100)</strong>、<strong>每成功一次的成本 (CPS)</strong>，CPS 为所有尝试的 token API 总成本除以成功次数。</li><li>关键结果：</li></ul>
+<p> - <strong>ManipISA + DeepSeek Flash/high</strong> 在 RoboDojo 达到 <strong>32.65% 成功率、Score 39.18、CPS $0.4592</strong>，超过 GPT-6 Astra RoboProbe 基线（22.48%, 28.97）和 DeepSeek 自身 RoboProbe 基线（1.92%, 2.99）。</p>
+<p> - <strong>ManipISA + GPT-6 Astra</strong> 达到 57.14% 成功率、Score 61.31、CPS $17.8981（对比直接控制基线估计 CPS $110.83）。</p>
+<p> - <strong>ManipISA + DeepSeek Flash</strong> 在 RoboTwin 2.0 上达到 50.00% 成功率、CPS $0.3431；在 RoboCasa365 上达到 9.68% 成功率、CPS $0.6042。</p>
+<p> - 消融实验表明移除感知（SAM）、跟踪停止、自动反馈等组件均降低成功率并增加 CPS，验证了各机制对成本效率的贡献。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.05027/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PEACH: Grasping Fast, Accelerating Objects with a VLA and High-Speed Vision</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.04953/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">System-Level Pipeline Architectures for Eliminating Inference and Data Redundancy in Autonomous Robots</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

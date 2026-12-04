@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DuAG: Dual-Path Hopfield Attention Guidance for Flow-Based Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 DuAG（Dual-Path Hopfield Attention Guidance），一种面向流式视觉-语言-动作（VLA）策略的无训练双路径注意力引导方法 解决现有流式 VLA 策略在指令、机器人状态、观测变化下采样敏感、易产生次优动作的问题；现有推理时引导（如 ACG）需额外策略评估，图像生成中的注意力引导不能直接照搬 基于现代 Hopfield 检索理论分析 VLA 注意力，发现文本交叉注意力应锐化而非稀疏化，自注意力反对称分量应衰减但保留，据此设计一体化的双路径引导" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.03855">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">DuAG: Dual-Path Hopfield Attention Guidance for Flow-Based Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.03855" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.03855" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 DuAG（Dual-Path Hopfield Attention Guidance），一种面向流式视觉-语言-动作（VLA）策略的无训练双路径注意力引导方法</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">DuAG: Dual-Path Hopfield Attention Guidance for Flow-Based Vision-Language-Action Policies</p>
+</div></figure>
+        <p class="article-unit">论文作者：Kwanjoon Park、Kwanyoung Kim（通讯作者）</p>
+        <ul class="article-facts"><li>arXiv 2612.03855</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者：<strong>Kwanjoon Park</strong>、<strong>Kwanyoung Kim</strong>（通讯作者）</li><li>所属机构：<strong>韩国光州科学技术院（GIST）人工智能系</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>DuAG</strong>（Dual-Path Hopfield Attention Guidance），一种面向流式视觉-语言-动作（VLA）策略的无训练双路径注意力引导方法</li><li>解决现有流式 VLA 策略在指令、机器人状态、观测变化下采样敏感、易产生次优动作的问题；现有推理时引导（如 ACG）需额外策略评估，图像生成中的注意力引导不能直接照搬</li><li>基于现代 Hopfield 检索理论分析 VLA 注意力，发现文本交叉注意力应<strong>锐化而非稀疏化</strong>，自注意力反对称分量应<strong>衰减但保留</strong>，据此设计一体化的双路径引导</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>首次以现代 Hopfield 检索视角分析流式 VLA 策略的注意力行为，揭示文本检索需锐化且保留全部指令 token，自注意力反对称环流需衰减但不能完全移除（抓取/释放事件附近会上升）</li><li>提出 <strong>DuAG</strong>：<strong>SRG</strong>（Sharpened Retrieval Guidance）锐化文本交叉注意力；<strong>ASG</strong>（Adaptive Skew Guidance）按每个头当前相对反对称范数自适应衰减自注意力环流；两部分在单次策略评估内融合，无额外神经函数评估</li><li>在 <strong>LIBERO-Plus</strong> 和 <strong>SimplerEnv</strong> 上验证：DuAG 一致提升 <strong>GR00T N1.7</strong> 在语言、机器人状态、视觉扰动下的成功率；并泛化至 <strong>MolmoAct2</strong> 与 <strong>SDXL</strong> 文本到图像生成</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>SRG</strong>：在文本交叉注意力中，用更高逆温度 \(\beta_s\) 锐化 softmax 分布，并沿原始注意力外推：\(\mathrm{At}^{\mathrm{SRG}} = \mathrm{At} + \lambda(\mathrm{At}_{\beta_s} - \mathrm{At})\)；不强制稀疏支撑，保留所有指令 token，降低 Hopfield 检索所需分离度</li><li><strong>ASG</strong>：将自注意力 logits 分解为对称 \(L_{sym}\) 和反对称 \(L_{skew}\) 部分；计算相对反对称范数 \(r_{skew}\)，设每头衰减系数 \(\kappa_h = \max(1-\gamma r_{skew}^{(h)},0)\)，用 \(\mathrm{Softmax}(L_{sym}+\kappa_h L_{skew})V\) 替换注意力，从而降低持续环流，同时保留模式切换时的环流上升</li><li><strong>架构感知放置</strong>：针对 GR00T 动作专家的 8 组 \([CA^{txt}\to SA^{txt}\to CA^{img}\to SA^{img}]\) 结构，仅在每个 \(CA^{txt}\) 施加 SRG，在每个 \(SA^{img}\) 施加 ASG；两修正近乎正交（\(\rho\approx -0.04\)），互补且不冲突</li><li>整个过程为训练自由，只修改前向注意力计算，不增加策略网络评估次数，训练资源消耗与原模型推理相当</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准：<strong>LIBERO-Plus</strong>（Original、Language、Robot、Noise 四个扰动维度），<strong>SimplerEnv</strong>（WidowX 设置），<strong>MolmoSpaces</strong>（Pick、Open 任务）</li><li>模型：<strong>GR00T N1.7</strong>（LIBERO 检查点，训练步 18,000），<strong>MolmoAct2</strong>，文本到图像生成使用 <strong>SDXL</strong></li><li>参数量：<strong>GR00T N1.7</strong> 约 1.7B 参数；<strong>MolmoAct2</strong> 和 <strong>SDXL</strong> 为大规模预训练模型，具体参数未在文中展开说明</li><li>训练资源：本文不进行额外训练，仅使用预训练模型推理；未报告具体 GPU/TPU 资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>主要指标：成功率（SR %），LIBERO-Plus 四轴平均与 SimplerEnv WidowX 成功率；固定四步流采样器，每 chunk 执行 8 个动作，episode 上限 720 环境步</li><li><strong>LIBERO-Plus on GR00T N1.7</strong>：DuAG 平均成功率 <strong>85.41%</strong>，优于基础策略 82.88% 和所有基线；Language 轴 +5.22 pp（84.72→89.94），Robot 轴 +2.84 pp（66.39→69.23），Noise 轴 +0.83 pp，Original 轴 +1.25 pp</li><li><strong>SimplerEnv WidowX</strong>：DuAG 提升 66.47%→<strong>70.83%</strong>（+4.36 pp）</li><li><strong>MolmoAct2 泛化</strong>：LIBERO-Plus Original 97.25→<strong>97.50</strong>，Robot 74.10→<strong>76.44</strong>；MolmoSpaces Pick 37.5→<strong>41.0</strong>，Open 8.5→<strong>13.5</strong></li><li>基线对比：ACG 在各轴均下降；PLADIS 在 Original/Noise 下降，Cho et al. 基本持平；图像生成方法直接迁移效果有限</li><li>消融：单独使用 SRG 或 ASG 有效，但将 ASG 不加区分应用到所有 16 个自注意力块会降低 Robot 轴；锐化检索优于稀疏检索；自适应衰减优于固定 \(\kappa=0.5/2\)</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.03897/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Beyond Static Policies: Deployment-Time Intelligence Across the Execution Timeline of Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.03827/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Action from a Reference Image</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

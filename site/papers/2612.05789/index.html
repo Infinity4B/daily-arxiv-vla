@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Learning Task Completion: Unified Training for VLA and Egocentric Video - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 CREST（Completion-Guided Representation and Event Supervision for Training），一个统一的训练框架，旨在解决视觉-进度混叠问题。 针对两类故障模式：机器人策略在完成所有子目标后过度抓取（over-acting）或提前停止；视频模型无法检测顺序错误。 通过完成对齐的动作监督和事件进度记忆监督，提升 VLA 策略和第一视角视频模型的任务完成理解能力，且部署时零推理开销。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.05789">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">Learning Task Completion: Unified Training for VLA and Egocentric Video</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.05789" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.05789" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 CREST（Completion-Guided Representation and Event Supervision for Training），一个统一的训练框架，旨在解决视觉-进度混叠问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.05789.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.05789.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.05789.webp" alt="Learning Task Completion: Unified Training for VLA and Egocentric Video 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Show Lab, National University of Singapore</p>
+        <ul class="article-facts"><li>arXiv 2612.05789</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Show Lab, National University of Singapore</strong></li><li>作者：<strong>Binjie Zhang</strong>, <strong>Mike Zheng Shou</strong>（通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>CREST</strong>（Completion-Guided Representation and Event Supervision for Training），一个统一的训练框架，旨在解决视觉-进度混叠问题。</li><li>针对两类故障模式：机器人策略在完成所有子目标后过度抓取（over-acting）或提前停止；视频模型无法检测顺序错误。</li><li>通过完成对齐的动作监督和事件进度记忆监督，提升 VLA 策略和第一视角视频模型的任务完成理解能力，且部署时零推理开销。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>统一完成引导训练框架</strong>：将动作对齐和零开销事件监督结合，适用于机器人控制与第一视角视频。</li><li><strong>事件分段记忆（ESM）与反例监督</strong>：设计多假设分割记忆，将已完成片段归档，并利用失败尝试反例训练记忆区分完成与未完成。</li><li><strong>广泛双领域验证</strong>：在四种记忆骨干、三轮预训练 π0.5 VLA 适应、两个第一视角基准（CaptainCook4D 和 HoloAssist）上取得一致提升。</li><li><strong>机制分析</strong>：通过对照实验揭示增益来源于完成敏感停止、线性可解码进度计数和更高的潜变量片段利用率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>完成对齐动作监督（Action Alignment）</strong>：</li></ul>
+<p> - <strong>Termination Alignment</strong> 截断完成后的重新抓取动作，替换为显式 <strong>STOP</strong> 命令；</p>
+<p> - <strong>Horizon Slicing</strong> 利用中间完成前缀与更短目标指令配对，教会策略根据目标计数停止。</p>
+<ul><li><strong>事件进度记忆监督（Event Supervision）</strong>：</li></ul>
+<p> - 训练期间附加轻量级线性 <strong>Event Probe</strong>，从记忆状态预测累积完成事件计数；</p>
+<p> - 引入失败尝试反例，分离视觉编码器梯度，仅更新记忆模块以区分失败尝试与完成子目标。</p>
+<ul><li><strong>Event-Segmented Memory (ESM)</strong>：</li></ul>
+<p> - 维护多个竞争分割假设，通过预测视觉特征对“停留”或“切换”进行评分；</p>
+<p> - 已关闭片段通过循环记忆归档，任务头使用最高权重假设。</p>
+<ul><li>所有训练专用模块（Event Probe、反例分支）在部署时移除，<strong>零参数与零 FLOPs 推断开销</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：</li></ul>
+<p> - <strong>LIBERO-Mem</strong>（机器人操作，10 个任务，包括单周期、重复计数、交换和两阶段空间任务）；</p>
+<p> - <strong>CaptainCook4D</strong>（第一视角烹饪视频，官方 Recording Split 测试集）；</p>
+<p> - <strong>HoloAssist</strong>（第一视角装配与维修视频，官方验证集）。</p>
+<ul><li><strong>模型与骨干</strong>：</li></ul>
+<p> - 四种记忆骨干：<strong>ESM</strong>、<strong>PREM-style</strong>、<strong>GRU</strong>、<strong>causal attention</strong>；</p>
+<p> - 冻结视觉编码器：<strong>DINOv2-reg ViT-B/14</strong> 和 <strong>V-JEPA 2</strong>；</p>
+<p> - 预训练 VLA：<strong>π0.5</strong>（CoRL 2025）。</p>
+<ul><li><strong>训练资源</strong>：原文未明确提及 GPU/TPU 型号或具体计算资源规模，仅强调使用冻结编码器和轻量级训练模块以降低开销。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：</li></ul>
+<p> - LIBERO-Mem 的验证集、官方 unseen 和密封 unseen3 拆分；</p>
+<p> - CaptainCook4D 官方 Recording Split 测试集（109 录像，1542 步骤，605 错误）；</p>
+<p> - HoloAssist 官方验证集（207 录像，17904 步骤，939 错误）。</p>
+<ul><li><strong>主要评估指标</strong>：</li></ul>
+<p> - 严格成功率（strict success）、过度行动计数；</p>
+<p> - 步骤级 AP、AUROC、流式召回率、错误识别 F1、Brier 分数、ECE。</p>
+<ul><li><strong>关键实验结果</strong>：</li></ul>
+<p> - 在 LIBERO-Mem 上，CREST 将四种骨干的 sealed unseen3 成功率提升 <strong>+15.4 至 +22.6 个百分点</strong>（ESM 达 40.3%）；</p>
+<p> - 优于 RL/RWR 基线 <strong>+24.0 至 +26.0 pp</strong>；</p>
+<p> - π0.5 VLA 适应三轮后成功率从 <strong>17.5% 提升至 48.7%</strong>，Round 3 过度行动减少 <strong>64%</strong>；</p>
+<p> - CaptainCook4D 后期步骤（Steps 15+）AUROC 提升 <strong>+12.7 pp</strong>；</p>
+<p> - HoloAssist 上 AUROC 和错误识别 F1 在八个因果臂中排名第一。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.05836/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Beyond Motion Execution: Benchmarking Embodied Agents on Wet-Lab Operations and Procedures</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.05733/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Think Less, Act Better: Adaptive Reasoning for Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

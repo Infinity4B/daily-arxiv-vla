@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PAT: A Local Physical Agent That Teaches Its Own VLA - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 PAT（A Local Physical Agent That Teaches Its Own VLA），一个本地物理代理，能够训练自己的视觉-语言-动作（VLA）模型。 解决 VLA 在模糊或知识密集型指令、多步任务和失败恢复能力上的不足，通过分层结构（orchestrator + executor）协调系统。 核心思路：先蒸馏一个本地视觉-语言模型（VLM）作为 orchestrator，再通过 executor self-bootstrapping 用代理自身成功片段微调 VLA，避免依赖云 API 和专家演示。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.04896">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">PAT: A Local Physical Agent That Teaches Its Own VLA</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.04896" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.04896" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 PAT（A Local Physical Agent That Teaches Its Own VLA），一个本地物理代理，能够训练自己的视觉-语言-动作（VLA）模型。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">PAT: A Local Physical Agent That Teaches Its Own VLA</p>
+</div></figure>
+        <p class="article-unit">Northeastern University（林居毅、马思远、齐宇、罗景武、杨晓萌、王彦智）</p>
+        <ul class="article-facts"><li>arXiv 2612.04896</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Northeastern University</strong>（林居毅、马思远、齐宇、罗景武、杨晓萌、王彦智）</li><li><strong>University of Georgia</strong>（杨晨策、袁耿）</li><li><strong>Rutgers University</strong>（方森）</li><li><strong>The Chinese University of Hong Kong</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>PAT</strong>（A Local Physical Agent That Teaches Its Own VLA），一个本地物理代理，能够训练自己的视觉-语言-动作（VLA）模型。</li><li>解决 VLA 在模糊或知识密集型指令、多步任务和失败恢复能力上的不足，通过分层结构（orchestrator + executor）协调系统。</li><li>核心思路：先蒸馏一个本地视觉-语言模型（VLM）作为 orchestrator，再通过 executor self-bootstrapping 用代理自身成功片段微调 VLA，避免依赖云 API 和专家演示。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>本地自举分层代理</strong>：PAT 首先将 orchestrator 蒸馏到本地 VLM（如 <strong>Qwen3.8-27B</strong>），然后仅使用该 VLA 自身成功片段（动作全部来自 VLA、指令为 orchestrator 子目标）微调 VLA，部署时保持 orchestrator 不变。</li><li><strong>无模拟器判断的 episode 选择</strong>：证明零样本本地 VLM 可以替代模拟器成功信号，仅使用任务指令和首尾图像判断成功，训练出的 VLA 在新任务上显著优于冻结 VLA。</li><li><strong>经验性洞见</strong>：在分层代理内，基于 VLA 自身成功片段的微调显著优于仅使用原始 VLA 数据、脚本演示、全量数据条件化（outcome/advantage condition）以及无 orchestrator 收集的自身成功片段。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Orchestrator 蒸馏</strong>：在 RoboLab-Vague 任务上使用 <strong>GPT-5.5</strong> 运行 VoLo Full 代理，收集其成功调用记录（包括中途移动物体的场景），微调本地 VLM <strong>Qwen3.8-27B</strong>，蒸馏一次后可跨模拟器、机器人和 VLA 迁移。</li><li><strong>Executor Self-Bootstrapping</strong>：</li></ul>
+<p> - 任务生成器在 RoboLab 环境中生成新任务，避免与基准任务重复。</p>
+<p> - 代理运行冻结 VLA，记录每一步的观察、orchestrator 子目标、动作及动作来源；仅保留成功且无工具调用的片段（即所有动作来自 VLA）。</p>
+<p> - 微调 VLA（<strong>π0.5-DROID</strong>）时，每个 batch 混合 <strong>50% 自身片段 + 50% DROID 原始数据</strong>，使用 openpi 损失进行全量微调。</p>
+<p> - 部署时仅替换 VLA 权重，orchestrator、提示、感知和工具保持不变。</p>
+<ul><li><strong>跨模拟器适配</strong>：在 MolmoSpaces、LIBERO、DOMINO 等模拟器中分别执行一轮自举，从各自基准的 VLA 权重开始，收集非评估集任务。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>基础模型</strong>：VLA 为 <strong>π0.5-DROID</strong>；orchestrator 蒸馏目标为 <strong>Qwen3.8-27B</strong>；零样本成功判断也使用 <strong>Qwen3.8-27B</strong>。</li><li><strong>基准环境</strong>：覆盖三个模拟器（<strong>Isaac Sim</strong>, <strong>MuJoCo</strong>, <strong>SAPIEN</strong>）共八个基准：<strong>RoboVoLo</strong>、<strong>Robolab-Vague</strong>、<strong>RoboLab-120</strong>、<strong>LADDER</strong>（含 RoboLab-Long、SimplerEnv-Long、RobotArena-∞-Long）、<strong>MolmoSpaces</strong>、<strong>LIBERO-Plus</strong>、<strong>LIBERO-MAX Lite</strong>、<strong>DOMINO</strong>。</li><li><strong>训练数据</strong>：生成任务来自 RoboLab 的 Franka 桌面场景，使用 catalog 和 feasible 两种资产池；微调时混合 DROID 数据集。</li><li><strong>计算资源</strong>：论文未明确列出 GPU/TPU 数量，但涉及多个模拟器和 VLA 全量微调，暗示需要较大规模分布式训练资源。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>端到端性能</strong>：PAT 在八个基准上均显著优于单独 <strong>π0.5</strong>，其中 <strong>RoboVoLo</strong> 上成功率从 <strong>12.4% 提升至 33.9%</strong>；在 <strong>Robolab-Vague</strong> 未用于蒸馏的任务上同样显著提升。</li><li><strong>自举效果</strong>：在生成任务 <strong>RoboLab-Gen-243</strong> 和 <strong>RoboLab-Gen-729</strong> 上，自举后的 VLA 使代理成功率提升 <strong>8.0–13.1 个百分点</strong>；无模拟器信号（用零样本 VLM 判断）时提升 <strong>7.8 个百分点</strong>。</li><li><strong>跨机器人/策略迁移</strong>：蒸馏 orchestrator 在 <strong>WidowX</strong> 机器人和 <strong>Bridge VLA</strong>（LADDER）上，零样本显著优于 TiPToP 和 VLA 单独运行。</li><li><strong>消融实验</strong>：自举数据选择（自身成功+子目标标签）在所有变体中最佳；优于脚本示范、outcome/advantage 条件化、无 orchestrator 收集以及仅 DROID 训练。</li><li><strong>失败分析</strong>：冻结 VLA 失败的最常见原因是释放目标远离目的地；orchestrator 蒸馏时加入中途扰动数据可进一步提升性能。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.04922/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Coarse-to-Refine: Trajectory Self-Refinement in Single Autoregressive Pass for Driving VLA</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.04886/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Continual Imitation Learning in World Action Models: Understanding Forgetting Across Modules</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

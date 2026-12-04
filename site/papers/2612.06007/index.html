@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DriveZip: Geometry- and Semantics-Guided Visual Token Compression for Driving Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对自动驾驶视觉-语言-动作（VLA）模型中高分辨率图像、多视图和多帧观测带来的高推理成本问题，研究如何在保留规划关键信息的前提下压缩视觉 token。 提出 DriveZip，一种几何与语义引导的视觉 token 压缩框架，在视觉 Transformer（ViT）内部进行压缩，减少后续视觉块和语言模型的计算量。 在 10% token 保留率下，DriveZip 在多个驾驶 VLA 模型上取得最优规划-效率权衡，并在四种推理配置下实现最低端到端延迟。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06007">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">DriveZip: Geometry- and Semantics-Guided Visual Token Compression for Driving Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06007" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06007" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对自动驾驶视觉-语言-动作（VLA）模型中高分辨率图像、多视图和多帧观测带来的高推理成本问题，研究如何在保留规划关键信息的前提下压缩视觉 token。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.06007.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.06007.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.06007.webp" alt="DriveZip: Geometry- and Semantics-Guided Visual Token Compression for Driving Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Lin Sha、Qinghai Miao、Min Huang：中国科学院大学人工智能学院</p>
+        <ul class="article-facts"><li>arXiv 2612.06007</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Lin Sha、Qinghai Miao、Min Huang</strong>：<strong>中国科学院大学人工智能学院</strong></li><li><strong>Wei Ji</strong>：<strong>南京大学智能科学与技术学院</strong></li><li><strong>Chaoyang Zhao、Haiyun Guo、Jinqiao Wang</strong>：<strong>中国科学院自动化研究所基础模型研究中心</strong>（通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对自动驾驶视觉-语言-动作（VLA）模型中高分辨率图像、多视图和多帧观测带来的高推理成本问题，研究如何在保留规划关键信息的前提下压缩视觉 token。</li><li>提出 <strong>DriveZip</strong>，一种几何与语义引导的视觉 token 压缩框架，在视觉 Transformer（ViT）内部进行压缩，减少后续视觉块和语言模型的计算量。</li><li>在 10% token 保留率下，DriveZip 在多个驾驶 VLA 模型上取得最优规划-效率权衡，并在四种推理配置下实现最低端到端延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出面向驾驶的代表性 token 选择机制，在固定 token 预算下，优先关注交通参与者和可行驶区域，同时保持视觉多样性。</li><li>提出几何感知的 patch 分配与特征聚合机制，结合图像平面邻近性和预测的相对深度，并在轨迹规划目标下学习语义感知的聚合权重。</li><li>在三种驾驶 VLA 模型上开展评估，覆盖开环规划、非反应式仿真和反应式闭环驾驶，验证了 10% token 保留率下优越的规划-效率权衡。</li><li>通过语义证据和几何证据的联合设计，证明仅增加驾驶相关区域采样数量不足以保证聚合覆盖质量，需要联合设计选择、分配和聚合。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>两阶段训练</strong>：第一阶段在冻结的 ViT 特征上训练三个证据头，分别预测 actor support、可行驶区域 support 和相对 log-depth；第二阶段冻结证据头，在轨迹规划目标下联合训练内容编码器和共享评分器。</li><li><strong>代表性选择</strong>：选择优先级定义为 <code>ρ_i = 1 + λ(a_i + r_i)</code>，结合 actor 和 road 语义得分；使用优先级加权的 medoid 初始化，再进行优先级加权的 farthest-point 选择，距离采用注意力 key 描述符的余弦距离。</li><li><strong>几何感知 patch 分配</strong>：将归一化图像位置距离与相对深度差异结合，深度权重根据深度方差中未被图像行均值解释的比例自适应调整；所有非代表性 patch 被分配到最近的代表性 token，保证所有源单元都参与聚合。</li><li><strong>有界特征聚合</strong>：共享评分器基于内容嵌入、语义证据和相对位置预测每个 patch 的贡献，组内 softmax 归一化后进行加权聚合，紧凑单元保留代表性 token 的位置，兼容后续 ViT 块和连接器。</li><li>语义和深度预测直接来自中间视觉特征，推理时无需辅助标注或深度教师。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>nuScenes</strong>：用于开环规划评估；<strong>ImpromptuVLA-7B</strong> 使用单前视 1596×1596 图像（3,249 个 LLM 视觉状态）；<strong>OmniDrive-L</strong> 使用六路同步 640×640 视图（2,400 个状态）。</li><li><strong>NAVSIM v1.1</strong>：用于非反应式仿真评估；<strong>Qwen-Drive-1.0-4B-SFT</strong> 使用当前帧和三个历史帧，来自三个前向相机，压缩前共 4,260 个 token。</li><li><strong>NeuroNCAP</strong>：用于反应式闭环驾驶评估；使用三视图 <strong>ImpromptuVLA</strong>，在 20 个场景上开展 100 次匹配 rollout。</li><li>涉及基础模型：<strong>ImpromptuVLA-7B</strong>（7B）、<strong>Qwen-Drive-1.0-4B-SFT</strong>（4B）；<strong>OmniDrive-L</strong> 的参数量未在论文摘要中明确列出。</li><li>训练资源：论文正文未提供具体 GPU/TPU 型号，推理效率测试覆盖 <strong>HuggingFace + FA2</strong>、<strong>SGLang</strong>、<strong>FA2</strong> 等配置。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>nuScenes 开环规划</strong>：在 10% token 保留率下，DriveZip 在两个规划器上取得最低平均碰撞率；OmniDrive-L 平均碰撞率 0.59%，显著优于其他压缩基线（VisionZip 67.26%、Information Horizon 90.25%、GridS 1.00%、VisionSelector 3.72%）。</li><li><strong>NAVSIM 非反应式仿真</strong>：DriveZip 的 PDMS 达到 <strong>87.55</strong>，比最强压缩基线高 <strong>3.28</strong> 分，保留未压缩规划器 <strong>95.2%</strong> 的得分；子指标如 NC、DAC、EP、TTC、Comfort、DDC 均优于对比方法。</li><li><strong>NeuroNCAP 反应式闭环驾驶</strong>：DriveZip 的 mean 和 macro NCAP 得分分别为 <strong>2.22</strong> 和 <strong>2.07</strong>，高于未压缩规划器的 2.14 和 2.02；碰撞率（C@0s/1s/2s/3s）为 64/61/60/61，低于 Dense 的 66/64/65/65。</li><li><strong>推理效率</strong>：在四种推理配置下，DriveZip 实现端到端加速 <strong>1.32–1.64×</strong>；在 SGLang 下加速 <strong>1.40×</strong>，高于最快压缩基线的 1.18×。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06043/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">DemoPrior: Learning a One-Shot Demo-to-Action Policy for Unseen Robot Tasks</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.05977/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Beyond Joint Generation: Learning Visual--Action Consistency in World Action Models for Cross-Embodiment Navigation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

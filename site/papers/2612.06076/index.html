@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Exploration through Splicing - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 splicing（拼接）：一种训练无关的算子，将生成式机器人策略或规划器采样的多条路径在它们相遇处切开并重新组合，生成模型从未采样过的新路径。 要解决的核心问题：生成式模型拟合演示数据后，采样通常集中在演示路径附近，难以产生更优但未被演示过的有效路径；仅靠增加采样再选择仍受限于模型自身的采样分布。 拼接将多次采样路径作为“原材料”，在几乎不增加模型推理开销的情况下，覆盖更多有效路径并提升任务成功率和执行速度。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06076">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">Exploration through Splicing</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06076" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06076" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 splicing（拼接）：一种训练无关的算子，将生成式机器人策略或规划器采样的多条路径在它们相遇处切开并重新组合，生成模型从未采样过的新路径。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.06076.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.06076.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.06076.webp" alt="Exploration through Splicing 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者：Itay Hazan、Lior Wolf</p>
+        <ul class="article-facts"><li>arXiv 2612.06076</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者：<strong>Itay Hazan</strong>、<strong>Lior Wolf</strong></li><li>所属机构：<strong>特拉维夫大学 Blavatnik 计算机科学与人工智能学院</strong>（Tel Aviv University, Israel）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>splicing（拼接）</strong>：一种训练无关的算子，将生成式机器人策略或规划器采样的多条路径在它们相遇处切开并重新组合，生成模型从未采样过的新路径。</li><li>要解决的核心问题：生成式模型拟合演示数据后，采样通常集中在演示路径附近，难以产生更优但未被演示过的有效路径；仅靠增加采样再选择仍受限于模型自身的采样分布。</li><li>拼接将多次采样路径作为“原材料”，在几乎不增加模型推理开销的情况下，覆盖更多有效路径并提升任务成功率和执行速度。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>splicing</strong> 训练无关算子，包含有效接缝代数、对重组图进行精确 <strong>BFS/DP 搜索</strong>，以及接缝平滑算子。</li><li>单一公式统一适用于 <strong>VLA 动作块</strong>、基于 <strong>CEM 的世界模型规划器</strong>、<strong>组合扩散规划器 CompDiffuser</strong> 和 <strong>扩散运动规划器 MPD</strong>。</li><li>在 <strong>π0.5 RoboCasa</strong> 上成功提升 <strong>5.6 pp</strong>（95% CI ±3.7），成功片段时长缩短 <strong>31%</strong>；在 <strong>OGBench 大型 PointMaze</strong> 上提升 <strong>11.3 pp</strong>；在未见障碍物的机械臂运动规划上提升 <strong>13.3 pp</strong>。</li><li>与训练无关的路径时序加速方法可组合，拼接后再加速最多获得 <strong>8.5 pp</strong> 成功提升，并在加速基础上进一步缩短 <strong>15%–20%</strong> 执行时间。</li><li>引入极小额外计算：VLA 单次决策仅增加约 <strong>4%–16%</strong> 的 GPU 开销。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>有效拼接条件</strong>：两条从同一状态开始的路径在位置、朝向、速度和夹爪状态匹配时可拼接；接缝动作将两路径间的微小位形差折叠进从第二条路径借用的第一个动作，保证拼接后路径可执行。</li><li><strong>拼接图</strong>：将每个样本的每个动作索引作为节点，构建含步进边（沿原路径）和接缝边的图；图中路径覆盖任意次数接缝的所有重组结果。</li><li><strong>时间最优搜索</strong>：使用 <strong>BFS</strong> 找达到目标平均进度所需的最少动作；目标由样本平均最终进度定义。</li><li><strong>进度最优搜索</strong>：使用 <strong>动态规划（DP）</strong> 在固定执行窗内最大化沿样本平均位移方向的进度。</li><li><strong>平滑算子</strong>：使用 <strong>Whittaker 平滑器</strong> 对拼接后的位置/朝向路径做正则化平滑，避免接缝处速度突变。</li><li><strong>规划器适配</strong>：世界模型 CEM 精英用 <strong>Viterbi</strong> 算法重组；CompDiffuser 用 <strong>DP</strong> 最小化段间重叠误差；MPD 用 <strong>Dijkstra</strong> 在无碰撞关节空间图中找最短路径。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboCasa</strong> 厨房任务：13 个任务，使用 <strong>π0.5</strong> VLA，每个方法 780 集（3 seeds × 20 episodes × 13 tasks）。</li><li><strong>OGBench 大型 PointMaze</strong>：用于扩散规划器评估。</li><li><strong>Push-T</strong>：使用 <strong>LeWM</strong> 世界模型和 CEM 规划器。</li><li><strong>机械臂运动规划</strong>：使用 <strong>MPD</strong> 扩散运动规划器，在未见障碍物场景下评估。</li><li><strong>计算资源</strong>：推理在单张 <strong>A100 GPU</strong> 上完成；π0.5 单次决策 244 ms，拼接后约 263–326 ms（视变体而定）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>π0.5 RoboCasa</strong>（未修改策略成功率 52.2%）：BFS+平滑 μ=1 提升 <strong>+5.6 pp</strong>（129W/85L），成功片段时长缩短 <strong>31%</strong>；DP+平滑 μ=4 提升 <strong>+4.6 pp</strong>。</li><li><strong>采样/基线对比</strong>：仅平均 16 样本几乎无提升（+0.1 pp）；最佳-16 样本按进度提升 +5.8 pp、按时间提升 +5.0 pp，但拼接用 4 样本即达到接近水平且计算更便宜；BID 和同步 RTC 分别下降 10.1 pp 和 27.8 pp。</li><li><strong>与路径时序加速组合</strong>：PTS 风格加速单独提升 +5.9 pp；拼接后再加速最高达到 <strong>+8.5 pp</strong>，较加速单独再缩短 <strong>15%–20%</strong>，较策略总共缩短 <strong>41%–44%</strong>。</li><li><strong>世界模型规划器</strong>（Push-T，基础成功率 83.8%）：拼接精英（随机切换）提升 <strong>+2.3 pp</strong>（95% CI ±2.2），优于最佳候选 +0.7 pp。</li><li><strong>扩散规划器</strong>：PointMaze 成功提升 <strong>+11.3 pp</strong>（95% CI ±5.5）；机械臂运动规划成功提升 <strong>+13.3 pp</strong>（95% CI ±5.8），且相对 100 样本最佳未丢失任何问题。</li><li><strong>限制与讨论</strong>：当候选路径彼此差异很小时（如世界模型最终精英）增益较小（约 +2.3 pp），但拼接总体以低计算成本稳定提高成功率并缩短执行时间。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06133/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">S$^2$Mem: From Sparse Cues to Decision-Relevant Memory in Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.06067/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Scaling Neural Network Verification with Distributed $αβ$-CROWN</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>JPT-Pruner: Joint Patch-Token Pruning for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出了 JPT-Pruner，一种用于 视觉-语言-动作（VLA）模型 的训练无关联合剪枝框架 核心问题：VLA 模型推理时处理大量视觉 token 导致计算开销巨大，而机器人视觉观测中包含大量任务无关内容，需要在减少计算量的同时保持任务成功率 目标：在视觉编码器（VE）之前剪枝图像 patch，在 VE 之后剪枝 token，从而同时降低 VE 和 LLM 的计算成本" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.05108">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">JPT-Pruner: Joint Patch-Token Pruning for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.05108" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.05108" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出了 JPT-Pruner，一种用于 视觉-语言-动作（VLA）模型 的训练无关联合剪枝框架</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">JPT-Pruner: Joint Patch-Token Pruning for Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">论文作者隶属于 山东大学（Shandong University）</p>
+        <ul class="article-facts"><li>arXiv 2612.05108</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者隶属于 <strong>山东大学（Shandong University）</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出了 <strong>JPT-Pruner</strong>，一种用于 <strong>视觉-语言-动作（VLA）模型</strong> 的训练无关联合剪枝框架</li><li>核心问题：VLA 模型推理时处理大量视觉 token 导致计算开销巨大，而机器人视觉观测中包含大量任务无关内容，需要在减少计算量的同时保持任务成功率</li><li>目标：在视觉编码器（VE）之前剪枝图像 patch，在 VE 之后剪枝 token，从而同时降低 VE 和 LLM 的计算成本</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>JPT-Pruner</strong>，一个训练无关的联合 patch-token 剪枝框架，无需修改 VLA 架构，支持灵活的效率-性能权衡</li><li>提出 <strong>跨观测重要性图预测机制</strong>，利用前一次观测的 LLM 注意力图预测当前 patch 和 token 的重要性，并利用缓存注意力图随任务进展动态更新剪枝</li><li>在 <strong>π0.5</strong> 和 <strong>OpenVLA-OFT</strong> 两个 VLA 模型、<strong>LIBERO</strong> 四个任务套件上验证了方法的有效性，并进一步在 <strong>真实机器人平台</strong> 上证明了部署可行性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>整体框架</strong>：对每一观测步的多视角图像（base 和 wrist 视图），先进行 Pre-VE patch 剪枝（每视图保留 K_P 个 patch），再经 VE 编码得到 token，随后进行 Post-VE token 剪枝（每视图保留 K_T 个 token），最后送入 LLM</li><li><strong>首观测剪枝</strong>：patch 剪枝使用基于边缘的重要性（Scharr 梯度 + 平均滤波 + patch 平均）；token 剪枝使用 VE 注意力图，并用 <strong>Gumbel-Top-K 采样</strong> 保留多样性</li><li><strong>后续观测剪枝</strong>：从缓存的上一次 LLM 注意力图出发，经稀疏填充得到完整重要性图，再通过跨观测匹配预测当前重要性（patch 用 <strong>SSIM</strong> 匹配，token 用 <strong>余弦相似度</strong> 匹配）</li><li><strong>关键创新</strong>：利用局部窗口匹配和空间转移预测重要性，避免对当前观测进行额外 LLM 推理；wrist 视图结合当前边缘信息进行增强；缓存 patches、tokens 和注意力图并每步更新</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的数据集：<strong>LIBERO</strong> 的 Spatial、Object、Goal、Long 四个任务套件</li><li>基准模型：<strong>π0.5</strong> 和 <strong>OpenVLA-OFT</strong>（两者均使用 LIBERO 微调 checkpoint，无需剪枝专用训练）</li><li>每个任务测试 10 个种子（每种子 50 个 episodes），报告四个套件的平均成功率</li><li>训练/推理资源：所有模拟实验在单张 <strong>NVIDIA GeForce RTX 5090 GPU</strong> 上运行</li><li>每个视图初始包含 256 个 patch</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境和基准</strong>：在 π0.5 上与 Random、Uniform、FastV、ToMe、SparseVLM、DivPrune、VLA-Pruner、SAFE-Pruner 等基线比较；在 OpenVLA-OFT 上进行额外验证</li><li><strong>主要评估指标</strong>：成功率（SR）、平均每 episode 剪枝 GFLOPs（F_PR）、VE GFLOPs（F_VE）、总体 FLOPs 节省率（S_all）、推理延迟和加速比</li><li><strong>关键实验结果</strong>：</li></ul>
+<p> - <strong>JPT-Pruner (token-only)</strong> 在 K_T=64 时节省 <strong>51.73%</strong> FLOPs，SR 仅下降 <strong>0.02</strong> 个百分点（96.45% vs 96.47%）；在 K_T=128 和 K_T=96 时 SR 甚至超过未剪枝模型（97.41% / 97.45%）</p>
+<p> - <strong>JPT-Pruner (patch-only)</strong> 在所有预算下 VE 计算量最低；K_T=128 和 K_T=96 时总体 FLOPs 节省分别达 <strong>40.80%</strong> 和 <strong>50.05%</strong>；但 K_T=64 时 SR 降至 81.84%</p>
+<p> - <strong>JPT-Pruner (joint)</strong> 在 (K_P=128, K_T=64) 配置下 SR 为 <strong>94.50%</strong>，总体 FLOPs 节省 <strong>55.94%</strong>，VE 成本接近减半，且比 patch-only 在相同 token 预算下 SR 高 <strong>12.66</strong> 个百分点</p>
+<p> - 延迟测量显示 JPT-Pruner (token-only) 配置 (256,64) 延迟从 57.83 ms 降至 <strong>41.84 ms</strong>，加速 <strong>1.38×</strong>；JPT-Pruner (joint) 配置 (128,96) 延迟 <strong>41.94 ms</strong>，加速 <strong>1.38×</strong></p>
+<p> - 在 <strong>OpenVLA-OFT</strong> 上，JPT-Pruner (joint) 配置 (128,96) 节省 <strong>52.45%</strong> FLOPs，SR 下降轻微，证明了方法的模型泛化能力</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.05117/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">FWC-WAM: Learning Action-Relevant Perception from Future World Changes</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.05027/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">PEACH: Grasping Fast, Accelerating Objects with a VLA and High-Speed Vision</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

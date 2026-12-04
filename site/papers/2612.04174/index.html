@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fast and Adaptive Visual Memory for Video and World Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 CodecMem，一种面向长上下文视频与世界模型的快速（100+ fps）、自适应视觉记忆编解码器。 核心思想：利用运动补偿的 tubelet codec 只存储光流预测失败的区域，从而将完整视频历史压缩为稀疏的、可被视频模型直接处理的 token。 解决长上下文视频生成和世界动作模型中，视觉记忆需同时满足“快速、自适应、完整”三个要求，而现有方法（稠密注意力、固定压缩、检索等）无法兼顾的问题。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.04174">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-02">2026-12-02</time></p>
+        <h1 class="article-title">Fast and Adaptive Visual Memory for Video and World Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.04174" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.04174" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 CodecMem，一种面向长上下文视频与世界模型的快速（100+ fps）、自适应视觉记忆编解码器。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Fast and Adaptive Visual Memory for Video and World Models</p>
+</div></figure>
+        <p class="article-unit">NVIDIA</p>
+        <ul class="article-facts"><li>arXiv 2612.04174</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>NVIDIA</strong></li><li><strong>斯坦福大学（Stanford University）</strong></li><li><strong>伊利诺伊大学厄巴纳-香槟分校（UIUC）</strong>（作者 Ying Shen 同时隶属）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>CodecMem</strong>，一种面向长上下文视频与世界模型的快速（100+ fps）、自适应视觉记忆编解码器。</li><li>核心思想：利用运动补偿的 <strong>tubelet codec</strong> 只存储光流预测失败的区域，从而将完整视频历史压缩为稀疏的、可被视频模型直接处理的 token。</li><li>解决长上下文视频生成和世界动作模型中，视觉记忆需同时满足“快速、自适应、完整”三个要求，而现有方法（稠密注意力、固定压缩、检索等）无法兼顾的问题。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>构建第一个同时满足快速、自适应、完整性的视觉记忆，用于长上下文视频生成与世界模型。</li><li>提出新颖的 <strong>运动补偿 tubelet 编解码器</strong>，并将其输出作为自适应 <strong>codec memory</strong> 条件化因果视频模型。</li><li>构建长上下文记忆基准，联合测试检索、跟踪与空间记忆（最长 60 秒上下文），并在同一骨干网上实现 <strong>12 种压缩记忆基线</strong>。</li><li>在该基准上 CodecMem 排名第一，以 <strong>18 倍更少推理 FLOPs</strong> 逼近稠密注意力，并在训练长度之外的跟踪任务上超越稠密注意力；在 <strong>RoboMME</strong> 上学习到最佳长上下文策略，支持多试验上下文学习，长视频生成中主体一致性优于稠密注意力。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用 <strong>运动补偿 tubelet 编解码器</strong>：用光流将前一帧重建结果进行 warp 预测，仅在预测误差大的区域选择多尺度 RGB tubelet 存入记忆（尺度集合 {32,64,128,256}，统一缩放到 32×32）。</li><li>通过贪心选择与质量门控（PSNR 阈值）实现自适应 token 预算，静态内容几乎不消耗 token。</li><li>将 codec memory 条件化 DiT：上下文由 <strong>sink 帧</strong>、<strong>codec memory</strong>（所有历史窗口的 tubelet tokens）和 <strong>最近 chunk</strong> 拼接组成，采用因果注意力、混合分辨率 RoPE 和尺度嵌入。</li><li>应用于视频生成（相机控制、长视频生成、少步蒸馏）与世界动作模型（将 codec memory 集成到 Cosmos 3 策略，处理观测而非生成帧）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>自建长上下文记忆基准，包含三个任务：<strong>Needle Watermark</strong>（检索）、<strong>Cup Shell Game</strong>（跟踪）、<strong>Revisit-NVS</strong>（空间记忆），上下文最长 60 秒。</li><li>在 <strong>RoboMME</strong> 数据集上评估世界动作模型；自定义 <strong>in-context pushing</strong> 任务评估上下文学习能力。</li><li>在 <strong>VBench</strong> 基准上评估文本到视频生成的视觉质量与文本对齐。</li><li>模型骨干采用 <strong>Wan2.1-T2V-1.3B</strong>；世界动作模型实验基于 <strong>Cosmos 3</strong> 策略；训练使用 <strong>16 块 GB300 GPU</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>长上下文基准：CodecMem 在 12 个压缩记忆基线中 <strong>平均排名第一</strong>（avg rank 1.5），检索 fg-PSNR 21.15 / fg-SSIM 0.879，跟踪 In-dist 99.5 / Extrap 90.8，空间记忆 PSNR 19.97 / LPIPS 0.276。</li><li>效率：与稠密注意力相比，KV cache 从 39.7 GB 降至 5.2 GB，<strong>推理 FLOPs 减少 18 倍</strong>；codec 本身运行速度超过 100 fps。</li><li>世界动作模型：在 RoboMME 上超越现有最优 WAM（如 Fast-WAM、LingBot-VA、RTP、Cosmos 3）；in-context learning 任务与稠密注意力相当。</li><li>文本到视频生成：长视频生成与少步蒸馏场景下，主体一致性优于稠密注意力，VBench 总分高于基线（与 CausVid、Self Forcing、Causal Forcing 等对比）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.04466/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CASC: Cross-Attention Safety Critic for Failure Prediction and Mitigation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.04141/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Look Back, Look Ahead, Act Now: Bridging World Prediction and Robot Action</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
