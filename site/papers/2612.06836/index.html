@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>$Φ$-WAM: A Latent World Action Model Conditioned on Control-Relevant Transitions for Vision-Language Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 Φ-WAM，一种潜在世界动作模型，解决现有世界动作模型预测控制无关信息（如背景、光照变化）且预测未来可能因遮挡、接触模糊或分布偏移而误导动作生成的问题 核心思想是从当前观测和语言指令预测控制相关的潜在转移规范，引导潜在世界模型生成与动作块端点对齐的未来表示，并通过证据校准门控选择性融合预测证据 目标是在长时程操控和分布偏移条件下提升操控性能与零样本泛化能力" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06836">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">$Φ$-WAM: A Latent World Action Model Conditioned on Control-Relevant Transitions for Vision-Language Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06836" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06836" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 Φ-WAM，一种潜在世界动作模型，解决现有世界动作模型预测控制无关信息（如背景、光照变化）且预测未来可能因遮挡、接触模糊或分布偏移而误导动作生成的问题</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.06836.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.06836.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.06836.webp" alt="$Φ$-WAM: A Latent World Action Model Conditioned on Control-Relevant Transitions for Vision-Language Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">中国海洋大学（Ocean University of China）：Shuaiyang Xie、Jin…</p>
+        <ul class="article-facts"><li>arXiv 2612.06836</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>中国海洋大学</strong>（Ocean University of China）：Shuaiyang Xie、Jingyi Zhang、Yuxi Wang、Xiuze Xia、Mingren Jia、Junyu Dong（多数作者所属，基于邮箱域名及常见归属推断）</li><li><strong>中国科学技术大学</strong>（University of Science and Technology of China）：Jingyi Zhang 同时隶属该机构</li><li><strong>five-ages</strong>：He Guan 所属机构</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>Φ-WAM</strong>，一种潜在世界动作模型，解决现有世界动作模型预测控制无关信息（如背景、光照变化）且预测未来可能因遮挡、接触模糊或分布偏移而误导动作生成的问题</li><li>核心思想是从当前观测和语言指令预测控制相关的潜在转移规范，引导潜在世界模型生成与动作块端点对齐的未来表示，并通过证据校准门控选择性融合预测证据</li><li>目标是在长时程操控和分布偏移条件下提升操控性能与零样本泛化能力</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Φ-WAM</strong> 框架，利用控制相关潜在转移规范在潜在空间中进行动作块对齐的未来预测，避免像素级重建</li><li>设计 <strong>证据校准动作模块</strong>，以当前观测表示为主控制通路，通过一致性监督的残差门控选择性融合预测未来表示</li><li>在 <strong>LIBERO</strong> 和 <strong>LIBERO-Plus Long</strong> 上取得强分布内性能和分布外泛化，并在真实世界多阶段接触敏感任务中验证有效性</li><li>通过消融和可视化证明控制相关预测与证据校准的互补作用，并发现门控激活与预测误差呈强负相关</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用两阶段控制相关转移学习：阶段1学习控制无关表示，阶段2冻结无关量化器并学习控制相关潜在转移规范</li><li>使用 <strong>7B Prismatic VLM</strong> 从当前观测和语言指令自回归预测离散转移 token，并利用冻结的 Stage-2 FDM 作为潜在世界模型生成未来特征表示</li><li>引入 <strong>证据校准门控</strong>：独立聚合当前观测 token 和预测 token，通过向量门控控制预测证据贡献，门控由教师-学生特征一致性监督</li><li>训练目标包括动作损失、规范预测损失和一致性校准损失；推理时无需未来观测，仅需当前输入</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>LIBERO</strong>（Spatial、Object、Goal、Long 四个套件，各 10 个任务，每任务 50 演示）；<strong>LIBERO-Plus Long</strong>（七种分布偏移：Camera、Robot、Language、Light、Background、Noise、Layout，共 2519 个扰动实例）；真实世界三个任务（每任务 50 个遥操作演示）</li><li>模型规模：<strong>7B Prismatic VLM</strong>，视觉编码器为 DINOv2 ViT-L/14 和 SigLIP ViT-So400M/14，语言骨干为 Llama-2；冻结的 DINOv2 ViT-B/14-reg 用于特征提取</li><li>训练资源：采用 LoRA 微调 VLM，冻结潜在世界模型；具体 GPU 硬件规格在原文中未说明</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：LIBERO 每套件评估 500 回合，报告 3 个随机种子的平均成功率和标准误差；LIBERO-Plus Long 零样本评估 2519 个扰动实例；真实世界每任务 30 次试验</li><li>主要评估指标：任务成功率（%）</li><li>LIBERO 结果：<strong>Φ-WAM</strong> 平均成功率 <strong>98.5%</strong>，优于最强基线 X-VLA（98.1%）0.4 个百分点</li><li>LIBERO-Plus Long 结果：零样本成功率 <strong>55.0%</strong>，比 OpenVLA-OFT_w 高 2.8 个百分点，比 UniVLA 高 15.1 个百分点；在 Language、Light、Background、Layout 偏移上取得最优</li><li>真实世界结果：平均成功率 <strong>75.6%</strong>，比最强基线 VLA-JEPA（55.6%）高 20.0 个百分点；在 Drawer–Bowl Sequence 任务提升最大（+26.7 个百分点）</li><li>消融研究：控制相关预测和证据校准均显著提升泛化性能；门控激活与预测误差呈强负相关（Spearman ρ = -0.979），表明门控自适应调节预测证据贡献</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06850/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CoRGI: Collision-Aware VLA Replanning via Adaptive Guidance and Tail-to-Latent Initialization</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.06802/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">GRACE-VLA: Geometry-Guided Rapid and Adaptive Contact-Aware Execution for Flow-Matching Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Beyond Visual Saliency: Physical Consistency-Guided Token Compression for Robust Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="本文针对 Vision-Language-Action (VLA) 模型 在推理时处理密集视觉 token 导致的高延迟问题，提出一种训练无关的 token 压缩框架 PCP (Physical Consistency Pruning)。 现有视觉 token 剪枝方法依赖视觉显著性或图文对齐，容易在观察噪声下丢弃对物理交互至关重要的视觉信息，导致操作鲁棒性下降。 PCP 以 物理一致性代理（视觉观察与未来物理交互之间的兼容性）为指导，在不显式建模物理动力学的情况下，通过多阶动作条件协方差实现稳健且可解释的 token 选择。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06518">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">Beyond Visual Saliency: Physical Consistency-Guided Token Compression for Robust Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06518" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06518" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">本文针对 Vision-Language-Action (VLA) 模型 在推理时处理密集视觉 token 导致的高延迟问题，提出一种训练无关的 token 压缩框架 PCP (Physical Consistency Pruning)。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.06518.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.06518.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.06518.webp" alt="Beyond Visual Saliency: Physical Consistency-Guided Token Compression for Robust Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">The Hong Kong University of Science and Technology</p>
+        <ul class="article-facts"><li>arXiv 2612.06518</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>The Hong Kong University of Science and Technology</strong></li><li><strong>South China Normal University</strong></li><li><strong>University of Science and Technology Beijing</strong></li><li><strong>The Chinese University of Hong Kong</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>本文针对 <strong>Vision-Language-Action (VLA) 模型</strong> 在推理时处理密集视觉 token 导致的高延迟问题，提出一种训练无关的 token 压缩框架 <strong>PCP (Physical Consistency Pruning)</strong>。</li><li>现有视觉 token 剪枝方法依赖视觉显著性或图文对齐，容易在观察噪声下丢弃对物理交互至关重要的视觉信息，导致操作鲁棒性下降。</li><li>PCP 以 <strong>物理一致性代理</strong>（视觉观察与未来物理交互之间的兼容性）为指导，在不显式建模物理动力学的情况下，通过多阶动作条件协方差实现稳健且可解释的 token 选择。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>将 <strong>物理一致性</strong> 操作化为一种动作条件感知代理，融合任务语义、图像空间演化与投影动作方向，用于 VLA token 压缩。</li><li>提出训练无关框架 <strong>PCP</strong>，通过动作投影和多阶协方差交互整合语义、时间与动作证据，实现可靠的 token 选择。</li><li>设计固定预算的动作对齐保护机制（action-alignment safeguard），并在仿真与真实机器人任务中验证了 PCP 在推理效率、扰动鲁棒性和闭环可靠性上的提升。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>动作条件先验构建</strong>：从当前视觉 token、语言指令和上一步动作中提取三种 patch 级先验——语义先验（指令相关性）、时空先验（持续图像演化）和投影动作先验（执行方向角度一致性）。</li><li><strong>多阶协方差交互</strong>：对每个 patch 在时间窗口内计算三种先验之间的样本协方差，一阶协方差衡量跨模态一致性，二阶协方差衡量协方差结构的时序稳定性，二者结合生成重要性分数。</li><li><strong>物理一致性引导选择</strong>：当语义锚点与动作方向出现较大失配时，触发动作对齐保护机制，保留沿动作方向的固定配额 token，其余按重要性分数填充，确保 token 总数不变。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的数据集：<strong>LIBERO</strong>（仿真操作基准）、<strong>CALVIN ABC-D</strong>（长时序操作基准）、真实机器人实验。</li><li>使用的模型：<strong>OpenVLA-OFT</strong>（主要基线，约 7B 参数）、<strong>DreamVLA</strong>（用于 CALVIN）、<strong>π₀ / π₀.₅</strong>（真实机器人对比）。</li><li>训练资源：在 <strong>NVIDIA A100</strong> GPU 上测量端到端延迟，包括先验构造、协方差交互和 token 选择。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>LIBERO</strong> 和 <strong>CALVIN ABC-D</strong> 仿真基准，以及真实机器人；测试时仅对观测图像施加平移、旋转、颜色抖动、遮挡和擦除等扰动。</li><li>主要评估指标：任务成功率（干净与扰动下）、<strong>CRS（Clean-Robust Score，干净与扰动成功率的调和平均）</strong>、端到端推理延迟（毫秒）。</li><li>关键实验结果：</li></ul>
+<p> - 在 70% 剪枝率（保留 30% token）下，PCP 在 LIBERO 干净任务上保持 <strong>97.2%</strong> 成功率（未剪枝基线为 97.1%），延迟从 <strong>121.42 ms 降至 80.41 ms</strong>（1.51 倍加速）。</p>
+<p> - 在 50% 保留率下，PCP 在五种扰动下的平均成功率比最强竞争对手高 <strong>3.5%</strong>，且干净到扰动的性能下降更小（13.9% vs 至少 16.5%）。</p>
+<p> - 在 CALVIN 长时序任务中，PCP 在 50% 保留率下与未剪枝 DreamVLA 的平均完成长度差距最小，在擦除扰动下目标 5 成功率超过 FastV <strong>9.9%</strong>。</p>
+<p> - 消融实验表明多阶协方差和动作对齐保护机制对鲁棒性均有贡献，缺失任一组件都会导致扰动成功率明显下降。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06653/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">GazeWAM: Intent-Aware Egocentric World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.06431/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">$Ψ_{0.1}$: A Steerable Humanoid VLA Model for Long-Horizon Loco-Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

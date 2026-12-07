@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GRACE-VLA: Geometry-Guided Rapid and Adaptive Contact-Aware Execution for Flow-Matching Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 GRACE-VLA，一个面向 flow-matching Vision-Language-Action (VLA) 模型的统一几何引导框架，用于接触感知的快速自适应执行。 解决三个被孤立处理的问题：3D 空间定位、少步去噪和固定执行 horizon 的效率-精度权衡；外部 3D 模块增加延迟，少步去噪受 VLM prefill 瓶颈制约，固定 horizon 无法兼顾自由空间效率和接触阶段精度。 核心思路是用单个 observation-only 的 20 步前向运动学锚点同时引导高精度接触操作、少步流生成和自适应执行 horizon 选择。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06802">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">GRACE-VLA: Geometry-Guided Rapid and Adaptive Contact-Aware Execution for Flow-Matching Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06802" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06802" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 GRACE-VLA，一个面向 flow-matching Vision-Language-Action (VLA) 模型的统一几何引导框架，用于接触感知的快速自适应执行。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.06802.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.06802.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.06802.webp" alt="GRACE-VLA: Geometry-Guided Rapid and Adaptive Contact-Aware Execution for Flow-Matching Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者均来自 Xiamen University（邮箱域 @stu.xmu.edu.cn）</p>
+        <ul class="article-facts"><li>arXiv 2612.06802</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者均来自 <strong>Xiamen University</strong>（邮箱域 <code>@stu.xmu.edu.cn</code>）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>GRACE-VLA</strong>，一个面向 flow-matching Vision-Language-Action (VLA) 模型的统一几何引导框架，用于接触感知的快速自适应执行。</li><li>解决三个被孤立处理的问题：3D 空间定位、少步去噪和固定执行 horizon 的效率-精度权衡；外部 3D 模块增加延迟，少步去噪受 VLM prefill 瓶颈制约，固定 horizon 无法兼顾自由空间效率和接触阶段精度。</li><li>核心思路是用单个 observation-only 的 20 步前向运动学锚点同时引导高精度接触操作、少步流生成和自适应执行 horizon 选择。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>统一几何引导（Horizon-20 ZeroLinear）</strong>：单个仅依赖观测的 20 步前向运动学锚点通过零初始化加性残差注入，在 3,000 步冻结 VLM 的后训练中同时提升接触精度和少步流生成稳定性；在 π0.5 RoboMimic 上排名第一，Square 成功率 +5.25 pp。</li><li><strong>锚点复用的自适应执行（HorizonRouterMLP）</strong>：轻量 CPU MLP（0.10–0.16 ms）复用同一 3D 锚点和 step-1 Euler 草案作为接触雷达，在线从 {4,8,12,16,20} 中选择执行 horizon；零样本从 LIBERO 迁移到 RoboMimic，在 1.25 mm 间隙的 ToolHang 上保持 +13.50 pp（相对固定 h=10）并减少超过三分之一的 VLM 调用。</li><li><strong>跨骨干多种子验证</strong>：在 SmolVLA（0.45B）和 π0.5（4.15B）上，四种子统计验证确认接触精度、零样本路由和 LIBERO-Long 的显著增益；在单块 RTX 4090 上实现 <strong>5.52×</strong> 加速和 <strong>211.1 Hz</strong> 摊销吞吐量，成功率 <strong>98.25%</strong>（LIBERO-Long 100%）。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>训练时 3D 边界锚点</strong>：基于机器人前向运动学离线计算 horizon 对齐的末端位移目标（H=20），为观测侧几何预测提供度量 3D 监督，无需深度编码器或对象位姿。</li><li><strong>观测侧读出与零初始化注入</strong>：通过可学习空间查询从冻结 VLM 的 KV cache 中提取空间隐变量 \(z_{aux}\)，预测 20 步位移；利用 <strong>ZeroLinear</strong> 零初始化加性残差注入动作专家，初始化时保持预训练 VLM–动作流形不变，避免早期表示冲击。</li><li><strong>推理时 3D 预测雷达</strong>：将 step-1 Euler 草案与 3D 锚点比较得到一致性残差 \(r_1\)，构建 26 维相对描述子（含 3D 边界、几何一致性、速度谷、曲率与夹爪变换），输入 CPU 上的 <strong>HorizonRouterMLP</strong> 选择执行 horizon。</li><li><strong>在线执行</strong>：每 chunk 仅做一次 VLM prefill 和 3D 读出；固定低 NFE（N=1/2/4），步 step-1 速度被 bit-exact 复用于后续 Euler 步，horizon 根据接触风险在线收缩或延长。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>RoboMimic Proficient-Human (PH)</strong>（Lift、Can、Square、ToolHang，其中 ToolHang 每侧间隙仅 1.25 mm）和 <strong>Clean LIBERO</strong>（四个套件）。</li><li>模型规模：<strong>SmolVLA</strong>（0.45B 参数）和 <strong>π0.5</strong>（4.15B 参数）。</li><li>训练与推理资源：后训练 3,000 步，VLM 主干冻结；推理在单块 <strong>NVIDIA RTX 4090</strong> 上进行；HorizonRouterMLP 在 CPU 上运行（0.10–0.16 ms）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：RoboMimic PH（每任务 100 轮）和 Clean LIBERO（400 轮）；推理延迟在同一台 RTX 4090 上测量。</li><li>主要指标：任务成功率、加速比、摊销吞吐量（Hz）、VLM 调用次数、chunk 延迟。</li><li>关键结果 1：在 RoboMimic PH 上，GRACE-VLA 在 π0.5 上整体成功率第一，Square 提升 <strong>+5.25 pp</strong>；Hard-2（Square+ToolHang）在 SmolVLA 和 π0.5 上均比 Vanilla FT 提升 <strong>+4.5 pp</strong>。</li><li>关键结果 2：在 ToolHang（1.25 mm 间隙）上，零样本 HorizonRouterMLP 在 N=2 和 N=4 下相对固定 h=10 提升 <strong>+13.50 pp</strong>，同时减少超过三分之一的 VLM 调用。</li><li>关键结果 3：在 Clean LIBERO 的 π0.5 上，达到 <strong>5.52×</strong> 加速和 <strong>211.1 Hz</strong> 摊销吞吐量，成功率 <strong>98.25%</strong>（LIBERO-Long 为 100%），单块 RTX 4090。</li><li>低 NFE 鲁棒性：在 N=1、2、4 下，Horizon-20 ZeroLinear 在 SmolVLA 和 π0.5 上均持续优于 Vanilla FT。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06836/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">$Φ$-WAM: A Latent World Action Model Conditioned on Control-Relevant Transitions for Vision-Language Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.06747/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DrillMem: Progressive Retrieval over Hierarchical Memory for Long-Horizon Robotic Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

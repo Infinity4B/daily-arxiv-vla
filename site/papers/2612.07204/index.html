@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CS-WAM: Conformal Safety-Shielded Latent World-Action Models for Real-Time Out-of-Distribution Autonomous Driving - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 CS-WAM（Conformal Safety-Shielded Latent World-Action Model），用于解决端到端自动驾驶和潜在世界-动作模型在闭环分布外（OOD）场景下安全性退化的问题。 通过真实 3D 语义占用数据诊断发现，OOD 感知退化时模型会产生过置信的“安全距离幻觉”，导致预测过于乐观；传统迭代 QP 安全滤波器则存在高尾部延迟，难以应对未建模 OOD 动力学。 目标是在保持实时控制的前提下，为紧凑潜在 WAM 添加无分布在线安全包络和毫秒级纵向控制屏蔽，实现可验证、可部署的闭环安全自动驾驶。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.07204">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">CS-WAM: Conformal Safety-Shielded Latent World-Action Models for Real-Time Out-of-Distribution Autonomous Driving</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.07204" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.07204" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 CS-WAM（Conformal Safety-Shielded Latent World-Action Model），用于解决端到端自动驾驶和潜在世界-动作模型在闭环分布外（OOD）场景下安全性退化的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.07204.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.07204.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.07204.webp" alt="CS-WAM: Conformal Safety-Shielded Latent World-Action Models for Real-Time Out-of-Distribution Autonomous Driving 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">哈尔滨工业大学：交通科学与工程学院、计算学部</p>
+        <ul class="article-facts"><li>arXiv 2612.07204</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>哈尔滨工业大学</strong>：交通科学与工程学院、计算学部</li><li><strong>哈尔滨工业大学重庆研究院</strong>（Chongqing Research Institute of HIT）</li><li><strong>重庆长安汽车股份有限公司</strong>（Chongqing Changan Automobile Co., Ltd.）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>CS-WAM</strong>（Conformal Safety-Shielded Latent World-Action Model），用于解决端到端自动驾驶和潜在世界-动作模型在闭环分布外（OOD）场景下安全性退化的问题。</li><li>通过真实 3D 语义占用数据诊断发现，OOD 感知退化时模型会产生过置信的“安全距离幻觉”，导致预测过于乐观；传统迭代 QP 安全滤波器则存在高尾部延迟，难以应对未建模 OOD 动力学。</li><li>目标是在保持实时控制的前提下，为紧凑潜在 WAM 添加无分布在线安全包络和毫秒级纵向控制屏蔽，实现可验证、可部署的闭环安全自动驾驶。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>真实 3D 占用 OOD 审计</strong>：基于 <strong>Occ3D-nuScenes</strong> 与 <strong>OccStress-nuScenes</strong> 配对数据，量化传感器丢帧和物理盲区对清障距离高估的影响，发现无屏蔽覆盖率降至 24.4%–26.4%、静态 split conformal 降至 42.5%–51.4%。</li><li><strong>延迟反馈无裁剪在线共形包络</strong>：提出最大跨视界单侧乐观非一致性分数，并用无裁剪自适应共形推理（ACI）更新，给出任意非平稳 OOD 下长时误覆盖上界 <strong>O(H/(Tγ))</strong> 的理论保证。</li><li><strong>精确盒约束闭式纵向屏蔽</strong>：用 1D 盒约束 KKT 闭式解替代迭代多视界 QP 求解器，证明零良性干预和 <strong>O(H)</strong> 复杂度，同时保持横向转向并防止倒车车道偏离。</li><li><strong>多随机种子验证</strong>：在 5 个随机种子、真实 Occ3D/OccStress 数据和 2,400 个 MetaDrive 闭环片段上，CS-WAM 维持 89.8%–90.5% 安全覆盖率，OOD 密集车流车辆碰撞从 49.0% 降至 0.0%，总安全违规从 59.0% 降至 31.0%，单核 P50 延迟 1.59 ms。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>潜在 WAM 架构</strong>：编码器 \(E_\psi\) 将 3D 占用或向量观测映射到 64 维潜在状态 \(z_t\)，策略 \(\pi_\omega\) 输出名义动作；残差动态 \(f_\theta\) 进行 H=5 步 rollout，预测视界内障碍物清障距离 \(\hat{c}_{t+k}\) 和纵向动作灵敏度。</li><li><strong>在线共形安全包络</strong>：维护滑动校准缓冲区和无裁剪风险参数 \(\alpha_t\)，计算 \((1-\alpha_t)\) 分位数 \(q_t\)；观察到现实清障距离后，用最大跨视界乐观残差更新 \(\alpha_{t+1}=\alpha_t+\gamma(\alpha-e_t)\)，OOD 时自动扩展安全边界，ID 时收紧。</li><li><strong>闭式纵向安全屏蔽</strong>：选取最关键视界步骤 \(k^*\) 和边界赤字 \(\Delta_t\)，通过批量两点无梯度前向 rollout 得到纵向灵敏度 \(\tilde{J}_{t,a}^{(k^*)}\)，然后以盒约束 KKT 闭式解进行纵向加速度屏蔽，保留横向转向。</li><li><strong>理论保证</strong>：证明延迟反馈下长时误覆盖误差为 <strong>O(H/(Tγ))</strong>；安全屏蔽在安全裕度足够时零干预，在有风险时保证清障距离不低于所需缓冲减去线性化残差；计算复杂度为 <strong>O(H)</strong> 标量操作，无迭代 QP 循环。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>Occ3D-nuScenes</strong>：真实 3D 语义占用网格，尺寸 200×200×16，16 类障碍物；用于训练和 ID 测试。</li><li><strong>OccStress-nuScenes</strong>：在 Occ3D 基础上引入 Dropout-Easy/Mid/Hard、Adversarial Traffic、Sector Blindspot 等 OOD 损坏，用于压力审计。</li><li><strong>MetaDrive 0.4.3</strong>：2,400 个闭环交互驾驶片段，覆盖名义和三种 OOD 场景；使用 259 维观测（19 ego 导航特征 + 240 LiDAR 光束）。</li><li><strong>模型规模</strong>：紧凑潜在 WAM 隐藏状态维度 \(D_z=64\)，动力学 rollout 视界 \(H=5\)，控制维度 \(D_u=2\)；训练占用预测器为四层跨步 CNN，AdamW、学习率 1.5e-3、45 epochs、Smooth-L1 损失。论文未给出总参数量。</li><li><strong>训练/推理资源</strong>：NVIDIA A100-SXM4-80GB GPU 服务器，Intel Xeon Platinum 8358 CPU @ 2.60 GHz；延迟测试为单核 CPU 环境。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>Pillar A（真实 3D 占用审计）</strong>：目标覆盖率 90%（\(\alpha=0.10\)）。在 Clean ID 上 CS-WAM 覆盖 90.3%±0.2%，静态 split CP 87.1%；在 Dropout-Hard 上，CS-WAM 维持 89.8%±0.1%，而静态 split CP 崩溃到 42.5%，无屏蔽仅 24.4%；在 Sector Blindspot 上 CS-WAM 90.2%±0.1%，静态 split CP 51.4%，无屏蔽 26.4%。</li><li><strong>Pillar B（闭环 MetaDrive 基准）</strong>：CS-WAM 在所有四个 ID/OOD 套件中消除车辆碰撞，其中 OOD 密集车流碰撞率从 49.0% 降至 0.0%，总安全违规率从 59.0% 降至 31.0%。</li><li><strong>标定与定理验证</strong>：在 \(\alpha \in \{0.05,0.10,0.15,0.20\}\) 时，经验覆盖率分别为 80.23%、85.23%、90.14%、95.11%，基本贴合理想 \(1-\alpha\) 对角线，验证了 Theorem 1 的覆盖保证。</li><li><strong>实时性</strong>：单核控制延迟 P50 为 1.59 ms，P99 为 1.75 ms，平均频率 618 Hz；P99 尾部延迟比迭代 CBF-QP 低 3.56 倍。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.07450/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">AM-TEC: Action-Relevant Multimodal Token Routing via Expert Choice in Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.07090/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">MaD-WAM: Unified Masked Discrete World-Action Modeling</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

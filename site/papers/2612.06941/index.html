@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TRACE: Tracking Intra- and Inter-Chunk Evolution via Action-to-Action Attention for VLA Failure Detection - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 TRACE，一种基于 VLA 动作专家中 action-to-action 注意力图 演化的轻量级在线失败检测器 解决 VLA 闭环执行中因误抓、停滞、碰撞等导致的静默失败问题；现有方法或依赖外部 VLM、重复采样，或忽略动作块内部依赖 通过复用单次策略前向传播的注意力图，实现低开销、因果、在线检测，适用于语言条件机器人操作" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06941">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">TRACE: Tracking Intra- and Inter-Chunk Evolution via Action-to-Action Attention for VLA Failure Detection</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06941" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06941" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 TRACE，一种基于 VLA 动作专家中 action-to-action 注意力图 演化的轻量级在线失败检测器</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.06941.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.06941.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.06941.webp" alt="TRACE: Tracking Intra- and Inter-Chunk Evolution via Action-to-Action Attention for VLA Failure Detection 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文 HTML 未明确标注作者所属机构；作者列表包括 Mingxiang Shen、Tianhao L…</p>
+        <ul class="article-facts"><li>arXiv 2612.06941</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文 HTML 未明确标注作者所属机构；作者列表包括 <strong>Mingxiang Shen</strong>、<strong>Tianhao Lyu</strong>、<strong>Yutong Fu</strong>、<strong>Yuting Chen</strong>、<strong>Qingchen Li</strong>、<strong>Guanglei Ding</strong>、<strong>Jiajia Chen</strong>、<strong>Yijia Zhang</strong>、<strong>Guanghui He</strong>、<strong>Ningyi Xu</strong></li><li>实验使用 <strong>AgiBot</strong> 机械臂平台，但作者单位信息在提供的 HTML 中缺失</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>TRACE</strong>，一种基于 VLA 动作专家中 <strong>action-to-action 注意力图</strong> 演化的轻量级在线失败检测器</li><li>解决 VLA 闭环执行中因误抓、停滞、碰撞等导致的静默失败问题；现有方法或依赖外部 VLM、重复采样，或忽略动作块内部依赖</li><li>通过复用单次策略前向传播的注意力图，实现低开销、因果、在线检测，适用于语言条件机器人操作</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>发现 flow-matching VLA 动作专家的 action-to-action 注意力时间演化与 rollout 失败强相关：成功 rollout 规律前进，失败前出现停滞、震荡、扩散</li><li>提出 <strong>TRACE</strong>，包含 CNN 前端提取 chunk 内关系 + 因果 Transformer 建模 chunk 间演化，首次同时建模 intra- 和 inter-chunk 动态</li><li>在 <strong>π0、π0.5、RhinoVLA</strong> 等策略上，于 LIBERO 仿真和真实 AgiBot 机器人上取得最佳整体 AUC/bACC/TWA，并支持未见任务泛化</li><li>将 TRACE 集成到闭环控制系统，仅增加 0.015% 参数、21 MiB 显存，动作执行频率从 25.2 Hz 微降至 25.1 Hz</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>输入：从策略前向传播中提取选定层 action-to-action 注意力图，对多步去噪平均并按训练集统计归一化，得到 z_t ∈ R^{N_h×H×H}</li><li><strong>Intra-chunk 特征提取</strong>：小型 CNN（B_s 个 strided conv blocks）将每时刻注意力图压缩为 d_f 维向量，保留动作块内依赖</li><li><strong>Inter-chunk 因果建模</strong>：B_t 层因果 Transformer + RoPE 聚合历史向量序列，输出当前表示 u_t；两个 MLP 头分别输出失败概率 p_fail 和进度估计 ρ_hat</li><li>训练损失：类别加权 BCE + 进度 Huber 损失 + 单调性正则；推理时用 EMA 平滑和连续 k 步超阈值确认发出警报</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真数据集：<strong>LIBERO</strong>（<strong>LIBERO-10</strong> 为主，另含 goal、object、spatial 套件）；任务拆分为 seen/unseen</li><li>真实机器人：<strong>AgiBot</strong> 机械臂，语言引导抓取放置任务，30 条 held-out 轨迹</li><li>策略模型：<strong>π0</strong>、<strong>π0.5</strong> 系列和 <strong>RhinoVLA</strong>（Qwen3-VL backbone）</li><li>资源：TRACE 仅增加 0.015% 参数、21 MiB GPU 显存；实验在 <strong>RTX 5090</strong> 上运行，策略+检测器端到端 25.1 Hz</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>指标：episode-level <strong>AUC</strong>、<strong>bACC</strong>、<strong>TWA</strong>；在 seen/unseen 任务上评估</li><li><strong>π0/π0.5 在 LIBERO-10</strong>：TRACE 在 AUC 和 bACC 上全部第一；例如 π0 unseen AUC .975、bACC .904，π0.5 unseen AUC .964、bACC .864</li><li><strong>跨套件 π0.5</strong>：四个 LIBERO 套件上 unseen AUC .825–1.000，显示强泛化</li><li><strong>RhinoVLA</strong>：seen AUC .984、bACC .943；unseen TWA .629 最佳，AUC 与最佳相差 .005 以内</li><li><strong>真实机器人</strong>：AUC .995、bACC .988、TWA .688，远超 SAFE、TDQC、FIPER 等基线（AUC 领先最强基线 +5.1，bACC +14.7）</li><li><strong>消融</strong>：注意力图 vs 隐藏状态显著提升（π0 unseen AUC .964 vs .923 vs SAFE .890；π0.5 .980 vs .853 vs .649）；CNN 前端、进度头、层选择均有正向贡献</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.07000/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">From Expert Paths to Task Failure: Visual Backdoors in MoE Robot Policies</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.06901/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Clutch: Reasoning by Consequence with Selective Chain-of-Thought for Driving VLAs</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

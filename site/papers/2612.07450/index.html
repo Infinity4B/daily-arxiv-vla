@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AM-TEC: Action-Relevant Multimodal Token Routing via Expert Choice in Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 AM-TEC（Action-Relevant Multimodal Token Routing via Expert Choice），一种面向视觉-语言-动作（VLA）模型的稀疏混合专家（MoE）框架。 解决多视图/触觉等丰富感官输入在 VLA 后训练中可能导致性能下降的问题，核心思路是让 token 相关性决定计算分配位置，而非简单删除 token。 通过保留完整多模态序列的 always-on Shared Expert，并让 Expert-Choice Token Router 选择少量 token 获得额外 Routed Expert 处理，实现选择性计算增强。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.07450">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">AM-TEC: Action-Relevant Multimodal Token Routing via Expert Choice in Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.07450" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.07450" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 AM-TEC（Action-Relevant Multimodal Token Routing via Expert Choice），一种面向视觉-语言-动作（VLA）模型的稀疏混合专家（MoE）框架。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.07450.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.07450.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.07450.webp" alt="AM-TEC: Action-Relevant Multimodal Token Routing via Expert Choice in Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京航空航天大学 机械工程及自动化学院</p>
+        <ul class="article-facts"><li>arXiv 2612.07450</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京航空航天大学</strong> 机械工程及自动化学院</li><li><strong>北京航空航天大学</strong> 虚拟现实技术与系统国家重点实验室</li><li><strong>北京人形机器人创新中心</strong></li><li><strong>北京大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>AM-TEC</strong>（Action-Relevant Multimodal Token Routing via Expert Choice），一种面向视觉-语言-动作（VLA）模型的稀疏混合专家（MoE）框架。</li><li>解决多视图/触觉等丰富感官输入在 VLA 后训练中可能导致性能下降的问题，核心思路是让 <strong>token 相关性决定计算分配位置</strong>，而非简单删除 token。</li><li>通过保留完整多模态序列的 always-on Shared Expert，并让 Expert-Choice Token Router 选择少量 token 获得额外 Routed Expert 处理，实现选择性计算增强。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>AM-TEC</strong> 框架：将预训练 VLA 的稠密 FFN 升级为始终在线的 Shared Expert + 容量受限的 Routed Expert，由 Expert-Choice Token Router 对 visual/tactile tokens 进行竞争选择。</li><li>提出 <strong>Temporal Motion-Saliency Guidance (TMSG)</strong>：以 token 的未来特征预测误差作为自监督时间变化信号，引导路由器关注运动显著区域，无需 token 重要性标注。</li><li>在 <strong>CALVIN</strong>、<strong>UniVTAC</strong> 两个仿真基准及 <strong>4 个真实世界人形机器人任务</strong> 上验证了方法在纯视觉和视觉-触觉设置下的有效性。</li><li>通过受控实验证明：保留 always-on 通路优于 MoD 型移除策略；ECTR 优于计算匹配的随机路由和更高计算量的 Top-2 token-choice 路由。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>以 <strong>π₀.₅</strong>（基于 PaliGemma 的稠密 VLA）为骨干，将每个预训练 FFN 复制为 <strong>Shared Expert</strong> 和 <strong>Routed Expert</strong>，两者均从相同的预训练权重初始化。</li><li><strong>Expert-Choice Token Router (ECTR)</strong>：采用 expert-choice 策略，容量因子 c ≤ 1，对 eligible visual/tactile tokens 进行 Top-k 选择，未被选中的 token 不经过 Routed Expert，但始终经过 Shared Expert。</li><li><strong>Temporal Motion-Saliency Guidance (TMSG)</strong>：使用共享的轻量预测器 φ 从 stop-gradient 的当前特征预测未来特征，以 MSE 作为 temporal-change score，通过 KL 散度引导路由分布；仅用于训练。</li><li>训练目标联合动作预测损失、TMSG 路由损失和未来特征重建损失，其中 stop-gradient 操作分离各分支的梯度更新。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>CALVIN</strong> 仿真基准（34 个语言条件任务，ABC→D 协议，1000 条五任务序列评估）。</li><li>使用 <strong>UniVTAC</strong> 仿真基准（8 个接触丰富任务，50 条训练轨迹/任务，100 条测试 rollout/任务）。</li><li>真实世界实验基于 <strong>天工 3.0</strong> 人形机器人，配备 <strong>Orbbec Gemini 336</strong> 相机和 <strong>BrainCo 五指灵巧手</strong>（指尖触觉传感器），每任务 100 条演示、20 次测试。</li><li>模型骨干为 <strong>π₀.₅</strong>（18 层 PaliGemma Transformer），全部 FFN 层被 upcycled 为 MoE 层；ECTR 容量因子设置在 c=0.25（即 1.25× FFN 计算量）。</li><li>论文未提供具体的 GPU/TPU 训练资源信息。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>CALVIN ABC→D</strong>：AM-TEC 将平均完成任务序列长度从 4.31 提升至 <strong>4.61</strong>，5 任务成功率从 79.5% 提升至 <strong>84.2%</strong>。</li><li><strong>UniVTAC</strong>：纯视觉设置平均成功率从 38.5% 提升至 <strong>45.5%</strong>；视觉-触觉设置从 47.4% 提升至 <strong>57.4%</strong>，且在全部 8 个任务上超过匹配基线。</li><li><strong>真实世界人形机器人</strong>：AM-TEC + Tactile 平均成功率达到 <strong>62.5%</strong>，相比直接触觉融合基线（37.5%）显著提升；在 Pick Screw 任务上触觉融合造成性能下降，而 AM-TEC + Tactile 仍达到 65.0%。</li><li><strong>路由范式对比</strong>：ECTR（1.25× 计算）在 CALVIN 上达 Avg. Len. 4.540，优于 Random-k（4.389）和 Top-2 Token Choice（4.368，2.00× 计算）；MoD 型无 Shared Expert 变体性能显著低于稠密基线（c=0.50 时 Avg. Len. 仅 3.922）。</li><li><strong>消融实验</strong>：路由容量因子峰值在 c=0.25；TMSG 监督最后 9 层时效果最佳，添加 TMSG 在 UniVTAC 触觉任务上从 54.3% 提升至 57.4%，真实世界任务从 55.0% 提升至 62.5%。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.07734/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">LiteVA: A Compact Task-Conditioned Vision-Action Policy for Real-Time Industrial Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.07204/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CS-WAM: Conformal Safety-Shielded Latent World-Action Models for Real-Time Out-of-Distribution Autonomous Driving</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

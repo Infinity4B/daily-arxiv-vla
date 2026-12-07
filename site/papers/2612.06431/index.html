@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>$Ψ_{0.1}$: A Steerable Humanoid VLA Model for Long-Horizon Loco-Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Ψ_0.1，一个混合人形机器人基础模型，结合预测器（predictor）、规划器（planner）和控制器（controller），实现显式可操纵性，可在长程全身移动操作任务中自主执行长达五分钟。 主要解决问题：现有 VLA 模型在分布外任务上倾向于盲目跟随训练轨迹，泛化性差；而世界模型虽泛化性更好但推理时间过长，难以满足人形机器人实时控制需求。 通过将未来图像作为显式引导输入规划器，Ψ_0.1 在保持实时性的同时获得更强的语言指令遵循能力和跨任务泛化能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06431">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-03">2026-12-03</time></p>
+        <h1 class="article-title">$Ψ_{0.1}$: A Steerable Humanoid VLA Model for Long-Horizon Loco-Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06431" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06431" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Ψ_0.1，一个混合人形机器人基础模型，结合预测器（predictor）、规划器（planner）和控制器（controller），实现显式可操纵性，可在长程全身移动操作任务中自主执行长达五分钟。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">$Ψ_{0.1}$: A Steerable Humanoid VLA Model for Long-Horizon Loco-Manipulation</p>
+</div></figure>
+        <p class="article-unit">USC Physical Superintelligence Lab（南加州大学物理超智能实验室）</p>
+        <ul class="article-facts"><li>arXiv 2612.06431</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>USC Physical Superintelligence Lab</strong>（南加州大学物理超智能实验室）</li><li><strong>Texas A&amp;M University</strong>（德克萨斯A&amp;M大学）</li><li><strong>WorldEngine AI</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Ψ_0.1</strong>，一个混合人形机器人基础模型，结合<strong>预测器（predictor）</strong>、<strong>规划器（planner）</strong>和<strong>控制器（controller）</strong>，实现显式可操纵性，可在长程全身移动操作任务中自主执行长达五分钟。</li><li>主要解决问题：现有 <strong>VLA 模型</strong>在分布外任务上倾向于盲目跟随训练轨迹，泛化性差；而<strong>世界模型</strong>虽泛化性更好但推理时间过长，难以满足人形机器人实时控制需求。</li><li>通过将未来图像作为显式引导输入规划器，Ψ_0.1 在保持实时性的同时获得更强的语言指令遵循能力和跨任务泛化能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Ψ_0.1</strong> 混合人形基础模型，将预测器、规划器和控制器结合，实现通过语言指令和未来图像的显式可操纵性，在多个真实机器人任务中展示泛化能力并支持长达五分钟的自主执行。</li><li>提出<strong>时间条件图像世界模型</strong>，能够根据当前观察、子任务提示和时间差 Δt 稳健地预测未来世界状态，泛化到新颖语言指令和任务；时间条件是实现稳定图像空间可操纵的关键。</li><li>提出<strong>变长动作块预训练范式</strong>，从自我中心人类视频中随机采样两个时间帧，预测连接这两个帧的变长动作序列，使模型能在视觉空间直接学习规划，提升对未来图像的理解和利用能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>预测器</strong>：由子任务预测器（基于 <strong>Qwen3-VL-4B</strong>）和图像世界模型（基于 <strong>Cosmos3-Nano</strong> 生成塔）组成。子任务预测器判断当前子任务是否完成并输出下一个子任务提示；图像世界模型根据当前图像、子任务提示和时间差 Δt 生成未来图像。</li><li><strong>规划器</strong>：基于 <strong>Ψ_0</strong> 架构，VLM 骨干为 <strong>Qwen3-VL-2B</strong>，动作专家为流匹配 <strong>MM-DiT</strong>。输入当前观察、语言指令和未来图像，输出全身动作块。采用三阶段训练：变长动作块预训练（在 EgoDex 等人类视频数据上）、全身人形数据后训练（约 100 小时人形演示）、多任务微调。</li><li><strong>控制器</strong>：采用 <strong>SONIC</strong> 全身控制器，规划器输出手部关节、SONIC 运动 token 和颈部关节目标，由 SONIC 解码为 29 个身体关节的位置目标。使用推理时 <strong>Real-Time Chunking (RTC)</strong> 实现动作块的异步平滑执行，支持踢、弯腰等全身协调运动。</li><li>关键创新：显式未来图像引导（区别于世界动作模型仅隐式利用未来预测）、时间条件图像生成、变长动作块预训练目标。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>预训练数据</strong>：约 <strong>829 小时</strong> EgoDex 自我中心人类视频（用于规划器 VLM 预训练）；约 <strong>1.75k 小时</strong> EgoDex + EgoVerse 人类视频以及 Humanoid Everyday 和 UnifoLM 人形数据（用于图像世界模型训练）。</li><li><strong>后训练数据</strong>：约 <strong>100 小时</strong>人形机器人演示，来自 <strong>Humanoid Everyday</strong>、<strong>UnifoLM-WBT</strong>、<strong>Ψ_0</strong> 以及通过 <strong>SONIC</strong> 直接遥操作收集的数据。</li><li><strong>子任务预测器数据</strong>：约 <strong>72 小时</strong>人形演示，包含约 <strong>36,570 个</strong>子任务标注。</li><li><strong>模型规模</strong>：动作专家约 <strong>670M</strong> 参数；VLM 为 <strong>Qwen3-VL-2B</strong>；子任务预测器为 <strong>Qwen3-VL-4B</strong>；图像世界模型基于 <strong>Cosmos3-Nano</strong>。</li><li><strong>训练资源</strong>：规划器 VLM 预训练使用 <strong>32 块 NVIDIA H100 GPU</strong>，训练 <strong>20 天</strong>；动作专家后训练使用 <strong>16 块 H100 GPU</strong>，训练 <strong>3 天</strong>；微调 40,000 步。部署使用 <strong>2 块 NVIDIA RTX 5090 GPU</strong>（一块运行规划器和子任务预测器，一块运行世界模型）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>硬件平台</strong>：<strong>Unitree G1</strong> 人形机器人（29 个身体自由度，两个 <strong>Dex3-1</strong> 灵巧手各 7 自由度，2 自由度颈部，<strong>ZED Mini</strong> 相机）。</li><li><strong>评估任务</strong>：桌面抓放（泛化到新物体和新容器）、全身抓放（泛化到新物体和新布局）、长程家庭日常任务（5 个任务串联，平均约 5 分钟完成）、任务级操纵（从任务 2 直接切换到任务 5 的早期过渡，仅使用一次演示进行微调）。</li><li><strong>主要指标</strong>：成功率（Success Rate）和任务进度（Task Progress）。</li><li><strong>关键结果</strong>：Ψ_0.1 在所有桌面和全身抓放设置中达到最高或并列最高成功率；在<strong>新物体和新布局</strong>场景中，成功率比最强基线提高 <strong>25%</strong>；在<strong>跨任务转移</strong>中，任务进度比最强基线提高 <strong>43%</strong>；在长程例程中，Ψ_0.1 在 <strong>30%</strong> 的试验中无需任何辅助完成整个例程，而所有基线均无法完成。</li><li><strong>消融实验</strong>：未来图像输入、变长动作块预训练、人形后训练均对性能有正向贡献；其中变长预训练相比固定长度预训练大幅提升了可操纵性（成功率从 10/20 提升至 14/20，全身抓放从 9/20 提升至 13/20）；加入人形后训练进一步将全身抓放成功率从 13/20 提升至 16/20。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06518/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Beyond Visual Saliency: Physical Consistency-Guided Token Compression for Robust Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.06308/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Introspective Features for Failure Prediction in Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

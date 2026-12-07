@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>A Simple World Action Model - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 FAR（Feature-to-Action Regression），一种简单快速的世界行动模型（WAM）配方，用于在训练见过的任务上进行下一动作块预测。 针对现有 WAM 普遍采用下游视觉微调、未来想象和迭代动作去噪的现状，论文质疑这些机制是否必要，并证明仅使用好的预训练视觉特征即可直接回归动作。 FAR 在模拟基准和真实世界动态操作中均取得有竞争力的成功率，同时大幅降低推理延迟。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.07966">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">A Simple World Action Model</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.07966" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.07966" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 FAR（Feature-to-Action Regression），一种简单快速的世界行动模型（WAM）配方，用于在训练见过的任务上进行下一动作块预测。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.07966.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.07966.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.07966.webp" alt="A Simple World Action Model 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者主要来自 UCSD（加州大学圣迭戈分校） 和 Adobe 公司。</p>
+        <ul class="article-facts"><li>arXiv 2612.07966</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>UCSD（加州大学圣迭戈分校）</strong> 和 <strong>Adobe</strong> 公司。</li><li>部分作者标注了 UCSD 附属关系，而论文中明确提及实习于 Adobe，且多个作者来自 Adobe。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>FAR（Feature-to-Action Regression）</strong>，一种简单快速的世界行动模型（WAM）配方，用于在训练见过的任务上进行下一动作块预测。</li><li>针对现有 WAM 普遍采用下游视觉微调、未来想象和迭代动作去噪的现状，论文质疑这些机制是否必要，并证明仅使用好的预训练视觉特征即可直接回归动作。</li><li>FAR 在模拟基准和真实世界动态操作中均取得有竞争力的成功率，同时大幅降低推理延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>FAR</strong> 方法：直接从冻结的预训练视觉特征回归动作块，采用单一 L1 损失，一次前向传播生成动作块，无需未来图像或潜变量预测。</li><li>实验证明在所见任务上，<strong>好的预训练视觉特征足以</strong>学习强机器人策略；FAR 在 LIBERO 和 RoboTwin 2.0 上达到与领先 WAM 相当的成功率。</li><li>通过 <strong>CUDA Graphs、选择性编译和任务条件预计算</strong> 等硬件加速手段，最快 FAR 配置在 H100 上中位推理延迟低于 6 ms（排除 I/O），且保持原生精度和位相同输出。</li><li>在<strong>真实世界动态传送带抓取</strong>任务中，FAR 的成功率显著高于 FastWAM 和 π0.5，证明了低延迟在动态操作场景中的关键优势。</li><li>FAR 成为当前在所见任务上最简单且（硬件加速后）最快的 WAM 配方之一。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>FAR 由<strong>冻结的预训练视觉编码器</strong>和<strong>可训练的动作模型</strong>组成。</li><li>视觉编码器提取多层特征，特征融合器将其映射为固定数量的视觉令牌；动作模型使用 <strong>Transformer</strong> 处理视觉令牌与空白动作令牌的拼接，通过自注意力和 <strong>AdaLN</strong> 条件化于任务嵌入。</li><li>训练目标仅为<strong>平均 L1 动作误差</strong>，视觉编码器保持冻结，只优化动作模型参数。</li><li>推理加速采用 <strong>CUDA Graphs</strong> 捕获固定输入形状的计算图，结合选择性编译减少内核启动开销，并预计算任务条件嵌入，保证输出与原生 eager 模式完全一致。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>模拟基准</strong>：LIBERO（40 个单臂任务，1693 个演示）和 RoboTwin 2.0（50 个双臂任务，27500 个演示）。</li><li><strong>真实世界数据</strong>：在传送带抓取平台上使用 50 个演示微调；机器人平台为 <strong>Unitree G1</strong>。</li><li><strong>视觉编码器</strong>：使用 7 种预训练模型，包括 <strong>I-JEPA-H、V-JEPA2-H、DINOv3-H+、DINOv3-7B、Wan2.2 I2V、MiniMaxH3 FL2VA、FLUX.2 Klein</strong>。</li><li><strong>模型规模</strong>：FAR 配置的总参数量从 <strong>0.4B 到 7B</strong> 不等（例如 I-JEPA-H 为 1B，DINOv3-7B 为 7B）。</li><li><strong>训练资源</strong>：LIBERO 训练使用 <strong>8×A100-SXM4-80GB GPU</strong>，约 2-4 小时；RoboTwin 2.0 使用 <strong>64×A100-SXM4-80GB GPU</strong>，约 4-10 小时。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：LIBERO 和 RoboTwin 2.0 模拟基准，以及真实传送带抓取平台；延迟在 <strong>H100-80GB-HBM3 GPU</strong> 上测量。</li><li><strong>评估指标</strong>：<strong>成功率 (SR, %)</strong> 和 <strong>端到端推理延迟 (E2E P50, ms)</strong>。</li><li><strong>模拟结果</strong>：在 LIBERO 上，FAR (I-JEPA-H) 平均成功率 <strong>98.50%</strong>，与 LaWAM (98.80%) 和 FasterWAM (98.75%) 相当；在 RoboTwin 2.0 上，最佳 FAR 配置达到 <strong>93.00%</strong>。</li><li><strong>真实世界结果</strong>：在传送带速度为 6.0 cm/s 时，FAR (I-JEPA-H) 成功率 <strong>60%</strong>，而 FastWAM 和 π0.5 均为 <strong>0%</strong>。</li><li><strong>延迟结果</strong>：未硬件加速时，FAR (I-JEPA-H) 在 LIBERO 上 E2E 延迟 <strong>46.74 ms</strong>，约比 LaWAM 快 5 倍、比 FasterWAM 快 9 倍；硬件加速后，最快 FAR 配置中位延迟 <strong>5.70 ms (LIBERO)</strong> 和 <strong>5.72 ms (RoboTwin 2.0)</strong>（排除 I/O）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.07980/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">AOPSI: Assisted On-Policy Self-Improvement for World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.07941/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Denoising Predictive Coding: End-to-End Generative World Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

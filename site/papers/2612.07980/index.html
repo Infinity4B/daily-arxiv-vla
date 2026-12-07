@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AOPSI: Assisted On-Policy Self-Improvement for World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究世界动作模型（WAM）在机器人控制中的动作暴露偏差问题：闭环执行时预测动作偏离专家动作会导致状态分布偏移，错误持续累积。 作者在 RoboCasa 仿真框架中构建复合任务数据集，其物体布局更密集、接触动力学更丰富，但缺少专家轨迹。 为在无专家监督下训练，提出 AOPSI（Assisted On-Policy Self-Improvement），通过迭代收集模型自身成功轨迹来缩小训练与部署分布差距。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.07980">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">AOPSI: Assisted On-Policy Self-Improvement for World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.07980" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.07980" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究世界动作模型（WAM）在机器人控制中的动作暴露偏差问题：闭环执行时预测动作偏离专家动作会导致状态分布偏移，错误持续累积。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.07980.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.07980.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.07980.webp" alt="AOPSI: Assisted On-Policy Self-Improvement for World Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Adobe Research：Jaden Park（实习）、Yiqun Mei、Yong Jae Le…</p>
+        <ul class="article-facts"><li>arXiv 2612.07980</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Adobe Research</strong>：<strong>Jaden Park</strong>（实习）、<strong>Yiqun Mei</strong>、<strong>Yong Jae Lee</strong>、<strong>Shraman Pramanick</strong></li><li><strong>University of Wisconsin–Madison</strong>：<strong>Jaden Park</strong> 联合所属</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>世界动作模型（WAM）</strong>在机器人控制中的<strong>动作暴露偏差</strong>问题：闭环执行时预测动作偏离专家动作会导致状态分布偏移，错误持续累积。</li><li>作者在 <strong>RoboCasa</strong> 仿真框架中构建<strong>复合任务数据集</strong>，其物体布局更密集、接触动力学更丰富，但缺少专家轨迹。</li><li>为在无专家监督下训练，提出 <strong>AOPSI（Assisted On-Policy Self-Improvement）</strong>，通过迭代收集模型自身成功轨迹来缩小训练与部署分布差距。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>AOPSI</strong>：迭代训练流程，无需额外人类演示或教师模型即可扩充 WAM 训练数据。</li><li>使用<strong>场景图（SG）</strong>自动诊断失败语义并选择简单仿真器辅助动作，提高训练覆盖率和下游任务成功与未来预测质量。</li><li>在 <strong>RoboCasa</strong> 上构建并计划发布<strong>复合任务训练轨迹和评估数据</strong>，具有更密物体布局与更丰富接触动力学。</li><li>在同等训练预算下，相比继续训练原始 RoboCasa 数据，显著提升 RoboCasa 成功率、复合任务首阶段成功率与全组合成功率，并改善未来预测指标。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>复合任务构造</strong>：每个任务由初始场景和有序原子目标组成，原子目标来自 RoboCasa 的 24 个原子任务，训练/测试分别含 1,324 和 652 个组合；训练组合含 2–4 个目标，测试组合含 2–6 个目标。</li><li><strong>场景图（SG）</strong>：在仿真器内用谓词语言图表示空间关系和物体状态，节点为物体、固定装置和夹爪，边为 unary/binary 谓词，如 inside(A, B)、open(A)。</li><li><strong>失败诊断与仿真辅助</strong>：根据 SG 将失败分为目标从未获取、处理错误物体、门/抽屉未完成等类别；辅助方式包括移动夹爪到目标附近/上方/远离/返回初始位姿，或追加指令让策略先移除干扰物体。</li><li><strong>辅助轨迹收集</strong>：每轮用当前 WAM 尝试未完成任务；失败后将原子任务起始状态恢复，应用辅助动作后重新尝试，成功轨迹保留用于训练，失败轨迹用于动力学和价值监督。</li><li><strong>迭代在线更新</strong>：将收集轨迹与原始 RoboCasa 数据混合，每 1,620 步更新收集一次，共 25 轮；策略在成功轨迹上训练，世界模型和价值函数在成功与失败轨迹上训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>RoboCasa</strong> 原始专家数据，以及自建的 RoboCasa 复合任务数据集；训练 1,324 个组合、评估 652 个组合，覆盖 24 个原子任务。</li><li>基座模型：<strong>Cosmos Policy</strong> 的已发布 RoboCasa 训练检查点。</li><li>模型规模/参数量：论文未明确披露参数量；基座为 Cosmos Policy 检查点。</li><li>训练配置：总更新 40,500 步，全局 batch size 800；策略/世界模型/价值函数采样概率分别为 0.5/0.25/0.25；每 1,620 步执行一次在线收集，共 25 轮；GPU/TPU 类型未说明。</li><li>数据规模：原始 RoboCasa 含 1,199 条成功与 92 条失败轨迹；首次无辅助收集得到 696 条成功、1,285 条失败；首次辅助收集得到 1,022 条成功、2,420 条失败；25 轮后 <strong>AOPSI</strong> 累计收集 1,923 条成功轨迹，比无辅助的 <strong>Opsi</strong>（1,144）多 68%。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：RoboCasa 验证任务（3,600 次试验）和 Composite 评估集（1,956 次试验），重复 3 个随机种子；成功执行使用 16 步动作块后重规划。</li><li>主要指标：任务成功率（RoboCasa 总体成功率；Composite 的 First、Later、Full 成功率），未来预测质量 <strong>PSNR/SSIM/LPIPS</strong>。</li><li>关键结果：</li></ul>
+<p> - <strong>AOPSI</strong> 在 RoboCasa 成功率为 68.5%，比继续训练基线 <strong>Extended</strong> 的 65.3% 高 3.2 个百分点；首阶段复合任务成功率为 52.7%，比 Extended 的 37.1% 高 15.6 个百分点。</p>
+<p> - 全组合成功率从 Extended 的 1.4% 提升到 <strong>AOPSI</strong> 的 3.1%；Later 阶段成功率为 20.8%。</p>
+<p> - 未来预测：<strong>AOPSI</strong> 在 RoboCasa 上 PSNR 比 Extended 高 2.01 dB，在 Composite 上高 3.56 dB；Composite LPIPS 从 0.235 降至 0.130。</p>
+<p> - 单次辅助收集 <strong>OffAsst</strong> 在 RoboCasa 为 67.7%、首阶段 47.1%，高于无辅助 <strong>Offline</strong> 的 65.9%/41.7%，但低于迭代辅助 <strong>AOPSI</strong>，表明迭代与辅助结合最有效。</p>
+<p> - 失败恢复消融：相同 3 次尝试预算下，<strong>AOPSI</strong> 恢复 166 个失败，无辅助重试恢复 91 个，辅助恢复效果显著。</p>
+<p> - 价值规划对成功率影响小于 1 个百分点，<strong>AOPSI</strong> 仍保持最优。</p>
+<p> - 顺序执行鲁棒性：在 330 个匹配试验中，所有模型在 Stage 1 结束后执行 Stage 2 成功率下降，但 <strong>AOPSI</strong> 下降最少（相对下降 50%），且绝对成功率最高。</p>
+<p> - 初始状态扰动鲁棒性：在物体位移和关节偏置下，<strong>AOPSI</strong> 在 RoboCasa 和 Composite 上均获得最高成功率，其次是 <strong>OffAsst</strong>。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.07966/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">A Simple World Action Model</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

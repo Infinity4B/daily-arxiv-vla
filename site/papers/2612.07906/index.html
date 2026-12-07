@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TempoLAM: Stable Event Content and Adaptive Temporal Alignment for Long-Horizon Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 TempoLAM，一个面向长程机器人操作的事件引导框架，解决语义事件与动作块在不同时间尺度上的不一致问题 核心目标是同时保持事件内容的稳定性（同一事件跨多个动作块）与适应执行节奏变化（慢速/快速执行、暂停重试等） 通过 ECE 维持事件表示，通过 ATM 建模近期运动与指令历史，从而引导预训练 VLA 策略" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.07906">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">TempoLAM: Stable Event Content and Adaptive Temporal Alignment for Long-Horizon Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.07906" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.07906" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 TempoLAM，一个面向长程机器人操作的事件引导框架，解决语义事件与动作块在不同时间尺度上的不一致问题</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.07906.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.07906.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.07906.webp" alt="TempoLAM: Stable Event Content and Adaptive Temporal Alignment for Long-Horizon Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者均来自 South China University of Technology（华南理工大学）…</p>
+        <ul class="article-facts"><li>arXiv 2612.07906</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者均来自 <strong>South China University of Technology</strong>（华南理工大学），其中 <strong>Huaidong Zhang</strong> 为通讯作者</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>TempoLAM</strong>，一个面向长程机器人操作的事件引导框架，解决语义事件与动作块在不同时间尺度上的不一致问题</li><li>核心目标是同时保持事件内容的稳定性（同一事件跨多个动作块）与适应执行节奏变化（慢速/快速执行、暂停重试等）</li><li>通过 <strong>ECE</strong> 维持事件表示，通过 <strong>ATM</strong> 建模近期运动与指令历史，从而引导预训练 VLA 策略</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>事件内容编码器（ECE）</strong>，基于因果观测和过去事件记忆直接编码当前活跃事件，并在多个动作块间保持该事件代码</li><li>提出 <strong>自适应时间映射器（ATM）</strong>，将带时间戳的视觉变化与近期指令结合，生成事件条件下的节奏上下文</li><li>设计轻量加法残差接口，将事件内容与节奏上下文分别注入冻结 VLA 策略的状态 token 和动作 token</li><li>在 <strong>RoboCasa365</strong>、<strong>RoboDojo</strong> 和真实机器人上验证任务性能、事件语义准确性及节奏鲁棒性，均优于基线</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>ECE</strong>：使用冻结的 <strong>DINOv2</strong> 提取主视角视觉特征，与本体感知融合得到状态特征；输入指令 token、最近 8 步观测和最多 8 个历史事件代码，经两层因果 Transformer 编码；边界头比较当前上下文、事件入口状态和事件代码，输出边界概率</li><li><strong>ATM</strong>：计算相邻视觉特征差并除以实际时间间隔，得到每秒变化向量；用时间常数 0.5 秒的指数滑动平均保留运动方向和活跃度；结合近期指令摘要、当前状态和事件代码，通过 MLP 生成节奏上下文</li><li><strong>策略条件化</strong>：事件代码经投影器加到状态 token 序列，节奏上下文经投影器加到噪声动作 token 序列，两个投影器末端零初始化以保持预训练策略初始行为</li><li><strong>训练目标</strong>：联合动作流匹配损失、边界二分类损失（基于 UVD 事件区间）和事件效果预测损失（Huber），在仿真中冻结骨干，在真实机器人上对 <strong>Piper</strong> 平台微调骨干</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>RoboCasa365</strong>（18 个 Atomic-Seen、16 个 Composite-Seen、16 个 Composite-Unseen 任务，共 2500 轮评测）、<strong>RoboDojo</strong>（Generalize、Precision、Long-Horizon、Open 四组任务）</li><li>真实数据：<strong>AgileX Piper</strong> 机械臂上三个任务，每任务 20 条三摄像头演示，共 60 条，每任务评测 20 次</li><li>模型骨干：<strong>Xiaomi-Robotics-1 (XR-1)</strong>，使用 flow matching 动作生成；特征提取使用 <strong>DINOv2</strong>，事件区间标注使用 <strong>UVD</strong></li><li>训练资源：论文未明确列出 GPU/TPU 数量或训练时长</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RoboCasa365</strong>：TempoLAM 在 AS、CS、CU 上分别达到 <strong>84.4% / 62.5% / 37.1%</strong>，整体 <strong>62.3%</strong>；原生 XR-1 为 80.2% / 57.1% / 32.1%，整体 57.4%</li><li><strong>RoboDojo</strong>：Long-Horizon 组 Score/SR 达到 <strong>44.79 / 26.75</strong>，高于 XR-1 的 38.39 / 23.67；Generalize SR 提升 2.67 个百分点</li><li><strong>真实机器人</strong>：TempoLAM 整体成功率 <strong>55.0%</strong>，微调 XR-1 为 38.3%，三任务分别高出 20、10、20 个百分点</li><li><strong>节奏鲁棒性</strong>：在观测间隔 2×/0.5× 和执行速度 0.75×/1.25× 干预下，TempoLAM 成功率分别为 <strong>51.3 / 53.8 / 53.5 / 57.0</strong>，全面优于基线</li><li><strong>事件表示</strong>：检索分析表明 TempoLAM 的事件代码在语义上更稳定，支撑多阶段任务执行</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.07941/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Denoising Predictive Coding: End-to-End Generative World Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.07734/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LiteVA: A Compact Task-Conditioned Vision-Action Policy for Real-Time Industrial Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SpecMotion: Toward Open-Ended Robot Motion Control - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 SpecMotion，一个面向开放末端机器人运动控制的框架，核心是参数化运动规范（PMS）。 解决现有 VLA、世界动作模型和 Robot-Use Agent 在训练分布外运动需求上泛化不足，以及难以统一表达、组合并持续调整不同受控实体与物理量（位置、速度、力等）约束的问题。 目标：使 VLM 能零样本自主制定并联合执行复杂运动目标与约束，并在执行过程中逐项细化与调整。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.06860">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">SpecMotion: Toward Open-Ended Robot Motion Control</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.06860" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.06860" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 SpecMotion，一个面向开放末端机器人运动控制的框架，核心是参数化运动规范（PMS）。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.06860.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.06860.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.06860.webp" alt="SpecMotion: Toward Open-Ended Robot Motion Control 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">西北工业大学机电学院（School of Mechanical Engineering, Northw…</p>
+        <ul class="article-facts"><li>arXiv 2612.06860</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>西北工业大学机电学院</strong>（School of Mechanical Engineering, Northwestern Polytechnical University, Xi’an, China）</li><li><strong>南洋理工大学计算与数据科学学院</strong>（College of Computing and Data Science, Nanyang Technological University, Singapore）</li><li><strong>南洋理工大学电气与电子工程学院</strong>（School of Electrical and Electronic Engineering, Nanyang Technological University, Singapore）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>SpecMotion</strong>，一个面向开放末端机器人运动控制的框架，核心是<strong>参数化运动规范（PMS）</strong>。</li><li>解决现有 VLA、世界动作模型和 Robot-Use Agent 在训练分布外运动需求上泛化不足，以及难以统一表达、组合并持续调整不同受控实体与物理量（位置、速度、力等）约束的问题。</li><li>目标：使 VLM 能零样本自主制定并联合执行复杂运动目标与约束，并在执行过程中逐项细化与调整。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>PMS</strong>：六维运动规范结构，包括受控实体、参考基准、物理属性、目标语义、约束层级和时序语义，支持异构控制需求的灵活组合与独立编辑。</li><li>设计 <strong>统一运动求解器</strong>：将不同运动规范编译为统一评估接口，通过滚动时域 MPPI 和分层聚合严格优先硬约束。</li><li>提出 <strong>层次化运动细化（HMR）</strong>：基于逐规范执行残差的规则补偿，并在局部补偿失效时触发 VLM 重构规范与时序。</li><li>构建五类复杂开放任务、LIBERO/LIBERO-PRO 基准、消融与真机实验，验证零样本运动控制能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 VLM 根据任务指令、机器人状态和场景观测生成多阶段 PMS，经静态检查后按时间条件激活。</li><li>统一求解器以 <strong>50 Hz</strong> 运行：对候选轨迹进行前向预测，通过统一评估接口计算每个规范的归一化残差；连续目标逐步累计，终止目标在窗口末评估。</li><li>采用 <strong>分层评分聚合</strong>：普通目标/软约束 &lt; 规范硬约束 &lt; 固定硬约束，通过批次内范围放大逐级惩罚，保证安全关键约束优先。</li><li><strong>HMR</strong> 在执行阶段复用评估接口计算逐项残差；基于局部灵敏度的规则补偿修改求解器内部目标；当残差不改善、约束冲突、求解器局部停滞或环境变化时触发 VLM 重构。</li><li>补偿采用窗口内局部灵敏度估计和双重限幅，避免一步或累计过度调整。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真环境：<strong>MuJoCo</strong>，机器人平台包括 <strong>Franka FR3、iiwa 14、xArm7</strong>。</li><li>复杂开放任务：T1 受限到达、T2 杯子运输、T3 恒力擦拭、T4 精细书写、T5 动态参考跟踪；每类 100 个随机场景。</li><li>公开基准：<strong>LIBERO</strong> 和 <strong>LIBERO-PRO</strong> 各 5 个操作任务，每任务 50 次试验。</li><li>预训练 VLM：<strong>Gemini Flash、Gemini 系列、deepseek-v4.1-flash、claude-haiku-5-5</strong>；总调用 <strong>468,000</strong> 次，未做任务特定策略训练或 VLM 微调。</li><li>真机平台：<strong>Franka FR3</strong>。</li><li>论文未报告 VLM 的具体参数规模。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>复杂任务：VLM 生成的 PMS 整体 JSR 达 <strong>48.0%</strong>，GSR 达 <strong>71.0%</strong>；GSR 比最强基线高 <strong>43 个百分点</strong>（71.0% vs 28.0%）。</li><li>专家书写的 PMS 在五类任务平均 JSR 达 <strong>84.0%</strong>，明显超过 CoRAL† 等基线；T3 恒力擦拭 <strong>92.0%</strong>、T4 精细书写 <strong>90.0%</strong>，基线在 T3 为 0.0%。</li><li>LIBERO 平均成功率 <strong>98.0%</strong>，LIBERO-PRO 平均 <strong>90.0%</strong>，分别比最强基线高 27.6 和 44.4 个百分点。</li><li>消融：PMS 编辑归因准确率 <strong>100%</strong>、无误编辑、平均编辑得分 <strong>66.3%</strong>；HMR 恢复率比直接 VLM 重规划高 <strong>42.7 个百分点</strong>，且相比 VLM 局部补偿减少 <strong>36.3%</strong> VLM 调用，同时保持相当恢复率。</li><li>真机实验验证了精细接触操作、多部件协调控制以及执行中新增约束的连续调整能力。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.06901/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Clutch: Reasoning by Consequence with Selective Chain-of-Thought for Driving VLAs</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.06850/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CoRGI: Collision-Aware VLA Replanning via Adaptive Guidance and Tail-to-Latent Initialization</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

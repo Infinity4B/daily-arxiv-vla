@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sight-RLT: Control-Oriented RL Tokens from Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Sight-RLT，一种从冻结的 视觉-语言-动作 (VLA) 模型中提取和聚合控制相关读出的框架，用于轻量级在线强化学习。 针对现有方法 RLT 通过重建冻结 VLA 隐藏特征可能无法保留控制相关信息的问题，直接利用 VLA 特征通道的全局平均和局部 token 注意力来获取控制关键线索。 目标是在有限交互和计算预算下，提升精细操作任务（如毫米级装配）的在线策略性能，并在仿真和真实机器人上进行验证。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.07033">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-04">2026-12-04</time></p>
+        <h1 class="article-title">Sight-RLT: Control-Oriented RL Tokens from Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.07033" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.07033" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Sight-RLT，一种从冻结的 视觉-语言-动作 (VLA) 模型中提取和聚合控制相关读出的框架，用于轻量级在线强化学习。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.07033.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.07033.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.07033.webp" alt="Sight-RLT: Control-Oriented RL Tokens from Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">香港城市大学 (City University of Hong Kong)</p>
+        <ul class="article-facts"><li>arXiv 2612.07033</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>香港城市大学</strong> (<strong>City University of Hong Kong</strong>)</li><li><strong>悉尼大学</strong> (<strong>University of Sydney</strong>)</li><li><strong>Dexmal</strong> (公司/研究机构)</li><li>主要作者：Zixuan Huang、Jianyuan Guo (香港城市大学)，Yanxiang Ma、Jiaqi Liu、Chang Xu (悉尼大学)，Leyang Wang、Jiahang Bai、Ze Chen、Kaixin Liu、Erjin Zhou (Dexmal)</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Sight-RLT</strong>，一种从冻结的 <strong>视觉-语言-动作 (VLA)</strong> 模型中提取和聚合控制相关读出的框架，用于轻量级在线强化学习。</li><li>针对现有方法 <strong>RLT</strong> 通过重建冻结 VLA 隐藏特征可能无法保留控制相关信息的问题，直接利用 VLA 特征通道的全局平均和局部 token 注意力来获取控制关键线索。</li><li>目标是在有限交互和计算预算下，提升精细操作任务（如毫米级装配）的在线策略性能，并在仿真和真实机器人上进行验证。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Hidden Pooling</strong> 作为主要读出方式，直接对冻结 VLA 的最终层特征进行通道级平均，无需额外训练编码器，有效保留控制相关几何信息。</li><li>引入 <strong>Action-Q</strong>，一种基于演示动作监督的查询聚合机制，学习有范围的 token 级注意力，补充全局平均可能稀释的局部对齐线索。</li><li>设计 <strong>上下文条件晚期融合</strong>，在 actor 和 critic 中为两种读出分别与相同的控制上下文进行预对齐，再在第二隐藏层融合，降低融合后的过拟合风险。</li><li>提出 <strong>ManiSkill-Fine</strong> 仿真评估套件，包含四个精细操作任务（PEG、KIT、LIFT、CHARGER），具有共享的演示、基座策略、交互预算和评估协议，支持受控比较。</li><li>在 ManiSkill-Fine、ManiSkill 及真实世界任务上实现最优成功率，相对 RLT 有显著提升，并通过消融实验和几何探针验证读出与融合设计的有效性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>基础模型</strong>：使用 <strong>π0.5</strong> 作为冻结的 VLA 模型，提供参考动作块和最终层全前缀隐藏特征。</li><li><strong>Hidden Pooling</strong>：对 VLA 最终层的所有有效 token（图像、提示、状态）进行通道维平均池化，得到全局通道级读出 \(z_t^{\text{pool}}\)。</li><li><strong>Action-Q</strong>：使用一个交叉注意力块，多个可学习查询在预定义范围内（每个相机视图一个查询、一个全前缀查询）进行注意力聚合，利用演示动作通过辅助 flow head 进行离线监督训练；在线 RL 时冻结并被丢弃辅助头。</li><li><strong>上下文条件晚期融合</strong>：在 actor 和 twin critics 中，将每个读出（pooling 和 Action-Q）先通过投影并结合控制上下文（本体状态和参考/候选动作块），在各自的第一层分支中预对齐，然后在第二隐藏层进行融合。</li><li><strong>在线 RL</strong>：使用 <strong>TD3</strong> 算法训练轻量级 actor-critic，冻结 VLA 和读出模块，通过稀疏奖励（成功为 1，否则为 0）和参考动作正则化进行优化。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>ManiSkill-Fine</strong>：自建的四个精细操作仿真任务（PEG、KIT、LIFT、CHARGER），包含 1–3 mm 间隙的装配和稳定放置，使用视觉观测和本体感受，稀疏成功奖励，共享演示和协议。</li><li><strong>ManiSkill</strong>：五个标准任务（Insert、Pick、Stack、Plug、Push），每任务 1000 条演示联合微调一个策略。</li><li><strong>真实世界任务</strong>：三个真实机器人操作任务（Block、Charger、Cable），每个任务收集约 100 条演示进行微调。</li><li><strong>模型规模</strong>：使用 π0.5 作为 VLA 基座，参数量未明确但为大型 VLA（约 7B 参数级别，基于 π0.5 设计）。</li><li><strong>训练资源</strong>：论文未明确具体 GPU 数量，但仿真在线 RL 训练使用 500 episodes，包括 100 个 warmup episodes；真实世界在线训练数据量较小。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：ManiSkill-Fine（seen 和 unseen 初始化）、ManiSkill 标准基准、以及三个真实世界任务。</li><li><strong>评估指标</strong>：任务成功率（%），在多个训练种子（5 个）和流采样种子（3 个）上取平均，报告均值和标准差。</li><li><strong>ManiSkill-Fine 结果</strong>：Sight-RLT 在 seen 初始化上平均成功率 <strong>61.84%</strong>，unseen 上 <strong>40.52%</strong>，均优于 RLT (50.57% / 31.98%)、PLD、PD 和基线 VLA；相对 RLT 提升分别为 <strong>22.3%</strong> (seen) 和 <strong>26.7%</strong> (unseen)。</li><li><strong>ManiSkill 结果</strong>：Sight-RLT 平均成功率 <strong>69.80%</strong>，超过 RLT 的 67.60%、PLD 的 67.13%、PD 的 65.87% 和基线的 62.20%；在 Insert (40.33%) 和 Plug (16.00%) 等困难任务上提升明显。</li><li><strong>真实世界结果</strong>：Sight-RLT 在三项任务上平均成功率 <strong>67.8%</strong>，显著高于 RLT 的 53.3% 和基线的 33.3%（Block: 46.7% vs 30.0% vs 23.3%；Charger: 73.3% vs 63.3% vs 40.0%；Cable: 83.3% vs 66.7% vs 36.7%）。</li><li><strong>分析实验</strong>：Hidden Pooling 单独使用时比 RLT 高出 6.8 个百分点；Action-Q 与 Hidden Pooling 互补；晚期融合相比早期直接拼接提升平均成功率；几何探针显示 Hidden Pooling 解码位置误差 6.75mm、旋转误差 3.14°，优于 RLT 的 8.69mm/5.70°。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.07087/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Beyond Generative Modeling: Harnessing Visual Latent Dynamics for Action Learning</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.07000/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">From Expert Paths to Task Failure: Visual Backdoors in MoE Robot Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
