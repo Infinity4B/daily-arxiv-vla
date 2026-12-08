@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AnyContrast: Representing Anything with General-Purpose Contrastive Supervision - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 AnyContrast，一个通用目的的稀疏混合专家（MoE）嵌入模型，统一了开放语料库检索（bi-encoder）和 Jev 风格决策（从提示中列出的选项里选择） 解决现有通用多模态嵌入（UME）模型“专家化”问题：它们依赖固定指令，在部分基准上表现好，但在文本检索、推理检索、VLA、世界模型和 Jev 决策上落后 通过任务依赖对比学习和多样化指令/查询格式训练，在仅 3800 万样本上实现广泛任务的 SOTA 或竞争性能" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.11604">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">AnyContrast: Representing Anything with General-Purpose Contrastive Supervision</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.11604" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.11604" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 AnyContrast，一个通用目的的稀疏混合专家（MoE）嵌入模型，统一了开放语料库检索（bi-encoder）和 Jev 风格决策（从提示中列出的选项里选择）</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.11604.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.11604.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.11604.webp" alt="AnyContrast: Representing Anything with General-Purpose Contrastive Supervision 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">主要作者来自 Meta AI（Shlok Kumar Mishra、Wentao Bao、Aashu…</p>
+        <ul class="article-facts"><li>arXiv 2612.11604</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>主要作者来自 <strong>Meta AI</strong>（Shlok Kumar Mishra、Wentao Bao、Aashu Singh、Zihao Wang、Xiangjun Fan、Jun Xiao、Jianpeng Cheng）</li><li><strong>University of Central Florida</strong>（Xuanming Cui、Ser-Nam Lim）</li><li>Xuanming Cui 的标注为 “Work done at Meta”，Ser-Nam Lim 和 Jianpeng Cheng 为共同指导</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>AnyContrast</strong>，一个通用目的的<strong>稀疏混合专家（MoE）嵌入模型</strong>，统一了开放语料库检索（bi-encoder）和 Jev 风格决策（从提示中列出的选项里选择）</li><li>解决现有通用多模态嵌入（UME）模型“专家化”问题：它们依赖固定指令，在部分基准上表现好，但在文本检索、推理检索、VLA、世界模型和 Jev 决策上落后</li><li>通过任务依赖对比学习和多样化指令/查询格式训练，在仅 <strong>3800 万样本</strong>上实现广泛任务的 SOTA 或竞争性能</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>一个模型同时支持开放检索和 Jev 风格决策</strong>：AnyContrast 将两者统一为对独立编码的候选进行排序，根据候选集合（开放语料库、标签集或提示内选项）自适应</li><li><strong>任务依赖对比学习</strong>：每个训练 batch 来自单一任务，根据任务的标签结构动态决定 softmax 候选集和对称/非对称损失，减少假负样本和无关负样本影响</li><li><strong>随机指令池与 listwise 查询</strong>：从 4086 条指令池中采样训练查询指令，提高对指令改写的鲁棒性；对多选题使用 listwise 查询格式，使 bi-encoder 能模拟 Jev 型决策</li><li><strong>在多个基准上取得 SOTA 或竞争结果</strong>：在约 2–3B 活跃参数模型中，AnyContrast-A3B 在 9 个基准套件中领先 8 个，且对未见指令改写具有鲁棒性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>统一公式化</strong>：将检索、分类和决策统一为 <code>argmax</code> 嵌入相似度问题，候选集可以是开放语料库 <code>D</code>、标签集 <code>Y</code> 或提示内选项 <code>A</code></li><li><strong>稀疏 MoE 嵌入器</strong>：基于 <strong>Qwen3.5-35B-A3B</strong>，使用共享专家加路由专家，每 token 激活固定数量的专家；冻结路由器，为每个路由专家附加 LoRA 适配器</li><li><strong>任务依赖对比学习</strong>：对于开放检索，使用 in-batch 负样本和显式负样本，并掩盖可能的假负样本；对于分类，使用唯一标签代表作为负样本；对于选项列表，仅与自身选项竞争；损失根据任务是否对称选择双向或单向 InfoNCE，带梯度等级的任务使用 CoSENT 排序损失</li><li><strong>负样本构建</strong>：六类负样本来源：仅 in-batch、分级、数据集提供、任务结构构建、嵌入挖掘、闭集负样本（错误标签/答案/选项/UI元素）；挖掘负样本时使用 LLM 裁判过滤假负样本</li><li><strong>指令多样性</strong>：每个训练查询的指令从五个池中采样（标准指令、改写、相关任务指令、任务类型模板、通用提示），增强泛化能力</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>训练数据</strong>：361 个任务，最终 3820 万训练样本（其中初始混合 3190 万），覆盖文本、图像、视频、视觉文档、GUI 和机器人摄像头帧；任务分为检索（54.9%）、分类、问答、多选、agent/GUI/VLA、聚类/STS、组合/时刻检索、grounding 等八个族</li><li><strong>模型规模</strong>：初始化自 <strong>Qwen3.5-35B-A3B</strong>（总参数 35B，活跃参数 3.1B）；每个路由专家 LoRA rank 64、scale 128；路由器冻结</li><li><strong>训练资源</strong>：64 块 <strong>H200 GPU</strong>，batch size 512，峰值学习率 5e-5，62.2k 迭代，bf16 精度；输入最多 2048 tokens，图像 128–768 视觉 tokens，视频 8 帧</li><li><strong>第二阶段</strong>：使用 replay 混合和额外数据，峰值学习率 5e-6，总计 3820 万训练样本</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：MMEB-V2、MMEB-V3、MTEB、RTEB、MVEB、MRMR、MMLU-Pro、MMMU-Pro、JEVBench，以及 world-model、VLA、细粒度视觉任务（object-intervention、robot-episode、masklet retrieval）</li><li><strong>与 2–3B 活跃参数模型对比</strong>：<strong>AnyContrast-A3B</strong> 在 MMEB-V2 上 78.17，在 MMEB-V3 Text/Agent 上 52.23/48.82，MTEB 70.80，RTEB 70.81，MVEB 63.79，MRMR 62.66，MMLU-Pro 54.04，MMMU-Pro 41.83，平均 63.90，领先八个基准套件</li><li><strong>细粒度任务</strong>：在 7 个 held-out world-model、VLA 和视觉测试集上全部领先</li><li><strong>指令改写鲁棒性</strong>：在未见指令改写下，AnyContrast 保持平均分数，而 <strong>WeMM-Emb-2B</strong> 损失 2.73 分（14 任务）、<strong>BToks-2B</strong> 损失 4.15 分（12 MMEB 任务）</li><li><strong>训练数据效率</strong>：仅用 3820 万样本即可与使用外部数据的模型（如 WeMM-Emb-2B, Ovis-VL-Emb-2B）竞争或超越</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.11628/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SpaVLA: From Explicit 3D Spatial Understanding to Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.11564/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">GEAR-Nav: Geometric Energy-Guided Aggregation and Refinement for Vision-Language Navigation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Coarse-to-Sparse Diffusion for Efficient Image and Video Generation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出了 Coarse-to-Sparse (C2S) Diffusion框架，旨在解决扩散模型在高分辨率和长视频生成中因自注意力二次复杂度带来的高计算成本问题 核心思想是利用图像和视频的幂律频谱特性，在去噪过程中逐步提高分辨率（coarse）并局部化注意力（sparse），从而加速图像和视频生成 该方法无需架构修改，可训练无关地加速预训练模型，并支持后训练和预训练" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.10446">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">Coarse-to-Sparse Diffusion for Efficient Image and Video Generation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.10446" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.10446" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出了 Coarse-to-Sparse (C2S) Diffusion框架，旨在解决扩散模型在高分辨率和长视频生成中因自注意力二次复杂度带来的高计算成本问题</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.10446.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.10446.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.10446.webp" alt="Coarse-to-Sparse Diffusion for Efficient Image and Video Generation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Stanford University</p>
+        <ul class="article-facts"><li>arXiv 2612.10446</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Stanford University</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出了 <strong>Coarse-to-Sparse (C2S) Diffusion</strong>框架，旨在解决扩散模型在高分辨率和长视频生成中因自注意力二次复杂度带来的高计算成本问题</li><li>核心思想是利用图像和视频的幂律频谱特性，在去噪过程中逐步提高分辨率（coarse）并局部化注意力（sparse），从而加速图像和视频生成</li><li>该方法无需架构修改，可训练无关地加速预训练模型，并支持后训练和预训练</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出了统一的 <strong>Coarse-to-Sparse Diffusion</strong>框架，联合调度时空分辨率和注意力稀疏性，支持训练无关推理、后训练和计算高效的预训练</li><li>从模型功率谱推导出新的稀疏调度，并推广了Xiao等人[97]的粗调度，仅需两个超参数即可联合引导时空分辨率和注意力稀疏性</li><li>在图像、视频和世界-动作模型上展示了显著的墙壁时钟加速（图像高达 12.8 倍，视频高达 7.6 倍），同时保持生成质量或任务成功率</li><li>与蒸馏或特征缓存等正交技术兼容，可进一步加速（最高可达 86.6 倍）</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基于扩散模型的功率谱推导<strong>时空粗分辨率调度</strong>：根据频率的噪声主导程度确定每个时间步的空间和时间分辨率</li><li>提出<strong>时空稀疏注意力调度</strong>：利用 Wiener 滤波器的核宽度与最高已解析频率的波长成正比的关系，设置每个 token 的注意力窗口大小，该窗口随时间步缩小</li><li>结合渐进分辨率（降低 token 数）和局部注意力（降低注意力复杂度），从模型功率谱自动推导，无需学习模块或启发式</li><li>方法与现有优化注意力内核（如 FlashAttention）兼容，可直接转化为墙壁时钟加速</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>用于图像生成的模型包括 <strong>Ideogram 4</strong> 和 <strong>FLUX 3 Image Klein Base</strong></li><li>用于视频生成的模型包括 <strong>WAN 2.2 A14B</strong></li><li>用于世界-动作模型的模型包括 <strong>LingBot-VA</strong></li><li>训练和推理使用 <strong>NVIDIA H100 GPU</strong>（具体数量原文未明确）</li><li>模型规模和参数量未在提供的片段中详细说明</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>Aesthetic-Eval</strong> 的 500 个提示词上进行图像生成评估，使用多个指标（HPSv3、HPSv2.1、ImageReward、PickScore、CLIP-IQA+、MUSIQ、VQAScore、CLIP）</li><li>实验比较了多种基线方法（包括 RALU、JiT、SPEED、DiTFastAttn、AReA 等），C2S 在速度和质量上均优于或匹配基线</li><li>C2S 在 4096² 图像生成上实现高达 <strong>12.8 倍</strong>加速，在视频生成上实现 <strong>7.6 倍</strong>加速</li><li>与世界-动作模型结合时，C2S 以更少的内存 token 实现 <strong>2.5 倍</strong>加速且任务成功率相当</li><li>与蒸馏结合可获得最高 <strong>86.6 倍</strong>总加速，生成速度超过基础模型单步去噪时间</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.10458/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Patch, Don&#x27;t Retrain: Can LLM Agents Program the Weights of a Complex Robot Policy?</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.10401/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">KPE-AC: Kinetic Path Energy for Adaptive Chunking in Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

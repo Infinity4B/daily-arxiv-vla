@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>KPE-AC: Kinetic Path Energy for Adaptive Chunking in Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对视觉-语言-动作（VLA）模型中动作分块（action chunking）的执行 horizon 选择问题，提出 KPE-AC（Kinetic Path Energy-guided Adaptive Chunking）方法。 核心思想是深入单个动作 chunk 的生成过程，利用 flow matching 去噪路径上的速度信息来估计动作不确定性，从而自适应决定执行多少动作。 结合 Correction KPE（修正动能路径能量）与 Cross-Chunk Consistency (CCC)，在不修改生成动作的前提下动态调整执行 horizon，平衡控制精度与推理开销。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.10401">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">KPE-AC: Kinetic Path Energy for Adaptive Chunking in Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.10401" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.10401" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对视觉-语言-动作（VLA）模型中动作分块（action chunking）的执行 horizon 选择问题，提出 KPE-AC（Kinetic Path Energy-guided Adaptive Chunking）方法。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.10401.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.10401.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.10401.webp" alt="KPE-AC: Kinetic Path Energy for Adaptive Chunking in Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Yonsei University（延世大学）</p>
+        <ul class="article-facts"><li>arXiv 2612.10401</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Yonsei University</strong>（延世大学）</li><li>作者：Junhyuk Lee、Mangyu Kong、Sekwon Oh、Euntai Kim（通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对视觉-语言-动作（VLA）模型中动作分块（action chunking）的执行 horizon 选择问题，提出 <strong>KPE-AC</strong>（Kinetic Path Energy-guided Adaptive Chunking）方法。</li><li>核心思想是深入单个动作 chunk 的生成过程，利用 flow matching 去噪路径上的速度信息来估计动作不确定性，从而自适应决定执行多少动作。</li><li>结合 <strong>Correction KPE</strong>（修正动能路径能量）与 <strong>Cross-Chunk Consistency (CCC)</strong>，在不修改生成动作的前提下动态调整执行 horizon，平衡控制精度与推理开销。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>将图像生成中的 <strong>Kinetic Path Energy (KPE)</strong> 分析扩展到动作生成领域，提出 <strong>Correction KPE</strong> 以消除恒定速度位移的干扰，更准确地反映动作生成过程中的修正能量。</li><li>分析并证明（在条件高斯模型下）correction KPE 与动作不确定性之间的正相关关系，并使用晚期去噪阶段的 correction energy 作为不确定性信号。</li><li>设计 <strong>自适应动作分块策略</strong>：基于单次生成的动作 chunk 内部 energy 分布选择候选执行 horizon，无需额外采样。</li><li>引入 <strong>Cross-Chunk Consistency (CCC)</strong>，通过比较连续两个 chunk 对同一未来时刻的预测差异来调整执行 horizon，提升对跨观测预测变化的响应能力。</li><li>在 <strong>RoboCasa</strong>、<strong>LIBERO</strong> 仿真和 <strong>SO-101 真实机器人</strong>上验证，KPE-AC 在多个 flow-based VLA 骨干（<strong>π0</strong>、<strong>π0.5</strong>、<strong>GR00T N1.5</strong>）上均取得优于固定 horizon 及现有自适应方法（AAC、AutoHorizon）的成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Flow-based VLA 背景</strong>：动作专家通过 flow matching 从噪声逐步去噪生成动作 chunk，预测速度场 \(v_\theta\)。</li><li><strong>Correction KPE</strong>：对每个动作计算其沿去噪轨迹的速度与平均速度的偏差，得到修正能量 \(E^{\mathrm{corr}}\)；进一步聚焦于晚期去噪阶段（\(\tau \in [\tau_L, 1]\)）得到 \(E^{\mathrm{late}}\)，作为动作不确定性的代理指标。</li><li><strong>自适应阈值选择</strong>：利用单个 chunk 内能量分布，根据最大能量与平均能量构造自适应阈值 \(\gamma_t\)，选择第一个超过阈值的动作位置作为候选执行 horizon \(h_t^{\mathrm{KPE}}\)。</li><li><strong>Cross-Chunk Consistency (CCC)</strong>：计算当前 chunk 与上一 chunk 在重叠时间区间内的归一化预测差异 \(P_t\)，将候选 horizon 调整为最终 horizon \(h_t = \text{round}[h_{\min} + (1-P_t)(h_t^{\mathrm{KPE}} - h_{\min})]\)，差异越大越缩短 horizon 以提前观测。</li><li>整个过程复用去噪过程中已经计算的速度，额外开销仅约 1.30 ms（约 1% 的策略延迟），且无需训练或修改生成动作。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真环境</strong>：<strong>RoboCasa</strong>（28 个任务，分为 Relocation、Container、Rotation、Button 四组，每组 7 个任务，50 episode/任务/种子，3 个种子）；<strong>LIBERO</strong>（Spatial、Object、Goal、Long 四个 suite，每个 10 个任务，50 episode/任务/种子，3 个种子）。</li><li><strong>模型骨干</strong>：<strong>π0</strong>、<strong>π0.5</strong>、<strong>GR00T N1.5</strong> 三种 flow-based VLA 模型，原生 chunk 长度分别为 50、10、16。</li><li><strong>真实机器人</strong>：<strong>SO-101</strong> 机器人，任务为 Pick-and-Place 和 Target Placement；使用 π0.5 模型，每个任务用 48 个演示微调，12 个演示验证。</li><li><strong>计算资源</strong>：论文使用了预训练 VLA 模型，未详细说明训练 GPU 型号；推理时 KPE-AC 利用单次生成，无需多候选采样。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RoboCasa 仿真</strong>：KPE-AC 在 28 个任务上取得 <strong>49.62%</strong> 的平均成功率，超过 AAC（42.21%）和 AutoHorizon（45.90%），也超过最佳固定 horizon（h=30, 48.68%）。在 Relocation 和 Container 组表现突出。</li><li><strong>LIBERO 跨骨干</strong>：在三个骨干的十二个 suite 组合中，KPE-AC 均取得最高平均成功率；尤其在 π0 和 π0.5 的 Goal 和 Long suite 上提升显著。</li><li><strong>真实世界实验</strong>：在 SO-101 上，KPE-AC 在 Pick-and-Place 平均成功率为 <strong>43.33%</strong>（超过最佳固定 horizon 的 38.33%），Target Placement 平均成功率为 <strong>52.78%</strong>（超过最佳固定 horizon 的 41.67%），并优于 AutoHorizon。</li><li><strong>推理开销</strong>：KPE-AC 与 AutoHorizon 一样每次查询只生成一个 chunk，而 AAC 需生成 20 个候选；KPE-AC 每查询额外开销约 <strong>1.30 ms</strong>，总策略时延增加约 1%。</li><li><strong>消融研究</strong>：验证了 Correction KPE 相对于 raw KPE 的有效性、晚期去噪窗口的选择、CCC 的贡献等（详见论文附录）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.10446/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Coarse-to-Sparse Diffusion for Efficient Image and Video Generation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.10381/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">VM-VLA: Viewpoint-Robust Monocular Vision-Language-Action Model via Multi-View Representation Learning</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

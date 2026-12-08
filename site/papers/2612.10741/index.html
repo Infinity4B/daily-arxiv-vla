@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>WE-Dream: Generalizable Humanoid World-Action Models with Latent-Action Pretraining and Routed Attention - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 WE-Dream，一个 16B 参数的人形机器人世界-动作基础模型，通过潜在动作预训练将大规模人类第一人称视频经验迁移到全身控制。 核心解决两个问题：一是哪种动作表示最适合用人类视频扩展人形世界-动作模型；二是测试时是否仍需生成未来视频。 引入路由注意力以实现仅动作推理，避免生成未来视频；并构建真实机器人房间级基准，评估任务习得与多级泛化能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.10741">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">WE-Dream: Generalizable Humanoid World-Action Models with Latent-Action Pretraining and Routed Attention</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.10741" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.10741" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 WE-Dream，一个 16B 参数的人形机器人世界-动作基础模型，通过潜在动作预训练将大规模人类第一人称视频经验迁移到全身控制。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.10741.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.10741.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.10741.webp" alt="WE-Dream: Generalizable Humanoid World-Action Models with Latent-Action Pretraining and Routed Attention 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者主要来自 WorldEngine AI</p>
+        <ul class="article-facts"><li>arXiv 2612.10741</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>WorldEngine AI</strong></li><li>合作机构包括 <strong>University of Southern California</strong></li><li>通信作者 Yue Wang 同时隶属上述两个单位</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>WE-Dream</strong>，一个 <strong>16B 参数</strong>的人形机器人世界-动作基础模型，通过<strong>潜在动作预训练</strong>将大规模人类第一人称视频经验迁移到全身控制。</li><li>核心解决两个问题：一是哪种动作表示最适合用人类视频扩展人形世界-动作模型；二是测试时是否仍需生成未来视频。</li><li>引入<strong>路由注意力</strong>以实现仅动作推理，避免生成未来视频；并构建真实机器人房间级基准，评估任务习得与多级泛化能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>潜在动作预训练</strong>作为人形世界-动作模型扩展的有效目标：在 2k 小时人类视频上，潜在动作预训练相比手部姿态监督在 ID/L1/L2 上相对提升 32.7%、90.9%、177.8%；扩展至 10k 小时后 ID 成功率提升至 90.0%。</li><li>提出<strong>路由注意力</strong>机制：训练时以 p=0.5 混合联合路由和仅动作路由，推理时采用仅动作模式；在相同检查点上仅动作推理与联合推理成功率相近，混合路由训练优于固定路由训练。</li><li>建立<strong>三层次人形机器人泛化基准</strong>：评估分布内任务（ID）、新位置/物体/背景（L1）和未见技能组合（L2）；<strong>WE-Dream</strong> 在三个层次上分别比最强外部基线高 42.2、51.7、65.0 个百分点。</li><li>实现高效部署：结合 <strong>FP8 量化</strong>和<strong>实时分块</strong>，在单张 <strong>RTX 5090</strong> 上以约 260 ms 延迟运行 16B 策略，相比联合推理加速 2.9 倍，并维持 30 Hz 全身动作流。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基础模型初始化自 <strong>Wan2.1-I2V-14B</strong>，采用共享 <strong>DiT</strong> 主干：视频由冻结 VAE 编码，动作和状态使用可训练编码器，指令和参考图像分别由冻结的 <strong>UMT5-XXL</strong> 和 <strong>CLIP</strong> 编码。</li><li>使用<strong>块因果注意力</strong>进行时间组织，每个时间块包含视频潜变量、动作块和状态令牌；训练时采用<strong>流匹配目标</strong>同时预测视频和动作。</li><li><strong>路由注意力</strong>控制动作查询是否访问未来视频令牌：训练时以概率 0.5 在联合和仅动作路由间切换，推理时仅动作路由只读取历史上下文、动作噪声和状态，省略未来视频令牌。</li><li><strong>自我中心动作预训练</strong>使用冻结的<strong>潜在动作模型（LAM）</strong>从人类第一人称视频中提取 32 维潜在动作作为监督；同时对比手部姿态（48 维）和无动作视频预训练。</li><li>预训练后在 <strong>Unitree G1</strong> 上进行多任务后训练以适配人形状态和动作空间；部署时仅动作推理每步更新 25 个而不是 465 个令牌，并通过 <strong>SONIC</strong> 将潜在身体命令转换为关节目标。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>预训练人类第一人称视频数据集：<strong>EgoDex</strong>、<strong>EgoVerse</strong>、<strong>EgoWE</strong>，总规模最高达 <strong>10,000 小时</strong>；消融实验使用了 2k/5k/10k 小时不同规模。</li><li>机器人演示数据集：<strong>5.07 小时</strong>，覆盖 <strong>9 个任务族</strong>和 <strong>53 个指令定义子任务</strong>（房间级基准）。</li><li>模型规模：<strong>16B 参数</strong>，初始化自 <strong>Wan2.1-I2V-14B</strong>。</li><li>推理资源：单张 <strong>RTX 5090</strong> GPU，使用 FP8 量化和实时分块，约 260 ms 延迟，30 Hz 动作流；训练硬件配置在可见文本中未详述，完整训练配置见附录 B。</li><li>代码、模型权重、预训练数据和真实机器人数据已公开提供：https://yuewangwe.github.io/WE-Dream/</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：真实 <strong>Unitree G1</strong> 人形机器人，房间级基准，包含九个长时程家庭任务；设置 <strong>ID、L1、L2</strong> 三种泛化层次。</li><li>主要评估指标：任务成功率（success rate）。</li><li>关键实验结果：</li></ul>
+<p> - <strong>对比外部基线</strong>：<strong>WE-Dream</strong> 在 ID/L1/L2 上分别领先最强外部基线 <strong>42.2、51.7、65.0 个百分点</strong>。</p>
+<p> - <strong>预训练规模扩展</strong>：潜在动作预训练从 2k→5k→10k 小时，ID 成功率分别为 <strong>81.1%、86.7%、90.0%</strong>。</p>
+<p> - <strong>预训练目标消融</strong>：在相同 2k 小时数据上，潜在动作预训练比手部姿态监督在 ID/L1/L2 上分别高 <strong>20.0、33.3、40.0 个百分点</strong>（相对提升 32.7%、90.9%、177.8%），并优于无动作视频预训练。</p>
+<p> - <strong>路由注意力消融</strong>：混合路由训练比固定路由训练成功率更高；仅动作推理与同一检查点的联合视频-动作推理聚合成功率相近，混合训练同时提升两种模式。</p>
+<p> - <strong>推理效率</strong>：仅动作推理结合 FP8 量化和实时分块，在单张 RTX 5090 上约 260 ms 延迟，较联合模式加速 2.9 倍，并维持 30 Hz 全身动作流。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.10763/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Online Conformal Shielding: Safe Adaptation under Coupled Distribution Shifts</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.10550/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Dex-DAgger: Correcting Dexterous Hand Policies with a Compliant Active Leader Glove</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SEER: State-Estimated Event-Triggered Replanning for Frozen Robot Foundation Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对机器人基础模型（如视觉语言规划器和 VLA 策略）在零训练部署下的长时程任务执行问题，指出现有分层系统普遍采用固定间隔重规划，存在冗余查询和过早切换子目标两大缺陷 作者通过实证分析发现：在一个典型分层系统中，98.8% 的规划器推理重复当前子目标，74% 的子目标切换发生在子目标真正完成之前 提出 SEER（State-Estimated Event-Triggered Replanning）框架，让物理场景状态决定何时查询冻结模型，实现训练无关的高效重规划" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.09158">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-05">2026-12-05</time></p>
+        <h1 class="article-title">SEER: State-Estimated Event-Triggered Replanning for Frozen Robot Foundation Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.09158" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.09158" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对机器人基础模型（如视觉语言规划器和 VLA 策略）在零训练部署下的长时程任务执行问题，指出现有分层系统普遍采用固定间隔重规划，存在冗余查询和过早切换子目标两大缺陷</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">SEER: State-Estimated Event-Triggered Replanning for Frozen Robot Foundation Models</p>
+</div></figure>
+        <p class="article-unit">Jiaqian Zhu — Independent Researcher</p>
+        <ul class="article-facts"><li>arXiv 2612.09158</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Jiaqian Zhu</strong> — Independent Researcher</li><li><strong>Yang Zhang</strong> — University of North Texas（项目负责人、通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对机器人基础模型（如视觉语言规划器和 VLA 策略）在零训练部署下的长时程任务执行问题，指出现有分层系统普遍采用固定间隔重规划，存在<strong>冗余查询</strong>和<strong>过早切换子目标</strong>两大缺陷</li><li>作者通过实证分析发现：在一个典型分层系统中，98.8% 的规划器推理重复当前子目标，74% 的子目标切换发生在子目标真正完成之前</li><li>提出 <strong>SEER</strong>（State-Estimated Event-Triggered Replanning）框架，让物理场景状态决定何时查询冻结模型，实现训练无关的高效重规划</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>揭示周期性重规划的两个关键现象：大部分规划器推理冗余、大部分子目标切换过早</li><li>提出 SEER 框架，构建共享单一卡尔曼滤波状态估计的三组件：<strong>事件触发器</strong>、<strong>情景记忆</strong>、<strong>安全过滤器</strong>，均为训练无关设计</li><li>为 SEER 提供理论保证：证明值损失上界（Theorem 1）、谓词触发子目标切换的<strong>错误发现率上界</strong>（Proposition 2）、安全过滤器的<strong>约束满足率保证</strong>（Proposition 3）</li><li>在三个基准、三个规划器、六个策略上验证效果：长时程和记忆任务成功率最高提升近一倍，规划器推理量减少 5–11 倍，且能完全避免运行时新增的禁入区域</li><li>对比现有方法，SEER 是唯一同时支持事件触发、成功检测、有界记忆、运行时约束、训练无关和理论保证六项特性的方法</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>状态估计</strong>：使用卡尔曼滤波器跟踪所有任务相关对象的 3D 位置，测量来自 Grounding DINO、SAM 2 和 FoundationPose；用归一化创新平方（NIS）检测运动异常</li><li><strong>事件触发器</strong>：当目标谓词成立、已完成的子目标被违背、超时或 NIS 超限时触发规划器查询；子目标切换仅在规划器确认成功后进行，避免过早切换</li><li><strong>情景记忆</strong>：将目标谓词变化（如抓取、释放、按钮按下）记录为简短文本片段，供冻结规划器阅读，记忆规模随事件数而非帧数增长</li><li><strong>安全过滤器</strong>：对策略生成的每个动作 chunk 进行预测路径约束检查，采用共形预测校准安全边界；违反时先截断、重采样、投影，最后停止</li><li><strong>理论保障</strong>：值损失上界由事件触发器的召回率决定；子目标切换概率受谓词提前成立概率约束；安全过滤器满足率由共形分位数保证</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准数据集：<strong>LIBERO</strong>、<strong>CALVIN</strong>、<strong>RoboMME</strong>、<strong>LIBERO-Plus</strong>，另有类人机器人和驾驶智能体实验</li><li>规划器模型：<strong>Qwen3-VL-8B</strong>（8B 参数 VLM）、<strong>InternVL3.5-8B</strong>（8B 参数 VLM），以及第三个规划器（文中提及三个规划器）</li><li>策略模型：<strong>π0.5</strong>、<strong>SmolVLA</strong>、<strong>GR00T N1.7</strong>、<strong>Cosmos Policy</strong>、<strong>LingBot-VA</strong> 等 6 个 VLA 策略</li><li>所有模型均冻结部署，无微调训练；推理过程在 GPU 上进行，无需额外训练资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO 任务链</strong>：Qwen3-VL-8B 规划器下整体成功率从 11.0% 提升至 <strong>21.5%</strong>（K=2 时从 30.9% 到 45.6%），规划器推理量减少 6.1 倍</li><li><strong>CALVIN ABC→D</strong>：平均完成长度从 0.36 提升至 <strong>1.46</strong>，单任务成功率从 24.5% 提升至 80.0%，规划器推理量减少 11.1 倍</li><li><strong>RoboMME</strong>：16 项任务整体成功率从 7.2% 提升至 <strong>15.8%</strong>，计数类任务中 BinFill 从 2/40 提升至 11/40，PickXtimes 从 0/40 提升至 15/40</li><li><strong>运行时安全</strong>：LIBERO 加入禁区后，SEER 在 75 个带禁区的任务链中<strong>零次进入禁区</strong>，而基线进入率 25.3%</li><li><strong>子目标切换可靠性</strong>：SEER 的切换由规划器确认后才生效，错误发现率受理论边界约束，显著低于周期性重规划的过早切换率</li><li><strong>泛化能力</strong>：InternVL3.5-8B 规划器从 0% 提升至 3.1%（全链条），CALVIN 长度从 0.69 提升至 0.99，验证 SEER 与多种策略和规划器的兼容性</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.09185/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">RoboMOPD: Interaction-Efficient Multi-Teacher On-Policy Distillation for Flow-Based Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.09138/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">THING: Driving Frozen Vision-Based Robot Policies by Active Touch</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>BO-VLA: Behavior Routing and Object Grounding for Compositional Generalization in Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对视觉-语言-动作（VLA）模型在组合泛化方面的不足，提出 BO-VLA 框架，将行为路由（behavior routing）与物体接地（object grounding）相结合，实现可复用行为参数与空间执行条件的联合学习。 要解决的问题：机器人操作任务天然具有组合结构，但现有 VLA 方法通常将行为语义与空间执行混合在单一网络中，难以在未见过的“行为-物体”组合上泛化，同时保持执行所需的空间特异性。 BO-VLA 通过行为引导的专家组合、物体接地 FiLM 和记忆感知协调器，在 LIBERO-Skill、MESA、LIBERO-40 三个基准上取得显著优于现有方法的性能。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.09814">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-06">2026-12-06</time></p>
+        <h1 class="article-title">BO-VLA: Behavior Routing and Object Grounding for Compositional Generalization in Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.09814" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.09814" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对视觉-语言-动作（VLA）模型在组合泛化方面的不足，提出 BO-VLA 框架，将行为路由（behavior routing）与物体接地（object grounding）相结合，实现可复用行为参数与空间执行条件的联合学习。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">BO-VLA: Behavior Routing and Object Grounding for Compositional Generalization in Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">清华大学 自动化系</p>
+        <ul class="article-facts"><li>arXiv 2612.09814</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong> 自动化系</li><li><strong>DenseAI</strong></li><li><strong>上海创新研究院</strong></li><li><strong>北京市具身智能系统重点实验室</strong></li><li><strong>清华大学</strong> 具身智能与机器人研究院</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对视觉-语言-动作（VLA）模型在组合泛化方面的不足，提出 <strong>BO-VLA</strong> 框架，将行为路由（behavior routing）与物体接地（object grounding）相结合，实现可复用行为参数与空间执行条件的联合学习。</li><li>要解决的问题：机器人操作任务天然具有组合结构，但现有 VLA 方法通常将行为语义与空间执行混合在单一网络中，难以在未见过的“行为-物体”组合上泛化，同时保持执行所需的空间特异性。</li><li>BO-VLA 通过行为引导的专家组合、物体接地 FiLM 和记忆感知协调器，在 LIBERO-Skill、MESA、LIBERO-40 三个基准上取得显著优于现有方法的性能。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>行为引导的专家组合</strong>：利用行为模式提示和视觉-语言上下文，选择并组合低秩专家，通过对比路由监督促进相关交互间的参数共享。</li><li>引入 <strong>Object-Grounded FiLM (OG-FiLM)</strong>：基于接地物体位置生成调制系数，直接作用于动作查询，在训练和执行阶段同时塑造策略，而非仅在推理时使用。</li><li>设计 <strong>记忆感知协调器</strong>：在提供的子任务计划内跟踪视觉反馈和执行记忆，同步行为路由与物体接地，支撑多阶段任务执行。</li><li>在三个机器人操作基准上证明该方法在组合泛化和域内多任务执行方面均优于 <strong>SkillNet</strong> 和 <strong>π0.5</strong> 等最先进模型。</li><li>通过消融实验验证行为组织与空间接地之间的互补性，并展示策略学习过程中对齐空间信息的重要性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>行为引导专家组合</strong>：使用行为模式提示的嵌入和 VLM 池化特征，路由网络预测 N 个专家中 top-k 的权重，通过低秩适配器（LoRA）对共享 Transformer 层进行条件化，实现行为导向的参数共享。</li><li><strong>Object-Grounded FiLM</strong>：检测器生成候选框，实例绑定解析子任务中的物体引用，形成置信度加权的 Object/Target 空间图；通过共享空间编码器生成有界的尺度与偏移向量，对每一层动作查询施加 FiLM 调制，并以零初始化保证训练稳定。</li><li><strong>记忆感知协调器</strong>：维护有界因果视觉历史和状态记忆，依据提供的子任务顺序和当前观测更新阶段估计与记忆，使行为提示和空间图随任务进度动态调整。</li><li><strong>联合优化</strong>：结合动作模仿损失、行为模式对比损失和 Switch 式负载均衡损失，对骨干网络、路由器、专家因子和空间调制参数进行端到端微调。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的数据集：<strong>LIBERO-Skill</strong>（9 个未见过组合的任务）、<strong>MESA</strong>（140 个任务，包含分布内、空间、实例、任务组合、类别五个套件）、<strong>LIBERO-40</strong>（40 个域内任务）。</li><li>基础模型为 <strong>π0.5</strong> 预训练 VLA，其动作 Transformer 共有 427.93M 参数；BO-VLA 额外引入 8 个低秩专家（总参数量 49.55M）、路由模块和 OG-FiLM，总增加 54.98M 参数，约占基础模型的 12.85%。</li><li>训练配置：LIBERO-Skill 上使用 20,000 次更新，全局 batch size 32，共享演示数据与采样方案；物体检测器和行为编码器保持冻结。论文未明确说明训练硬件（GPU/TPU）类型。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：在 LIBERO-Skill、MESA、LIBERO-40 官方基准上使用标准的 50 个初始状态进行评估，采用任务完成成功率作为评价指标。</li><li>在 <strong>LIBERO-Skill</strong> 上，BO-VLA 达到 66.22% 成功率，超过 <strong>SkillNet</strong> 15.11 个百分点，超过 <strong>π0.5</strong> 31.55 个百分点。</li><li>在 <strong>MESA</strong> 上，BO-VLA 宏平均成功率为 63.18%，比最强的 <strong>π0.5</strong> 基高出 11.18 个百分点，且在全部五个套件上均有提升，其中组合（Composite）和类别（Category）套件增益最大。</li><li>在 <strong>LIBERO-40</strong> 上，BO-VLA 实现 98.55% 成功率（1971/2000 集），优于 <strong>π0.5</strong> 的 96.85%，并在所有四个子套件上均有提高。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.09925/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ConAct: Contact as Action for Multi-Fingered Robot Hand Policies from Human Videos</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.09718/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DexWAM: Learning General Dexterous World Action Model from Egocentric Human Data</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

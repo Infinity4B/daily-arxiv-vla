@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>KIWI: An Adaptive Robot Policy with Key-Interval World Imagination - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 KIWI（Key-Interval World Imagination），一种自适应机器人操作策略，解决现有世界动作模型（WAM）在推理时为每个动作块重复预测未来世界表示导致计算成本高昂的问题 核心思想：世界模型计算的价值在任务执行中并非均匀分布，主要集中在涉及接触或精细交互的关键间隔（key intervals），自由空间运动通常可直接由动作生成完成 通过引入轻量级关键间隔预测器（KIP）对每个动作块进行路由，仅当预测为关键间隔时才启用世界专家（WE）进行未来预测，从而在保持成功率的同时降低推理延迟" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.08995">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-05">2026-12-05</time></p>
+        <h1 class="article-title">KIWI: An Adaptive Robot Policy with Key-Interval World Imagination</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.08995" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.08995" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 KIWI（Key-Interval World Imagination），一种自适应机器人操作策略，解决现有世界动作模型（WAM）在推理时为每个动作块重复预测未来世界表示导致计算成本高昂的问题</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">KIWI: An Adaptive Robot Policy with Key-Interval World Imagination</p>
+</div></figure>
+        <p class="article-unit">香港科技大学 与 麻省理工学院（Zeyang Bai、Kaichen Zhou、Xinhai Chan…</p>
+        <ul class="article-facts"><li>arXiv 2612.08995</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>香港科技大学</strong> 与 <strong>麻省理工学院</strong>（Zeyang Bai、Kaichen Zhou、Xinhai Chang）</li><li><strong>哈佛大学</strong>、<strong>香港大学</strong>、<strong>伊利诺伊大学厄巴纳-香槟分校</strong>（Nan Huang）</li><li>其他作者（Feng Chen、Mengyu Wang、Fangneng Zhan）未在 HTML 中明确列出所属机构</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>KIWI</strong>（Key-Interval World Imagination），一种自适应机器人操作策略，解决现有世界动作模型（WAM）在推理时为每个动作块重复预测未来世界表示导致计算成本高昂的问题</li><li>核心思想：世界模型计算的价值在任务执行中并非均匀分布，主要集中在涉及接触或精细交互的<strong>关键间隔</strong>（key intervals），自由空间运动通常可直接由动作生成完成</li><li>通过引入轻量级<strong>关键间隔预测器</strong>（KIP）对每个动作块进行路由，仅当预测为关键间隔时才启用世界专家（WE）进行未来预测，从而在保持成功率的同时降低推理延迟</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>将世界模型在机器人策略中的使用形式化为<strong>逐块路由问题</strong>，假设其价值集中于关键间隔</li><li>提出 <strong>KIWI</strong> 架构：KIP 预测关键间隔并路由到直接动作路径或未来条件路径；世界专家额外使用<strong>未来深度和光流</strong>监督以编码场景几何和运动信息</li><li>在 <strong>RoboTwin 2.0</strong> 上，KIWI 在不使用额外具身预训练的情况下达到 <strong>68.20%</strong> 平均成功率，与 always-on 世界条件（67.23%）匹配，并将额外推理延迟降低 <strong>55.0%</strong></li><li>在<strong>相同调用预算</strong>下，KIWI 显著优于随机路由（65.76%）和周期路由（66.14%），证明路由时机对成功率有重要影响</li><li>在 <strong>DexJoCo</strong>（42.8%）和真实世界 <strong>DexHoldem</strong>（场景保留成功率提升 40 个百分点）上验证了方法的泛化性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>模型架构</strong>：VLM 编码器将多视角图像、语言指令和查询 token 编码为共享 token \(H_t\)；<strong>动作专家</strong>（AE）通过流匹配生成 32 步动作块；<strong>世界专家</strong>（WE）基于 Sana 扩散 Transformer 预测未来场景潜在表示</li><li><strong>未来条件动作生成</strong>：当 KIP 判定为关键间隔时，WE 去噪未来世界潜在变量 \(Z_t\)，并将每层的自注意力键值对 \( (K_l^W, V_l^W) \) 注入到 AE 对应层的注意力中，实现世界特征对动作生成的条件引导</li><li><strong>关键间隔预测器</strong>（KIP）：轻量级 Transformer 头输入共享 token，预测块内每个偏移的概率 \(p_h\)，通过加权求和得到路由分数 \(S_t\)，与阈值 \(\theta\) 比较产生二值门控 \(g_t\)</li><li><strong>世界目标设计</strong>：WE 的训练目标结合未来 RGB、深度图和光流（由深度估计和光流模型离线生成，推理时不使用），通过 VAE 编码后拼接，强化对场景几何和运动的建模</li><li><strong>训练策略</strong>：每个观测复制为 16 个动作副本，一半走未来条件路径、一半走直接路径，共享编码器和 WE 前向传播；联合优化动作流匹配损失、世界预测损失和关键间隔分类损失</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboTwin 2.0</strong>：50 个双臂操作任务，训练集 2500 条干净场景轨迹，训练 100K 步，全局批量 448</li><li><strong>DexJoCo</strong>：11 个灵巧手操作任务，每任务 100 个演示，共 1100 条，训练 60K 步，全局批量 256</li><li><strong>DexHoldem（真实世界）</strong>：14 个任务的联合训练集，训练 30K 步，全局批量 256；评估使用 4 个任务</li><li><strong>模型规模</strong>：VLM 编码器输出 64 个共享 token；WE 和 AE 各 28 层；动作块长度 32 步；训练时每个观测 16 个动作副本</li><li><strong>训练配置</strong>：AdamW 优化器，基础学习率 \(5\times10^{-5}\)，余弦调度，BF16 混合精度；推理延迟测量在单个 <strong>NVIDIA H20 GPU</strong> 上完成</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：RoboTwin 2.0（干净和随机化场景，每任务 100 次试验）；DexJoCo（rand-obj 设置，每任务 50 episodes × 3 种子，共 1650 次）；真实机器人 DexHoldem（4 任务，每任务 5 次试验，共 20 次）</li><li><strong>主要指标</strong>：任务成功率（%）、推理延迟（ms/chunk）、世界专家激活率（WE Rate）</li><li><strong>关键结果</strong>：</li></ul>
+<p> - RoboTwin 2.0：KIWI 平均 <strong>68.20%</strong>（Clean 80.06%，Random 56.34%），Always On 平均 67.23%，Always Off 平均 64.70%；KIWI 激活 WE 仅 <strong>47.34%</strong> 的块，额外延迟从 404ms 降至 182ms（<strong>降低 55.0%</strong>）</p>
+<p> - DexJoCo：KIWI 成功率 42.8±1.5%，接近 Always On（43.3±1.4%），但 WE 激活率仅 37.6%</p>
+<p> - 真实机器人 DexHoldem：KIWI 场景保留成功率（SPSR）<strong>55%</strong>，任务完成率（TCR）60%，破坏率（DR）15%；对比 WLA-0 的 SPSR/TCR 均为 15%，DR 40%</p>
+<ul><li><strong>消融实验</strong>：移除深度-流监督导致随机化场景成功率从 56.34% 降至 33.60%；移除 WEKV 条件使随机化成功率降至 39.42%；将 WE 评估步数从 32 减至 12 在相似延迟下平均成功率下降 3.41 个百分点，证明选择性路由优于统一减少计算</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.09072/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">From Foresight to Insight: Grounding Robotic Manipulation in Physical Dynamics</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.08956/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LoopVLN: A Dual-Brain Harness Coupling Reasoning and VLA Execution Loops for Agentic Vision-and-Language Navigation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RoboMOPD: Interaction-Efficient Multi-Teacher On-Policy Distillation for Flow-Based Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究如何将多个独立后训练的 VLA 专家模型整合为一个共享策略，形式化为有限共享环境交互预算下的多教师在线蒸馏（MOPD）问题 核心挑战在于：机器人 rollout 成本高昂导致每轮可用轨迹有限，且不同任务组学习进度不均，均匀分配交互预算会使落后任务组长期落后于其专家 提出 RoboMOPD，一种面向流式 VLA 的交互高效多教师在线蒸馏框架，通过提高经验利用效率和动态分配交互资源来同时优化平均成功率和最坏情况专家-学生差距" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.09185">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-05">2026-12-05</time></p>
+        <h1 class="article-title">RoboMOPD: Interaction-Efficient Multi-Teacher On-Policy Distillation for Flow-Based Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.09185" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.09185" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究如何将多个独立后训练的 VLA 专家模型整合为一个共享策略，形式化为有限共享环境交互预算下的多教师在线蒸馏（MOPD）问题</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">RoboMOPD: Interaction-Efficient Multi-Teacher On-Policy Distillation for Flow-Based Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">Michigan State University：Xinyu Zhou、Yifan Li、Yu Ko…</p>
+        <ul class="article-facts"><li>arXiv 2612.09185</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Michigan State University</strong>：Xinyu Zhou、Yifan Li、Yu Kong、Xiaobo Tan</li><li><strong>Foci Labs</strong>：Jie Peng</li><li><strong>University of Central Florida</strong>：Bo Yan、Song Wang</li><li><strong>University of North Carolina at Chapel Hill</strong>：Tianlong Chen</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究如何将多个独立后训练的 VLA 专家模型整合为一个共享策略，形式化为<strong>有限共享环境交互预算下的多教师在线蒸馏（MOPD）</strong>问题</li><li>核心挑战在于：机器人 rollout 成本高昂导致每轮可用轨迹有限，且不同任务组学习进度不均，均匀分配交互预算会使落后任务组长期落后于其专家</li><li>提出 <strong>RoboMOPD</strong>，一种面向流式 VLA 的交互高效多教师在线蒸馏框架，通过提高经验利用效率和动态分配交互资源来同时优化平均成功率和最坏情况专家-学生差距</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>首次将多任务 VLA 专家整合问题形式化为有限共享交互预算下的 MOPD，目标联合优化平均成功率和最大教师-学生差距</li><li>提出 <strong>RoboMOPD</strong>，结合任务路由的解析 KL 流蒸馏与两个互补机制：<strong>rollout reuse</strong>（重复利用已收集观测进行多次更新）和 <strong>rollout allocation</strong>（根据差距动态分配 rollout 配额和训练查询份额）</li><li>在 <strong>RoboTwin 2.0</strong>（π₀.₅ SFT 专家）和 <strong>LIBERO</strong>（GR00T N1.5 RL 专家）两个基准上建立并评估整合设置，验证了框架的有效性</li><li>通过组件消融实验分离出 rollout reuse 和 rollout allocation 各自的作用</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>任务路由蒸馏</strong>：将学生 rollout 过程中产生的查询按任务组路由到对应的冻结专家，利用专家速度预测提供监督</li><li><strong>解析 KL 损失</strong>：基于 Flow-OPD 的高斯过渡构造，将学生与专家速度预测的 KL 散度简化为加权 MSE 损失，实现闭式优化</li><li><strong>Rollout reuse</strong>：利用流式 VLA 中环境交互与条件动作生成解耦的特性，在每个收集周期内保留观测，多次更新学生模型，每次更新重新生成条件流状态并刷新教师目标，从而在不增加环境交互的情况下提高数据利用效率</li><li><strong>Rollout allocation</strong>：计算每个组的教师-学生成功率差距并平方归一化得到优先级，据此分配 rollout 配额和同步的训练查询份额，使得落后任务组获得更多收集和梯度更新，同时保持总交互预算不变</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboTwin 2.0</strong>：四个双臂操作任务（Open laptop、Handover mic、Dump bin、Stack two bowls），每任务一个 π₀.₅ SFT 专家，学生由四任务联合 SFT 初始化</li><li><strong>LIBERO</strong>：四个套件（Spatial、Object、Goal、Long），每套件 10 个任务共 40 个任务，使用 GR00T N1.5 PPO 专家（由 RLinf 发布），学生由离线蒸馏初始化</li><li>模型为大规模流式 VLA（π₀.₅ 和 GR00T N1.5），论文未明确提供具体参数量</li><li>训练资源配置：论文未明确提及具体 GPU/TPU 硬件；主要超参数包括 RoboTwin 每轮 32 条轨迹、LIBERO 每轮 64 条轨迹，reuse 因子 R=2，查询批量 B 固定（具体数值见原文）</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：RoboTwin 2.0 每任务 100 次评估；LIBERO 每任务 20 次评估（checkpoint 分数使用 50 次）</li><li><strong>评估指标</strong>：区间平均成功率（interval-averaged success）和平均最大教师-学生成功率差距（average max gap）</li><li><strong>关键结果</strong>：在匹配轨迹预算下，RoboMOPD 相比标准 MOPD 在 RoboTwin 2.0 上区间平均成功率提高 <strong>15.8 个百分点</strong>（72.79% vs 56.99%），最大差距降低约 <strong>40.4%</strong>；在 LIBERO 上平均成功率提高 <strong>6.2 个百分点</strong>（75.06% vs 68.89%），最大差距降低约 <strong>40.1%</strong></li><li><strong>消融实验</strong>：rollout reuse 主要通过加速各组学习进步来提升整体成功率；rollout allocation 通过将资源导向落后组来缩小最大差距，两者互补</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.09378/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Robo3DSG: Benchmarking Spatial Understanding in Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.09158/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SEER: State-Estimated Event-Triggered Replanning for Frozen Robot Foundation Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

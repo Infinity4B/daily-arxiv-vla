@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>EdgeWAM: An Efficient One-Step World Action Model for Low-Cost Edge Device Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 EdgeWAM，一个面向低功耗边缘设备的高效一步世界动作模型（World Action Model），旨在解决视频生成基 WAM 部署到边缘设备时内存过大、推理延迟过高的问题 现有 WAM 虽性能优越，但视频骨干深度冗余且动作解码依赖多步迭代去噪，导致实时控制困难；EdgeWAM 从资源、表示和推理效率三方面重新设计，使 WAM 能实时运行在边缘设备上 EdgeWAM 在多个仿真基准上达到或超过现有 SOTA，并在低成本 Jetson Orin NX 上实现 122 ms/块 的实时推理" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.08581">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-05">2026-12-05</time></p>
+        <h1 class="article-title">EdgeWAM: An Efficient One-Step World Action Model for Low-Cost Edge Device Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.08581" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.08581" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 EdgeWAM，一个面向低功耗边缘设备的高效一步世界动作模型（World Action Model），旨在解决视频生成基 WAM 部署到边缘设备时内存过大、推理延迟过高的问题</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">EdgeWAM: An Efficient One-Step World Action Model for Low-Cost Edge Device Manipulation</p>
+</div></figure>
+        <p class="article-unit">论文作者主要来自 Tsinghua University（清华大学），其中通讯作者 Haoqian W…</p>
+        <ul class="article-facts"><li>arXiv 2612.08581</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者主要来自 <strong>Tsinghua University</strong>（清华大学），其中通讯作者 Haoqian Wang 明确标注为 Tsinghua University</li><li>其他合作机构在所提供的 HTML 中未能完整解析，但训练资源提及 <strong>Alibaba</strong> 的 PPU-ZW810E GPU</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>EdgeWAM</strong>，一个面向低功耗边缘设备的高效<strong>一步世界动作模型</strong>（World Action Model），旨在解决视频生成基 WAM 部署到边缘设备时内存过大、推理延迟过高的问题</li><li>现有 WAM 虽性能优越，但视频骨干深度冗余且动作解码依赖多步迭代去噪，导致实时控制困难；EdgeWAM 从资源、表示和推理效率三方面重新设计，使 WAM 能实时运行在边缘设备上</li><li>EdgeWAM 在多个仿真基准上达到或超过现有 SOTA，并在低成本 <strong>Jetson Orin NX</strong> 上实现 122 ms/块 的实时推理</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>重新审视视频骨干深度与动作解码必要性</strong>：发现浅层块已足以支撑动作生成，深层块对动作冗余；在 Fast-WAM 中 ActionDiT 多步去噪占据 81.7% 的推理延迟，证明流匹配动作头可替换为一步解码器</li><li><strong>提出 EdgeWAM 整体设计</strong>：推理时剪枝深层块（仅保留前 16/30 层）；利用<strong>分组动态层混合（GDLM）</strong>聚合保留层特征；训练时注入<strong>空间监督</strong>增强浅层空间表征；采用<strong>运动学感知一步动作解码器</strong>直接生成动作块</li><li><strong>系统实验验证</strong>：在 RoboTwin 2.0 C2C 上取得 <strong>80.4%</strong> 平均成功率，LIBERO 上 <strong>98.9%</strong>，LIBERO-Plus 上 <strong>73.6%</strong>；在 Jetson Orin NX 上实时运行，内存仅 <strong>6.0 GB</strong>，相比 \(\pi_{0.5}\) 快 <strong>8.6 倍</strong>，相比 Fast-WAM 快 <strong>11.2 倍</strong>（仿真环境）</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>推理时骨干剪枝</strong>：通过 LIBERO-Long 上的控制实验确定保留前 16 块即可达到与 24 块相当的性能，从而移除深层块（第 17-30 层），降低内存占用</li><li><strong>分组动态层混合（GDLM）</strong>：将保留层分组（默认每组 2 层），组内共享投影、交叉注意力和 LayerNorm；可学习的软门控调节每层贡献；动作查询在组内逐层渐进精化，最后将各组状态拼接并经融合 MLP 得到动作就绪特征</li><li><strong>训练时空间监督</strong>：从仿真/深度相机获得点云图，将其转换为伪 RGB 图像并通过冻结 VAE 编码器得到目标潜在变量；在训练时对当前帧的预测施加掩码潜在 MSE 损失，强化浅层空间感知，推理时无额外开销</li><li><strong>运动学感知一步解码器</strong>：用轻量 MLP（带 LayerNorm 和 GELU）直接将动作就绪特征映射为整段动作块，取代 ActionDiT 的迭代去噪；对于关节角控制任务，增加前向运动学（FK）姿态损失以缓解关节空间 L1 损失的各向同性，权重为 0.2</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真数据集</strong>：<strong>RoboTwin 2.0</strong>（50 个双臂任务，每任务 50 条演示，共 2500 条干净轨迹）、<strong>LIBERO</strong>（Spatial、Object、Goal、Long 四个套件）、<strong>LIBERO-Plus</strong>（七个扰动维度，基于 LIBERO 进行测试）</li><li><strong>模型规模</strong>：骨干为 <strong>Wan2.2-TI2V-5B</strong>（视频生成模型，共 30 层 DiT，5B 参数）；EdgeWAM 推理时仅保留前 16 层，总参数量 <strong>2.8B</strong>（据表中 Params 栏位）</li><li><strong>训练资源</strong>：RoboTwin 2.0 模型在 <strong>16 块 Alibaba PPU-ZW810E GPU</strong> 上训练，LIBERO 模型在 <strong>8 块</strong>上训练；使用 bf16 精度、批量大小 16（每设备）、AdamW 优化器（学习率 1e-4，权重衰减 0.01）</li><li><strong>推理与部署</strong>：仿真效率在 <strong>H800 GPU</strong>（batch=1, bf16, eager PyTorch）上测量；真实世界部署在 <strong>NVIDIA Jetson Orin NX 16GB</strong> 上，使用 TensorRT FP16 优化</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RoboTwin 2.0 C2C</strong>：平均成功率 <strong>80.4%</strong>，为表中最佳，分别超过 Fast-WAM（77.8%）、UniWAM（75.1%）、\(\pi_{0.5}\)（70.7%）；H800 上延迟 <strong>26.3 ms</strong>，显存 <strong>7.4 GB</strong>，比 Fast-WAM 快 <strong>11.2 倍</strong></li><li><strong>LIBERO</strong>：四套件平均成功率 <strong>98.9%</strong>，其中 Long 套件 <strong>98.6%</strong> 为所有方法中最高；H800 上延迟 <strong>25.4 ms</strong>，显存 <strong>6.0 GB</strong>，为表中最快</li><li><strong>LIBERO-Plus</strong>：平均成功率 <strong>73.6%</strong>，在不使用具身预训练的 WAM 方法中表现最佳</li><li><strong>真实世界部署</strong>：在 Jetson Orin NX 上推理一个动作块耗时 <strong>122.0 ms</strong>，内存占用 <strong>6.0 GB</strong>，实现实时双臂操控；相比 \(\pi_{0.5}\) 快 <strong>8.6 倍</strong>，而 Fast-WAM 因内存溢出无法部署</li><li><strong>消融与效率分析</strong>：GDLM 比选择性层融合（SLF）更有效；保持 16 层与 24 层性能相当，8 层则性能崩溃；一步解码器 + GDLM 相比 Fast-WAM 的 ActionDiT 快 <strong>60.6 倍</strong></li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.08595/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Mixed-Initiative Hierarchical Robot Control with Procedural Memory</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.08445/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">GrowMoE: A Growing Mixture of Experts for Lifelong Reinforcement Learning of Vision-Language-Action Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

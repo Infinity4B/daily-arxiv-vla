@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SpaVLA: From Explicit 3D Spatial Understanding to Robotic Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 SpaVLA，一种空间增强的视觉-语言-动作（VLA）模型，旨在将显式 3D 空间理解与机器人操作动作生成相连接。 解决的核心问题是：现有 VLA 模型虽然继承了 VLM 的语义知识，但缺乏细粒度的 3D 空间理解，难以在存在多个候选物体或目的地时根据空间约束选择正确目标。 核心思路是用操作相关的 3D 空间问答监督增强 VLM 的空间理解，并让 VLM 生成显式的目标/目的地答案来直接条件动作专家，同时提出 SimplerEnv-Spatial 基准评估空间指令跟随能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.11628">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">SpaVLA: From Explicit 3D Spatial Understanding to Robotic Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.11628" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.11628" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 SpaVLA，一种空间增强的视觉-语言-动作（VLA）模型，旨在将显式 3D 空间理解与机器人操作动作生成相连接。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.11628.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.11628.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.11628.webp" alt="SpaVLA: From Explicit 3D Spatial Understanding to Robotic Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">上海人工智能实验室（Shanghai Artificial Intelligence Laborato…</p>
+        <ul class="article-facts"><li>arXiv 2612.11628</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>上海人工智能实验室</strong>（Shanghai Artificial Intelligence Laboratory）</li><li><strong>复旦大学</strong></li><li><strong>上海交通大学</strong></li><li><strong>浙江大学</strong></li><li><strong>东南大学</strong></li><li><strong>香港科技大学</strong>（The Hong Kong University of Science and Technology）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>SpaVLA</strong>，一种空间增强的视觉-语言-动作（VLA）模型，旨在将显式 3D 空间理解与机器人操作动作生成相连接。</li><li>解决的核心问题是：现有 VLA 模型虽然继承了 VLM 的语义知识，但缺乏细粒度的 3D 空间理解，难以在存在多个候选物体或目的地时根据空间约束选择正确目标。</li><li>核心思路是用操作相关的 3D 空间问答监督增强 VLM 的空间理解，并让 VLM 生成显式的目标/目的地答案来直接条件动作专家，同时提出 <strong>SimplerEnv-Spatial</strong> 基准评估空间指令跟随能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>SpaVLA</strong> 框架：融合几何表示与视觉-语义特征，增强操作相关的 3D 空间理解，并用 VLM 生成的空间答案条件动作生成。</li><li>构建 <strong>ManiSpatial-565K</strong> 数据集：包含 565K 条与机器人操作轨迹对齐的细粒度 3D 空间问答对，来自 54K 条演示，覆盖场景级几何和消歧操作指令。</li><li>提出 <strong>三阶段渐进式训练策略</strong>：依次进行空间理解增强、动作适配、空间-动作联合微调，将空间理解能力有效迁移到机器人控制。</li><li>引入 <strong>SimplerEnv-Spatial</strong> 基准：包含 20 个空间指代（Spatial Referring）和空间推理（Spatial Reasoning）任务，通过操作成功率评估空间约束下的指令跟随。</li><li>验证 SpaVLA 在空间理解、模拟/真实机器人操作、消融分析、答案干预以及作为 System 1 执行器等场景中的有效性，多项指标显著超过基线。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>视觉-几何融合</strong>：以 <strong>Qwen3-VL</strong> 为 VLM 主干，使用冻结的 <strong>VGGT</strong> 提取几何特征；通过几何融合连接器，利用相机潜变量调制几何记忆，并以残差方式融合语义与几何特征。</li><li><strong>视觉与几何 DeepStack</strong>：在 VLM 早期语言解码器层中，将视觉和几何投影后的 token 相加注入，增强中层表示的空间信息。</li><li><strong>空间条件动作生成</strong>：场景重采样器融合 <strong>DINOv2</strong> 外观特征和多级 VGGT 特征到固定长度场景 token；动作专家采用双流 MoT（语言/动作参数分离），在各层注意力中同时关注 VLM 的 K/V 以及 VLM 生成的空间答案表示。</li><li><strong>基于流的动作预测</strong>：动作专家从高斯噪声出发，通过条件流和 Euler 积分生成连续动作块；答案条件模式下，VLM 先解码空间答案，再缓存各层 K/V 供动作专家使用。</li><li><strong>训练目标与阶段</strong>：损失为文本交叉熵与动作流速 MAE 的加权和；Stage 1 空间 QA+一般 VQA 训练语言骨干与投影器；Stage 2 LoRA 动作适配与混合训练；Stage 3 合并 LoRA 后全模型联合微调，将空间操作 QA 与动作窗口对齐。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>ManiSpatial-565K</strong>：共 <strong>565,305</strong> 条空间问答对，包括 <strong>251,057</strong> 条 Spatial Manipulation QA 和 <strong>314,248</strong> 条 Spatial Scene QA；来自 <strong>54,000</strong> 条 Bridge、Fractal、DROID 机器人演示。</li><li><strong>SimplerEnv-Spatial</strong>：<strong>20</strong> 个空间约束操作任务，其中 10 个 Spatial Referring、10 个 Spatial Reasoning；每个模型在 Google Robot 上评估 <strong>1,440</strong> 次试验。</li><li><strong>模型规模</strong>：以 <strong>Qwen3-VL-4B</strong> 为 VLM 主干，完整 SpaVLA 模型权重约 <strong>6B 参数</strong>（项目页提供 SpaVLA-6B）。</li><li><strong>训练资源</strong>：原文未在提供的片段中明确列出 GPU/TPU 硬件；使用冻结 <strong>VGGT</strong> 和 <strong>DINOv2</strong> 编码器，并在 Bridge/Fractal/DROID 以及 1.2 小时真实机器人数据上训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>空间理解</strong>：SpaVLA 在 <strong>MMSI-Bench</strong> 达 <strong>48.6%</strong>，<strong>MindCube</strong> 达 <strong>95.1%</strong>，<strong>CV-Bench</strong> 88.3%，<strong>SPAR-Bench</strong> 87.2%，<strong>BLINK</strong> 63.5%，<strong>ViewSpatial</strong> 58.4%；在 10 个空间基准中 8 个排名第一，同时保持 MMMU 50.9%、MMBench 81.2% 的通用理解能力。</li><li><strong>操作性能</strong>：Google Robot 上 <strong>Visual Matching 83.1%</strong>、<strong>Variant Aggregation 75.1%</strong>；WidowX 平均 <strong>68.8%</strong>。</li><li><strong>空间操作基准</strong>：SimplerEnv-Spatial 平均 <strong>65.6%</strong>，其中 Spatial Referring <strong>68.3%</strong>、Spatial Reasoning <strong>62.9%</strong>，比最强适配基线 InternVLA-M1 的 37.3% 高 <strong>+28.3 个百分点</strong>。</li><li><strong>真实世界泛化</strong>：Franka Research 3 上域内成功率 <strong>94.4%</strong>；面包重排 <strong>83.3%</strong>；目的地位移 &gt;20cm 时 <strong>68.8%</strong>（两个基线均为 0.0%）；光照变化下 <strong>56.3%</strong>。</li><li><strong>消融与干预</strong>：加入几何表示使 Stage 1 MMSI 从 37.8% 提升到 43.8%、MindCube 从 84.2% 到 93.2%；最终策略移除几何后 Google Robot VM 从 83.1% 降到 80.1%，SimplerEnv-Spatial 从 65.6% 降到 64.7%。空间答案条件：移除答案条件后空间基准从 65.6% 降至 58.4%；原始指令 48.8%、答案作为指令 61.7%、答案条件控制 65.6%。</li><li><strong>System 1 执行器</strong>：与 System 2 规划器配合，SpaVLA 在多步操作任务达 <strong>69.0%</strong> 成功率，而 InternVLA-M1 为 37.0%。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.11656/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">UniWAVE: Unifying World as Video for Embodied Intelligence</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.11604/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">AnyContrast: Representing Anything with General-Purpose Contrastive Supervision</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

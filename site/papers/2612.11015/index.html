@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>W-MoE: Predictive World-Model-Grounded Routing for Residual Flow Skill Experts - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 W-MoE，一种面向长时序机器人操作的预测式分块控制框架，解决动作分块跨越多个技能边界时“在分块内何处修正”与“执行多少步后重新规划”两个关键决策问题。 核心思想是利用统一的标称动作计划（nominal plan）的预测潜在后果，通过 世界模型（World Model）为每个动作位置选择残差修正专家，并用 风险门控执行（Risk-Gated Execution）决定提交的前缀长度。 论文在 LIBERO、CALVIN ABC→D 以及四类真实机械臂任务上验证了方法的有效性。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.11015">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">W-MoE: Predictive World-Model-Grounded Routing for Residual Flow Skill Experts</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.11015" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.11015" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 W-MoE，一种面向长时序机器人操作的预测式分块控制框架，解决动作分块跨越多个技能边界时“在分块内何处修正”与“执行多少步后重新规划”两个关键决策问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.11015.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.11015.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.11015.webp" alt="W-MoE: Predictive World-Model-Grounded Routing for Residual Flow Skill Experts 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">清华大学</p>
+        <ul class="article-facts"><li>arXiv 2612.11015</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong></li><li><strong>华中科技大学</strong></li><li><strong>上海交通大学</strong></li><li><strong>南洋理工大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>W-MoE</strong>，一种面向长时序机器人操作的预测式分块控制框架，解决动作分块跨越多个技能边界时“在分块内何处修正”与“执行多少步后重新规划”两个关键决策问题。</li><li>核心思想是利用统一的标称动作计划（nominal plan）的预测潜在后果，通过 <strong>世界模型</strong>（World Model）为每个动作位置选择残差修正专家，并用 <strong>风险门控执行</strong>（Risk-Gated Execution）决定提交的前缀长度。</li><li>论文在 <strong>LIBERO</strong>、<strong>CALVIN ABC→D</strong> 以及四类真实机械臂任务上验证了方法的有效性。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>W-MoE</strong> 框架，将共享标称计划的潜在后果用于位置级残差修正与执行前缀决策，区别于传统的分块级 MoE 路由。</li><li>设计 <strong>基于世界模型后果的 Hard Top-1 时序路由器</strong>，在共享残差流主干上动态选择六个动词种子专家或零残差路由，实现同一分块内不同位置的技能切换。</li><li>提出 <strong>Risk-Gated Execution</strong>，结合路由不确定性、运动不连续性和残差幅度，自适应决定执行步数并同步重规划。</li><li>在 <strong>LIBERO</strong> 四个套件上平均成功率 <strong>98.0%</strong>，在 <strong>CALVIN ABC→D</strong> 上 <strong>SR@5 82.1%</strong>、平均完成长度 <strong>4.58/5</strong>，真实世界成功率 <strong>62.5%</strong>（对比 OpenVLA-OFT 的 <strong>43.8%</strong>）。</li><li>通过打乱未来世界令牌的干预实验证明路由器依赖预测的时序结构：LIBERO-Long 成功率从 <strong>98.0%</strong> 降至 <strong>88.4%</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>标称流（Nominal Flow）</strong> 生成共享的 <strong>16 步</strong>动作分块，作为所有残差专家的参考动作。</li><li><strong>世界模型（World Model）</strong> 从记忆令牌和标称动作出发，预测多时间尺度（δ∈{1,4,8,16}）下的潜在未来后果与世界令牌。</li><li><strong>时序路由器（Temporal Router）</strong> 使用世界令牌、汇总潜在特征和位置嵌入，为每个动作位置执行 <strong>Hard Top-1</strong> 路由，选择六个残差流专家之一或零残差路由。</li><li>残差专家仅修正连续运动维度，标称动作与残差相加后进行裁剪得到最终动作。</li><li><strong>风险门控执行</strong> 根据路由熵、top-2 边际、相邻运动跳变和残差范数确定阻塞位置，提交非空前缀并重新规划。</li><li>训练采用三阶段：<strong>阶段一</strong> 预训练上下文、标称流和世界模型；<strong>阶段二</strong> 使用动词标签进行专家 warm-start；<strong>阶段三</strong> 联合微调并由预测路由逐步替代 oracle 路由。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：Spatial、Object、Goal、Long 四个官方套件，每个任务 50 个初始状态，共 2000 个评估回合。</li><li><strong>CALVIN ABC→D</strong>：官方 1000 条五子任务序列，环境 D 完全留给测试。</li><li><strong>真实世界</strong>：单臂 PiperX 机械臂 + RealSense D435 相机，四类任务共 80 次试验。</li><li>视觉语言主干采用 <strong>OpenVLA-7B</strong>（冻结），视觉教师采用 <strong>DINOv2-S</strong>（冻结）。</li><li>训练使用 <strong>8 块 NVIDIA A800 80GB GPU</strong>，BF16 精度；真实世界推理使用 <strong>2 块 NVIDIA RTX 4090 24GB GPU</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：W-MoE 平均成功率 <strong>98.0%</strong>，其中 Spatial <strong>99.3%</strong>、Object <strong>97.2%</strong>、Goal <strong>97.6%</strong>、Long <strong>98.0%</strong>，平均超过最强基线 VLA-JEPA 的 97.2%。</li><li><strong>CALVIN ABC→D</strong>：W-MoE 取得 <strong>SR@5 82.1%</strong> 和 <strong>平均完成长度 4.58</strong>，比最强基线 DreamVLA 的 SR@5 78.1% 提升 4.0 个百分点。</li><li><strong>消融实验</strong>：OpenVLA 基线 SR@5 43.5% → +Nominal Flow 58.4% → +Skill Experts 65.3% → +Position-wise Routing 70.8% → +Future-grounded Routing 77.9% → +Risk-Gated Execution <strong>82.1%</strong>。</li><li><strong>未来时序干预</strong>：打乱世界令牌后 LIBERO-Long 成功率从 <strong>98.0%</strong> 降至 <strong>88.4%</strong>，表明路由器依赖预测的时间结构。</li><li><strong>真实世界</strong>：W-MoE 平均成功率 <strong>62.5%</strong>（50/80），显著高于 OpenVLA-OFT 的 <strong>43.8%</strong>（35/80）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.11112/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ActionTTT: Geometry-Grounded Test-Time Training for Driving Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.10940/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">OneExo: From One Demonstration to Generalizable Humanoid Loco-Manipulation with Exocentric Imagination</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

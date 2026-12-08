@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Game Agents Are Zero-Shot Robot Agents: Gamified Embodiment Alignment for Contact-Rich Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Game2Bot，一种将预训练 3D 视频游戏基础智能体（如 Lumine 2、Player-1）零样本迁移到接触丰富机器人操作任务的统一流水线。 核心问题：传统 VLA 模型需要大量机器人遥操作数据或特定任务微调；游戏智能体虽具备闭环 3D 空间对齐、多切片动作分块和自适应推理能力，但直接迁移到机器人因深度错觉、空末端停止、鼠标轻弹自碰撞、自回归按键粘滞等导致完全失败。 通过反转适应方向——将机器人感知、认知和驱动映射到 3D PC 游戏的观察-动作流形，实现零机器人演示、零策略梯度更新的实时操作。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.10228">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">Game Agents Are Zero-Shot Robot Agents: Gamified Embodiment Alignment for Contact-Rich Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.10228" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.10228" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Game2Bot，一种将预训练 3D 视频游戏基础智能体（如 Lumine 2、Player-1）零样本迁移到接触丰富机器人操作任务的统一流水线。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Game Agents Are Zero-Shot Robot Agents: Gamified Embodiment Alignment for Contact-Rich Manipulation</p>
+</div></figure>
+        <p class="article-unit">作者 Zhiyuan Xu 所属 Jacobi.ai</p>
+        <ul class="article-facts"><li>arXiv 2612.10228</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者 <strong>Zhiyuan Xu</strong> 所属 <strong>Jacobi.ai</strong></li><li>作者 <strong>Yaosheng Liu</strong> 所属 <strong>东南大学（Southeast University, Nanjing, China）</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Game2Bot</strong>，一种将预训练 3D 视频游戏基础智能体（如 <strong>Lumine 2</strong>、<strong>Player-1</strong>）零样本迁移到接触丰富机器人操作任务的统一流水线。</li><li>核心问题：传统 VLA 模型需要大量机器人遥操作数据或特定任务微调；游戏智能体虽具备闭环 3D 空间对齐、多切片动作分块和自适应推理能力，但直接迁移到机器人因深度错觉、空末端停止、鼠标轻弹自碰撞、自回归按键粘滞等导致完全失败。</li><li>通过反转适应方向——将机器人感知、认知和驱动映射到 3D PC 游戏的观察-动作流形，实现零机器人演示、零策略梯度更新的实时操作。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>零样本游戏到机器人失败分类</strong>：首次系统地将预训练 3D PC 游戏智能体迁移到物理机器人，识别出四种失败模式：单目深度/末端错觉、FPS 鼠标碰撞、自回归按键粘滞、CoT 滞后漂移。</li><li><strong>无状态机游戏化具身流水线</strong>：提出统一的四阶段 <strong>Game2Bot</strong> 流水线，包括 3 原语视觉任务编译器、透视双 RGB-D 3A 追踪相机、QTE 按键提示 AR-HUD 和负载感知平滑驱动，无需任务特定状态机。</li><li><strong>Fast/Slow 认知循环与本机 MTP 加速</strong>：数字意图边界重置消除按键粘滞，FP8 + 15 层 MTP 将 System-1 解码加速 12.7 倍（169 ms），非阻塞 System-2 重规划实现零电机停顿。</li><li><strong>跨具身综合验证</strong>：在 10-DoF <strong>Robot1</strong> 和 1,147 个 <strong>LIBERO</strong> 片段上验证，零训练数据和零模拟器特权状态，达到 LIBERO-Spatial 90.0%、Object 70.0%、Goal 50.0%，超越特权静态 oracle。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>阶段 I（Zero-Privileged Visual Quest Compiler）</strong>：将符号 VLM 任务图转换为统一 3 原语任务队列（<code>move</code>、<code>grasp</code>、<code>release</code>），通过 Meta <strong>BoxerNet</strong> 3D OBB 和正交手腕表面校准消除任务特定状态机。</li><li><strong>阶段 II（See-Through 3A Chase-Cam &amp; Button-Prompt HUD）</strong>：融合双 RGB-D 流生成无遮挡越肩视角，叠加 3D 任务标记和 QTE 按键绑定遥测，匹配游戏智能体的视觉运动先验。</li><li><strong>阶段 III（Fast/Slow Cognitive &amp; Native MTP Engine）</strong>：System-1 以 5 Hz 运行 FP8 + MTP（k=2）解码；数字意图边界重置清除历史；System-2 异步线程仅在异常时修补任务队列，无电机停顿。</li><li><strong>阶段 IV（Load-Aware Smooth Cross-Embodiment Actuation）</strong>：将 6×33 ms 键盘-鼠标块映射到 10-DoF IK 和 7-DoF Franka OSC，采用指数速度滤波、负载阻尼、手腕偏航和鼠标安全门控。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>基准数据集</strong>：<strong>LIBERO-Spatial</strong>、<strong>LIBERO-Object</strong>、<strong>LIBERO-Goal</strong> 共 1,147 个闭环片段；10-DoF <strong>Robot1</strong>（Zerith H1 Pro）移动操作手和 7-DoF <strong>Franka Panda</strong> 臂。</li><li><strong>主模型</strong>：冻结 <strong>Lumine 2 (9B)</strong>（基于 Qwen3.5-9B，预训练于 8,788 小时 134 款 AAA 游戏）；对比 <strong>Player-1 (35B-A3B)</strong>。</li><li><strong>辅助模型</strong>：Meta <strong>BoxerNet + DINOv3</strong>、<strong>NeuralHUDNet-v2</strong>（5.2M FiLM-FPN）、<strong>Qwen3.8-Flash</strong>、<strong>GroundingDINO-Base</strong>。</li><li><strong>训练资源</strong>：<strong>RTX 4090 (24GB)</strong>、<strong>RTX PRO 6000 (96GB Blackwell)</strong>、<strong>DGX Spark GB10 (121GB 统一内存)</strong>；零机器人动作演示和零策略权重更新。</li><li><strong>模拟环境</strong>：MuJoCo 3.11 物理；LIBERO 使用 20 Hz OSC（Franka），Robot1 使用 IK（5×40 ms）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>10-DoF Robot1</strong>：零样本完成 4/4 阶段 <strong>DoubleShelf</strong> 货架补货，对齐误差 1.9–2.1 cm，零自碰撞。</li><li><strong>LIBERO 基准</strong>：<strong>LIBERO-Spatial 90.0%</strong>、<strong>LIBERO-Object 70.0%</strong>、<strong>LIBERO-Goal 50.0%</strong>，全部零训练、零模拟器特权状态，超越特权静态 oracle（68.0%/65.0%）和追逐 oracle（70.0%/60.0%）。</li><li><strong>实时性能</strong>：System-1 控制循环 169 ms（5.9 Hz），经 FP8+MTP 加速 12.7 倍；MTP 接受长度 2.00–2.22。</li><li><strong>消融验证</strong>：未对齐的原始 Lumine 2 / Reticle Only / Self-Pointing 成功率 0%；逐步添加游戏化组件后性能显著提升。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.10240/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Sisyphus Never Stops: Task-Agnostic Object Reset Toward Unattended Real-Robot Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.10080/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">PhysicalHarm: Safety Testing of Foundation Models for Robotics</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

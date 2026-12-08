@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Peekaboo: Visibility-Adaptive World-Action Models for Occlusion-Robust UAV Tracking - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对无人机主动跟踪中因遮挡导致目标观测退化的问题，提出可见性自适应世界-动作框架 Peekaboo，通过协调预测建模与动作生成来恢复跟踪连续性 现有基准缺乏主动可见性维护、遮挡恢复专家演示及系统闭环评估，论文引入 PeekTrack 基准填补这一空白 核心目标是使跟踪系统在可见性变化时选择性地利用可靠时序证据，生成纠正性机动，从而实现鲁棒的遮挡恢复" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.11224">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">Peekaboo: Visibility-Adaptive World-Action Models for Occlusion-Robust UAV Tracking</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.11224" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.11224" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对无人机主动跟踪中因遮挡导致目标观测退化的问题，提出可见性自适应世界-动作框架 Peekaboo，通过协调预测建模与动作生成来恢复跟踪连续性</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.11224.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.11224.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.11224.webp" alt="Peekaboo: Visibility-Adaptive World-Action Models for Occlusion-Robust UAV Tracking 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Zile Guo、Enze Zhu、Zhan Chen、Kan Wei、Xiaoxuan Liu、Le…</p>
+        <ul class="article-facts"><li>arXiv 2612.11224</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Zile Guo</strong>、<strong>Enze Zhu</strong>、<strong>Zhan Chen</strong>、<strong>Kan Wei</strong>、<strong>Xiaoxuan Liu</strong>、<strong>Lei Wang</strong> 来自 <strong>中国科学院空天信息创新研究院</strong> 与 <strong>目标认知与应用技术重点实验室</strong></li><li>部分作者同时隶属 <strong>中国科学院大学电子电气与通信工程学院</strong></li><li><strong>Chang Tian</strong>（通讯作者）来自 <strong>北京化工大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对无人机主动跟踪中因遮挡导致目标观测退化的问题，提出可见性自适应世界-动作框架 <strong>Peekaboo</strong>，通过协调预测建模与动作生成来恢复跟踪连续性</li><li>现有基准缺乏主动可见性维护、遮挡恢复专家演示及系统闭环评估，论文引入 <strong>PeekTrack</strong> 基准填补这一空白</li><li>核心目标是使跟踪系统在可见性变化时选择性地利用可靠时序证据，生成纠正性机动，从而实现鲁棒的遮挡恢复</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>引入 <strong>PeekTrack</strong> 基准：结合4种目标运动模式与5种可见性状态，提供 <strong>200K</strong> 专家演示窗口和 <strong>248</strong> 条闭环评估路线</li><li>提出 <strong>Peekaboo</strong> 双流世界-动作框架，核心机制 <strong>VMAC</strong> 使用目标可见性分数调制世界建模与动作生成之间的双向信息流动</li><li>闭环实验证明 Peekaboo 取得 <strong>95.83%</strong> 的重捕获成功率，超过最强基线 <strong>14.58</strong> 个百分点，并在可见与不可见环境中均表现出有竞争力的跟踪性能</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Peekaboo</strong> 采用双流 Transformer 架构：世界流从 RGB、深度和掩码中预测未来目标状态；动作流根据视觉特征、无人机状态和动作历史生成多步控制命令</li><li><strong>VMAC</strong> 在交叉注意力层中引入可见性偏置：基于当前可见性估计动态放大历史可见时间步的注意力 logits，同时通过通道级输出门控调节交叉注意力输出</li><li>协调机制非对称：仅世界到动作路径采用可见性偏置注意力，动作到世界路径使用标准交叉注意力，保持任务特化</li><li>训练采用两阶段可见性课程：先在高可见性数据上训练基础跟踪技能，再在混合可见性数据上微调；同时使用可见性损失重加权强调低可见性样本</li><li><strong>PeekTrack</strong> 通过物理仿真收集专家主动恢复演示，提供帧级可见性标注，支持闭环评估，并区分遮挡与出视场事件</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用自建 <strong>PeekTrack</strong> 基准：训练集包含 <strong>200K</strong> 个专家演示窗口，覆盖4种运动模式（直线、变速、转弯、组合）与5种可见性状态（PV、PO、SFO、MFO、LFO）</li><li>评估集包含 <strong>248</strong> 条保留路线，包括已见环境路线和未见环境路线，用于测试路线级和跨环境泛化</li><li>模型使用冻结的 <strong>VideoMAE</strong> 视觉编码器和 <strong>ResNet-18</strong> 深度分支；双流各含12层 Transformer；论文未明确披露总参数量</li><li>训练资源为 <strong>4 块 NVIDIA RTX PRO 6000 GPU</strong>，使用 AdamW 优化器和 BF16 混合精度</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>PeekTrack</strong> 固定测试集上进行闭环仿真评估，模型仅依赖自我中心观测，不访问真实目标状态</li><li>主要指标包括：跟踪成功率 <strong>SR</strong>、遮挡成功率 <strong>O-SR</strong>、可见率 <strong>VR</strong>、重捕获成功率 <strong>RSR</strong>、相对距离增长 <strong>RDG</strong></li><li>在已见环境路线中，Peekaboo 的 <strong>RSR</strong> 达到 <strong>95.83%</strong>，超过最强基线 Elastic Tracker <strong>14.58</strong> 个百分点；<strong>SR</strong> 为 <strong>52.42%</strong>，<strong>O-SR</strong> 为 <strong>56.57%</strong>，<strong>VR</strong> 为 <strong>67.33%</strong></li><li>在未见环境路线中，Peekaboo 的 <strong>SR</strong> 为 <strong>28.23%</strong>，为所有方法最高，但在 <strong>O-SR</strong> 与 <strong>RSR</strong> 上略低于 Elastic Tracker</li><li>消融显示 VMAC 的注意力调制与输出门控需结合使用才能获得最佳泛化；两阶段课程训练显著提升性能，可见性重加权进一步将 <strong>RSR</strong> 提升至 <strong>79.61%</strong></li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.11385/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">From Hesitation to Decision: Guiding Robotic Actions through Introspective Attention Dynamics</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.11135/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">AnyWM: One World Model Reads Any VLA&#x27;s Trajectory to Anticipate Hidden Motion</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>From Foresight to Insight: Grounding Robotic Manipulation in Physical Dynamics - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文系统诊断了世界动作模型（WAMs）中未来视觉建模对动作学习的贡献，发现未来建模对域内（ID）性能影响甚微，但显著影响域外（OOD）泛化能力。 针对现有 WAMs 的未来预测监督存在两个主要问题：目标隐含操作相关结构（如整臂运动、物体-目标空间关系），以及预测损失未聚焦于操作相关区域。 提出 GRIP（Grounding Robotic ManIpulation in Physical Dynamics）框架，将视觉前瞻（foresight）转化为物理洞察（insight），通过显式的、与操作相关的未来预测监督来提升机器人操作在分布外场景下的泛化能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.09072">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-05">2026-12-05</time></p>
+        <h1 class="article-title">From Foresight to Insight: Grounding Robotic Manipulation in Physical Dynamics</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.09072" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.09072" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文系统诊断了世界动作模型（WAMs）中未来视觉建模对动作学习的贡献，发现未来建模对域内（ID）性能影响甚微，但显著影响域外（OOD）泛化能力。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">From Foresight to Insight: Grounding Robotic Manipulation in Physical Dynamics</p>
+</div></figure>
+        <p class="article-unit">上海人工智能实验室（Shanghai AI Laboratory）</p>
+        <ul class="article-facts"><li>arXiv 2612.09072</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>上海人工智能实验室</strong>（Shanghai AI Laboratory）</li><li><strong>南京大学</strong>（Nanjing University）</li><li><strong>罗切斯特理工学院</strong>（Rochester Institute of Technology）</li><li><strong>华盛顿大学</strong>（University of Washington）</li><li><strong>澳大利亚国立大学</strong>（Australian National University）</li><li><strong>同济大学</strong>（Tongji University）</li><li><strong>腾讯</strong>（Tencent）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文系统诊断了<strong>世界动作模型（WAMs）</strong>中未来视觉建模对动作学习的贡献，发现未来建模对域内（ID）性能影响甚微，但显著影响域外（OOD）泛化能力。</li><li>针对现有 WAMs 的未来预测监督存在两个主要问题：目标隐含操作相关结构（如整臂运动、物体-目标空间关系），以及预测损失未聚焦于操作相关区域。</li><li>提出 <strong>GRIP</strong>（Grounding Robotic ManIpulation in Physical Dynamics）框架，将视觉前瞻（foresight）转化为物理洞察（insight），通过显式的、与操作相关的未来预测监督来提升机器人操作在分布外场景下的泛化能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>诊断贡献</strong>：通过受控实验对比完整 WAM 与仅动作变体，揭示未来建模对 OOD 泛化的关键作用（移除未来建模导致 OOD 成功率相对下降 54% 和 63%），同时对 ID 性能影响很小。</li><li><strong>方法贡献</strong>：提出 GRIP 框架，将未来预测目标与策略观测解耦，使用带任务物体标注和整臂运动学叠加的全局视角未来作为监督目标，并在预测损失中对物体和机械臂区域加权。</li><li><strong>证据贡献</strong>：在 <strong>RoboTwin 2.0</strong> 和 <strong>LIBERO-PRO</strong> 两个仿真基准上，将 GRIP 应用于三种不同耦合方案的 WAM（<strong>Motus</strong>、<strong>LingBot-VA</strong>、<strong>Fast-WAM</strong>），一致提升 OOD 成功率，并在真实双臂机器人上实现平均 31.25 个百分点的性能提升。</li><li><strong>分析贡献</strong>：通过任务类型消融实验，揭示不同 grounding 组件（ROI 加权、语义 grounding、运动-动作 grounding、全局视角）对不同操作需求（空间对齐、目标识别、运动过程）的差异化贡献。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>GRIP 数据引擎</strong>：在训练阶段，利用仿真中同步渲染的全局视角，结合 <strong>Qwen3.8-27B</strong> 视觉语言模型和 <strong>SAM 3.1</strong> 分割模型对任务相关物体进行语义标注，并通过 <strong>URDF</strong> 前向/逆向运动学将整臂关键点投影到全局视图，形成运动-动作 grounding。</li><li><strong>物理 grounding 的未来目标</strong>：将全局视角、物体框、手臂骨架叠加作为未来预测目标，与仅使用 onboard 视图的策略观测解耦，使任务相关实体、空间关系和运动-动作协调显式化。</li><li><strong>ROI 加权未来监督</strong>：利用物体掩码和手臂掩码构造空间权重图，在流匹配损失中对物体和手臂区域赋予更高权重，聚焦监督于操作交互区域，背景保持单位权重。</li><li><strong>架构兼容性</strong>：GRIP 作为监督层设计，适用于联合去噪、自回归逆动力学、以及仅训练时预测的 Fast-WAM 等不同 WAM 范式，不改动动作生成流程；在真实机器人迁移时仅需微调动作专家，推理阶段无需全局相机或标注。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真数据集</strong>：<strong>RoboTwin 2.0</strong>（50 个双手操作任务，每个任务 200 个 clean 演示，评估分为 clean2clean 和 clean2random 两种设置）；<strong>LIBERO-PRO</strong>（单臂操作，包含 1,693 个演示，覆盖 Position、Semantic、Environment、Object 四种扰动类型）。</li><li><strong>模型与规模</strong>：三个 WAM 骨干 <strong>Motus</strong>（联合去噪）、<strong>LingBot-VA</strong>（自回归逆动力学）、<strong>Fast-WAM</strong>（仅训练时视频预测），以及视觉-语言-动作基线 <strong>π₀</strong> 和 <strong>π₀.₅</strong>；预训练视频 VAE 使用现成扩散模型，语义 grounding 使用 <strong>Qwen3.8-27B</strong> 和 <strong>SAM 3.1</strong>。</li><li><strong>训练资源</strong>：论文未明确列出训练使用的 GPU 数量和型号，但推理与真实机器人部署在单块 <strong>RTX 4090（24 GB）</strong> 上进行；真实机器人平台为双臂 <strong>AgileX PiperX</strong>，配有 1 个顶部相机和 2 个腕部相机。</li><li><strong>真实数据</strong>：每个真实任务使用 50 个演示进行微调，评估时每个任务 10 次试验，含带干扰物和不带干扰物两种设置。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>仿真基准</strong>：在 <strong>RoboTwin 2.0</strong> 上，GRIP 将三个 WAM 的平均 clean2random 成功率提升 <strong>5.00 至 11.25 个百分点</strong>，而 clean2clean 变化不超过 2.60 点；在 <strong>LIBERO-PRO</strong> 上，平均提升 4.44 至 5.69 点，其中物体位置扰动下提升最高（如 <strong>+14.50 点</strong>）。</li><li><strong>泛化改进</strong>：GRIP 显著缩小 clean-to-randomized 差距（Motus 差距缩小 9.50 点，Fast-WAM 缩小 8.65 点），且 Fast-WAM 在 46 个零成功率任务中有 33 个实现非零成功率，证明 gains 不依赖测试时未来生成。</li><li><strong>真实世界结果</strong>：在双臂 <strong>AgileX PiperX</strong> 机器人上，GRIP 在 16 个任务-设置-骨干组合中 15 个优于基线，平均成功率提升 <strong>31.25 个百分点</strong>；双机械臂任务平均增益 38.75 点，单臂任务 23.75 点；在存在干扰物时，GRIP 变体甚至超过无干扰物时的基线水平。</li><li><strong>消融实验</strong>：移除 ROI 加权对 Motus 影响最大（-11.75 点），移除运动-动作 grounding 对两类骨干均有显著下降，语义 grounding 对目标识别类任务影响显著（-10.2 点），全局视角对联合去噪的 Motus 更重要（-7.80 点），对 Fast-WAM 影响较小。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.09076/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PowerVLA: A Progress-Guided and Execution-Aware Vision-Language-Action Framework for Power Distribution Operations</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.08995/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">KIWI: An Adaptive Robot Policy with Key-Interval World Imagination</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

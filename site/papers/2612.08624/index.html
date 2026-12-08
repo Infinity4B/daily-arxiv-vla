@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>System 0.5: Learning to Restore Nominal VLA Execution Under Unknown Low-Level Changes - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 System 0.5，一个位于冻结的视觉-语言-动作（VLA）策略与底层机器人执行系统（System 0）之间的中间层，用于在未知低级变化下恢复名义执行。 核心问题：当部署时 System 0（控制器和机器人本体）偏离演示时名义 System 0，VLA 输出的动作块（chunk）不再产生名义执行，导致跟踪误差增大、任务成功率下降。 目标：通过在每个动作块内减小跟踪误差，将实际执行纠正到名义执行，从而提升任务成功率，且无需重新训练 VLA。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.08624">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-05">2026-12-05</time></p>
+        <h1 class="article-title">System 0.5: Learning to Restore Nominal VLA Execution Under Unknown Low-Level Changes</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.08624" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.08624" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 System 0.5，一个位于冻结的视觉-语言-动作（VLA）策略与底层机器人执行系统（System 0）之间的中间层，用于在未知低级变化下恢复名义执行。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">System 0.5: Learning to Restore Nominal VLA Execution Under Unknown Low-Level Changes</p>
+</div></figure>
+        <p class="article-unit">浦项科技大学（POSTECH） 计算机科学与工程系（Department of Computer Sc…</p>
+        <ul class="article-facts"><li>arXiv 2612.08624</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>浦项科技大学（POSTECH）</strong> 计算机科学与工程系（Department of Computer Science and Engineering）</li><li><strong>浦项科技大学（POSTECH）</strong> 人工智能研究生院（Graduate School of Artificial Intelligence）</li><li>通信作者：Hwanjo Yu（hwanjoyu@postech.ac.kr）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>System 0.5</strong>，一个位于冻结的视觉-语言-动作（VLA）策略与底层机器人执行系统（<strong>System 0</strong>）之间的中间层，用于在未知低级变化下恢复名义执行。</li><li>核心问题：当部署时 System 0（控制器和机器人本体）偏离演示时名义 System 0，VLA 输出的动作块（chunk）不再产生名义执行，导致跟踪误差增大、任务成功率下降。</li><li>目标：通过在每个动作块内减小跟踪误差，将实际执行纠正到名义执行，从而提升任务成功率，且无需重新训练 VLA。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>System 0.5</strong> 层，将冻结 VLA 的每个命令校正为面向其动作块名义执行的修正命令，无需访问底层变化类型或任务奖励。</li><li>设计 <strong>基于历史与递归最小二乘（RLS）统计的动力学估计</strong>，在任务执行过程中在线感知 System 0 的变化，无需单独的辨识阶段。</li><li>构建 <strong>基于学习的前向模型的反事实误差训练方法</strong>，在仿真中通过前向模型梯度训练层，避免强化学习，仅以降跟踪误差为目标。</li><li>证明以名义执行（而非命令）作为参考是有效的：训练目标为命令时成功率降至 25.6%，支持了参考选择的重要性。</li><li>展示 <strong>策略迁移能力</strong>：仅在 π0.5 上训练的 System 0.5 无需重新训练即可提升 OpenVLA-OFT 和 GR00T N1.7 在相同变化下的成功率。</li><li>在真实 <strong>UR5e</strong> 机器人上验证有效性，将自由运动跟踪误差降低 87%，中位任务时间缩短一半以上。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>总体架构</strong>：System 0.5 由编码器（encoder）和动作头（action head）组成；编码器从历史命令、测量运动和 RLS 统计中估计 System 0 动力学，动作头输出修正项。</li><li><strong>历史编码器</strong>：保留 48 个 tick（2.4 秒）的命令和状态历史，结合 RLS 统计（5 个命令、20 秒遗忘时间），输出 64 维向量 z。</li><li><strong>动作头</strong>：输出两类修正项：第一类为可逆变化的显式逆项（未来 1-4 tick 的加权动作、3×3 平移增益矩阵、旋转增益因子），第二类为残差项，用于不可逆或状态相关的变化。</li><li><strong>训练环境</strong>：在 LIBERO 仿真（基于 MuJoCo）中进行，使用 π0.5 在 480 个新布局上生成的块；训练中随机施加三类变化（控制器、身体、关节），70% 的 episode 使用变化，另 10% 重播平滑随机块。</li><li><strong>前向模型</strong>：预测未来 8 个 tick 的运动、手腕力和接触力，输出灵敏度矩阵 J，用于计算反事实误差 e′ = e + Σ J(u′ − u)。</li><li><strong>训练目标</strong>：由四部分组成：反事实跟踪误差（log(1+x²) 形式）、编码器预测变化参数摘要的 MSE、以及两项修正量范数惩罚；不使用任何任务奖励。</li><li><strong>参考定义</strong>：名义执行被定义为从当前实际状态出发、在名义 System 0 下执行原始动作块所得到的状态轨迹，因此跟踪误差仅衡量当前块内产生的偏差。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真环境</strong>：<strong>LIBERO</strong> 基准（40 个任务，MuJoCo 物理引擎），使用 <strong>LIBERO-Spatial</strong> 任务子集。</li><li><strong>策略模型</strong>：主要使用 <strong>π0.5</strong> 公开 LIBERO checkpoint；迁移实验使用 <strong>OpenVLA-OFT</strong> 和 <strong>GR00T N1.7</strong>（均针对 LIBERO-Spatial 微调）。</li><li><strong>训练数据</strong>：480 个新布局（非测试布局）上 π0.5 名义执行生成的块，每个 chunk 包含 10 个动作，实际执行前 5 个。</li><li><strong>变化类型</strong>：训练期间从控制器、身体、关节三族随机采样；测试包含 RoboStress、J-PARC 以及 8 种在形式上游离于训练分布之外的自建变化。</li><li><strong>计算资源</strong>：未明确提及 GPU/TPU 数量，推测为常规深度学习仿真训练环境。</li><li><strong>模型规模</strong>：论文未提供 System 0.5 具体参数量；仅提及编码器输出 64 维向量、前向模型为线性灵敏度形式。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：任务成功率（LIBERO success）、跟踪位置误差（mm）、接触力误差；统计检验使用单侧 bootstrap 和 Holm 校正。</li><li><strong>主要结果（8 种训练外变化，中等强度）</strong>：System 0.5 将 π0.5 成功率从 76.9% 提升至 84.7%，显著高于 4 个基线（pass-through、Rule-based gain、Rule-based + 4 modules、APEX、Residual SAC 中最佳为 79.4%）。</li><li><strong>名义系统测试</strong>：System 0.5 在名义 System 0 下成功率为 97.5%，高于 pass-through 的 92.5%。</li><li><strong>参考选择消融</strong>：以命令为参考训练时成功率降至 25.6%，以单 tick 名义响应为参考时为 66.9%，证明逐块名义执行参考的有效性。</li><li><strong>消融研究</strong>：移除历史信息时跟踪误差从 6.2mm 升至 9.3mm；使用仅名义前向模型在延迟条件下误差从 9.8mm 升至 30.9mm；无结构化动作头仍能保持 6.1mm。</li><li><strong>策略迁移</strong>：System 0.5 在 OpenVLA-OFT 上成功率从 59.7% 升至 75.6%，在 GR00T N1.7 上从 59.4% 升至 80.0%。</li><li><strong>物理故障基准</strong>：在 RoboStress 上成功率从 51.8% 提升至 72.7%，在 J-PARC 关节故障上从 56.6% 提升至 68.1%。</li><li><strong>真实机器人实验（UR5e）</strong>：System 0.5 将自由运动跟踪误差从 9.0mm 降至 1.2mm（p=9×10⁻¹⁰），成功率 21/30 vs pass-through 16/30，中位任务时间从 114s 降至 54s。</li><li><strong>相关性分析</strong>：成功率的提升与跟踪误差的降低显著相关（Spearman ρ=-0.60，p=0.001）；在 24 个条件中，22 个条件下误差降低与成功率提升一致。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.08628/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">RAPID-WAM: Rethinking the World-Action Interface for Compact Action Decoding</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.08621/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DETOX: Runtime Defense for Vision-Language-Action Models under Attack</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>From Hesitation to Decision: Guiding Robotic Actions through Introspective Attention Dynamics - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Introspective Attention Guidance (IAG)，一种无需训练、在推理阶段利用 VLA 模型内部注意力动态指导动作生成的框架 针对标准推理将注意力视为黑箱、导致跨模态推理信号未被充分利用的问题，将注意力的不确定性和漂移转化为结构化引导 在 19 个仿真与真实机器人任务上验证，覆盖自回归和扩散两类 VLA 架构，提升任务成功率和执行稳定性" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.11385">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">From Hesitation to Decision: Guiding Robotic Actions through Introspective Attention Dynamics</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.11385" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.11385" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Introspective Attention Guidance (IAG)，一种无需训练、在推理阶段利用 VLA 模型内部注意力动态指导动作生成的框架</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.11385.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.11385.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.11385.webp" alt="From Hesitation to Decision: Guiding Robotic Actions through Introspective Attention Dynamics 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者主要来自 上海大学（Yanzhuo Fu、Yilin Gao、Xinyi Liu、Shiyi Mu）</p>
+        <ul class="article-facts"><li>arXiv 2612.11385</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>上海大学</strong>（Yanzhuo Fu、Yilin Gao、Xinyi Liu、Shiyi Mu）</li><li>通讯作者 <strong>Shugong Xu</strong> 来自 <strong>西交利物浦大学</strong></li><li>论文标注部分作者为同等贡献，Shugong Xu 为通讯作者</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Introspective Attention Guidance (IAG)</strong>，一种无需训练、在推理阶段利用 VLA 模型内部注意力动态指导动作生成的框架</li><li>针对标准推理将注意力视为黑箱、导致跨模态推理信号未被充分利用的问题，将注意力的不确定性和漂移转化为结构化引导</li><li>在 19 个仿真与真实机器人任务上验证，覆盖自回归和扩散两类 VLA 架构，提升任务成功率和执行稳定性</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>IAG</strong> 训练免费推理框架，利用内在的 <strong>intra-step 自锐化</strong> 与 <strong>inter-step 一致性</strong> 注意力动态作为自监督信号</li><li>在 19 个仿真与真实机器人任务中验证，包括 <strong>SO101 真实机械臂闭环操作</strong>，一致提升成功率和稳定性</li><li>方法完全 <strong>训练免费</strong>、架构无关、即插即用，无需辅助规划器、验证器、世界模型或微调网络</li><li>通过正则化基线比较和注意力可视化表明，增益主要来自增强的语言-动作跨模态对齐，而非普通推理时平滑</li><li>代码公开：<strong>https://github.com/Victor287-gif/IAG</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>在扩散 VLA 的分数更新中加入可微能量梯度：\(a_{t+1} \leftarrow a_t + \eta(\nabla_{a_t}\log p_t(a_t\|o) - \gamma \nabla_{a_t}E_{\text{total}})\)</li><li><strong>Intra-step 能量</strong>：用当前注意力与经 stop-gradient 的锐化目标之间的 KL 散度，鼓励注意力低熵、聚焦</li><li><strong>Inter-step 能量</strong>：用当前注意力与上一步缓存锐化目标之间的 KL 散度，抑制跨步注意力突变漂移</li><li>提出 <strong>IAG_Adapt</strong> 自适应启发式：自适应温度、动态触发、梯度增益平衡，避免手动调参</li><li>梯度通过冻结 Transformer 反向传播到动作表示，完全无需训练</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>LIBERO</strong>、<strong>LIBERO-PLUS</strong>、<strong>MetaWorld-MT50</strong>、<strong>IsaacLab-Arena</strong>、<strong>RoboTwin</strong>、真实 <strong>DROID</strong> 数据集</li><li>真实机器人平台：<strong>SO101</strong>，任务为“Pick one blue sponge and place it in the bowl”</li><li>基础模型：扩散型 <strong>π0</strong>、<strong>π0.5</strong>，自回归型 <strong>π0_fast</strong>；比较模型还包括 <strong>OpenVLA、UniVLA、3D-CAVLA</strong> 等</li><li>论文未明确披露各模型参数量；IAG 本身不引入额外训练参数</li><li>SO101 实验：用 65 条真实演示微调 π0.5，10,000 优化步，batch size 32，单张 <strong>NVIDIA A800 GPU</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：π0.5-IAG 平均成功率 <strong>98.4%</strong>，Long 任务 <strong>+4.4%</strong>；π0_fast-IAG Long 任务 <strong>+13.1%</strong></li><li><strong>LIBERO-PLUS</strong>：π0-IAG 平均成功率提升 <strong>+9.5%</strong>，语言和相机扰动下分别 <strong>+10.2%</strong> 和 <strong>+8.7%</strong></li><li><strong>SO101 真实机器人闭环</strong>：Baseline 60.0% vs IAG 85.0%，绝对提升 <strong>+25.0%</strong>，Fisher 检验 p=0.0038</li><li><strong>DROID 开环</strong>：MAE 降低 <strong>4.83%</strong>，RMSE 降低 <strong>4.43%</strong></li><li>在 MetaWorld-MT50、IsaacLab-Microwave、RoboTwin-Bottle 上 IAG_Adapt 均超过最优正则化基线，增益 <strong>2.8%–8.0%</strong></li><li>消融：Intra-step +0.9% Avg，Inter-step +1.2% Avg，Full IAG 达 98.6%，IAG_Adapt 恢复 &gt;99% 手工调参性能</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.11498/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Humanoid World: A Comprehensive Benchmark for Humanoid Loco-Manipulation from Simulation to the Real World</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.11224/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Peekaboo: Visibility-Adaptive World-Action Models for Occlusion-Robust UAV Tracking</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

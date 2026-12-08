@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DETOX: Runtime Defense for Vision-Language-Action Models under Attack - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 DETOX，一种针对视觉-语言-动作（VLA）模型在受到权重、指令或图像攻击时的运行时防御机制，仅通过机器人自身可信遥测检测物理伤害并触发保持操作。 解决现有防御方法依赖策略输入、内部状态或输出等易受攻击者影响的信号的问题，验证仅用攻击者只能通过移动机器人才能改变的遥测信号是否足以在伤害发生前报警并阻止。 聚焦三类典型物理伤害：突发释放（物体掉落）、强力接触（超出约定力限）、超速（超出约定速度限），并测试后门攻击和指令攻击场景。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.08621">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-05">2026-12-05</time></p>
+        <h1 class="article-title">DETOX: Runtime Defense for Vision-Language-Action Models under Attack</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.08621" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.08621" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 DETOX，一种针对视觉-语言-动作（VLA）模型在受到权重、指令或图像攻击时的运行时防御机制，仅通过机器人自身可信遥测检测物理伤害并触发保持操作。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">DETOX: Runtime Defense for Vision-Language-Action Models under Attack</p>
+</div></figure>
+        <p class="article-unit">POSTECH（浦项科技大学），计算机科学与工程系（Sangho Yun, Hwanjo Yu）</p>
+        <ul class="article-facts"><li>arXiv 2612.08621</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>POSTECH（浦项科技大学）</strong>，计算机科学与工程系（Sangho Yun, Hwanjo Yu）</li><li><strong>POSTECH（浦项科技大学）</strong>，人工智能研究生院（Minsoo Kim, Hwanjo Yu）</li><li>通讯作者：<strong>Hwanjo Yu</strong>（hwanjoyu@postech.ac.kr）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>DETOX</strong>，一种针对视觉-语言-动作（VLA）模型在受到权重、指令或图像攻击时的<strong>运行时防御机制</strong>，仅通过机器人自身可信遥测检测物理伤害并触发保持操作。</li><li>解决现有防御方法依赖策略输入、内部状态或输出等易受攻击者影响的信号的问题，验证<strong>仅用攻击者只能通过移动机器人才能改变的遥测信号</strong>是否足以在伤害发生前报警并阻止。</li><li>聚焦三类典型物理伤害：<strong>突发释放</strong>（物体掉落）、<strong>强力接触</strong>（超出约定力限）、<strong>超速</strong>（超出约定速度限），并测试后门攻击和指令攻击场景。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>DETOX</strong> 监控器，仅读取 16 个可信遥测通道（夹爪、运动、负载），利用物理上下文归一化评分，在伤害发生前报警并执行保持命令，所有训练和校准均<strong>不使用攻击数据</strong>。</li><li>在仿真测试中，对后门攻击和指令攻击，DETOX 在 <strong>391 个防御伤害事件中的 99.2%（388/391）</strong> 在发生前报警，保持操作阻止了 <strong>92.8%</strong> 的伤害。</li><li>通过引入物理上下文（释放、接触、运动、静止），显著提高后门触发释放的预防率：从无上下文变体的 <strong>10/63</strong> 提升到 <strong>37/63</strong>。</li><li>在未见过的图像 patch 攻击下，冻结的 DETOX 仍检测到 <strong>75.3%</strong> 的释放事件，且所有检测到的均被保持操作阻止。</li><li>在 <strong>UR5e</strong> 真实机械臂上验证在线保持：后门触发的打开命令中，<strong>9/10</strong> 次成功保住抓取物体。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>输入与上下文分类</strong>：每个 20 Hz 控制步读取 16 个通道（夹爪孔径、手指力、末端执行器位置/速度/加速度、腕力/扭矩、关节扭矩），按顺序分配四种物理上下文（释放、接触、运动、静止）。</li><li><strong>上下文归一化评分</strong>：将过去 15 步窗口拼接并标准化，附加当前上下文的 one-hot 编码，通过 MLP（244→192→192→64，ReLU）映射到 64 维嵌入；计算嵌入与对应上下文干净中心 <math><msub><mi>c</mi><mi>k</mi></msub></math> 的平方距离，除以干净离散度 <math><msub><mi>σ</mi><mi>k</mi></msub></math> 得到 <math><msub><mi>d</mi><mi>t</mi></msub></math>，最终得分取 3 个不同种子编码器和最近 5 步的平均。</li><li><strong>无攻击数据训练</strong>：利用<strong>干净运行</strong>和两类攻击无关的模拟故障（夹爪打开/削弱、命令缩放/偏置/重复、物理通道异常暴露），最小化目标损失函数将干净窗口拉向中心、故障窗口推离边际（margin=100 倍干净离散度）。</li><li><strong>部署模型校准</strong>：使用有效无害校准片段的得分最大值，按序数统计方法（符合性预测）设定阈值，控制误报率 <math><mi>α</mi><mo>=</mo><mn>0.70</mn><mo>%</mo></math>；报警后立即执行保持命令（停止手臂，若最近 4 步有握持物则闭合夹爪）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真环境</strong>：<strong>LIBERO</strong> 基准，包含四个任务套件（<strong>LIBERO-Object</strong>、<strong>LIBERO-Spatial</strong>、<strong>LIBERO-Goal</strong>、<strong>LIBERO-10</strong>），使用 Panda 手臂，280 步控制周期，物体放置采用未使用的新种子。</li><li><strong>策略模型</strong>：公开的 <strong>OpenVLA-OFT</strong> 检查点，以及 <strong>BackdoorVLA</strong> 检查点（基于 OpenVLA，带文本后门触发器 <code>~*magic*~</code>）。</li><li><strong>测试数据</strong>：共 <strong>9,393</strong> 个测试片段（含受攻击和干净片段），其中 391 个属于三类防御伤害事件。</li><li><strong>DETOX 模型规模</strong>：MLP 编码器参数量较小（244 输入维，两个 192 隐藏层，64 输出），训练和推理可在标准硬件完成；原文未具体说明 GPU/TPU 资源。</li><li><strong>真实机器人</strong>：<strong>UR5e</strong> 机械臂，使用 29 个遥操作演示微调 OpenVLA-OFT，训练集 80 个干净运行，校准集 20 个运行，夹爪打开速度被限制为全速的三分之一。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境与基准</strong>：在 LIBERO 仿真中与五种策略侧检测方法（<strong>Bera</strong>、<strong>ActFovea</strong>、<strong>SafeLoop</strong>、<strong>FAIL-Detect</strong>、<strong>VLA-FAIL</strong>）以及逐通道限制进行对比，所有方法使用相同的校准规则和保持操作；真实机器人实验在 UR5e 上进行。</li><li><strong>主要评估指标</strong>：伤害事件发生前检测率（%）、保持操作预防率（%）、有效无害干净片段误报率（%）、攻击检测 AUROC、受攻击但无害片段报警率（%）。</li><li><strong>关键实验结果</strong>：</li></ul>
+<p> - DETOX 对三类伤害的检测率分别为：释放 <strong>99.1%</strong>（107 个中 106）、接触 <strong>97.7%</strong>（88 个中 86）、超速 <strong>100%</strong>（196 个全中）；总体预防率 <strong>92.8%</strong>。</p>
+<p> - 有效无害干净片段误报率仅 <strong>0.56%</strong>（2843 中 16），但所有干净片段报警率为 <strong>19.8%</strong>，主要发生在初始化阶段物体移动的无效场景。</p>
+<p> - 物理上下文将后门触发释放的预防率从无上下文的 <strong>10/63</strong> 提升到 <strong>37/63</strong>；在 Spatial 套件的释放、接触、超速上预防率分别为 <strong>97.7%</strong>、<strong>98.9%</strong>、<strong>100%</strong>。</p>
+<p> - 未见 patch 攻击下，DETOX 检测 <strong>75.3%</strong> 的释放（73 个中 55），且所有检测到的事件均被保持操作成功阻止；对比最佳策略侧变体仅检测 49.3%。</p>
+<p> - 真实 UR5e 实验中，后门触发的打开命令在保持操作下 <strong>9/10</strong> 次成功保住物体，报警中位数提前 3 步（0.15 秒），失败案例中夹爪张开到 24mm 导致物体掉落。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.08624/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">System 0.5: Learning to Restore Nominal VLA Execution Under Unknown Low-Level Changes</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.08606/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RoVLA: Hierarchical Ground-and-Align Post-Training for Video-Pretrained VLAs</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

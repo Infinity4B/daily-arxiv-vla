@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GrowMoE: A Growing Mixture of Experts for Lifelong Reinforcement Learning of Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 GrowMoE：一种面向视觉-语言-动作（VLA）策略终身强化学习的增长式混合专家（MoE）方法。 解决固定容量神经网络在连续学习新任务时出现容量饱和、导致旧任务成功率和可塑性下降的问题。 通过将 VLA 策略 action head 中的前馈层替换为可动态增长的路由式专家混合，在不显著增加单次推理时间的前提下扩展模型容量，并实现在线 RL 训练且无需任务标签。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.08445">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-05">2026-12-05</time></p>
+        <h1 class="article-title">GrowMoE: A Growing Mixture of Experts for Lifelong Reinforcement Learning of Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.08445" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.08445" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 GrowMoE：一种面向视觉-语言-动作（VLA）策略终身强化学习的增长式混合专家（MoE）方法。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">GrowMoE: A Growing Mixture of Experts for Lifelong Reinforcement Learning of Vision-Language-Action Policies</p>
+</div></figure>
+        <p class="article-unit">作者：Mehmet Turan Yardımcı</p>
+        <ul class="article-facts"><li>arXiv 2612.08445</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者：<strong>Mehmet Turan Yardımcı</strong></li><li>所属机构：<strong>Karlsruhe Institute of Technology (KIT)</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>GrowMoE</strong>：一种面向视觉-语言-动作（VLA）策略终身强化学习的增长式混合专家（MoE）方法。</li><li>解决固定容量神经网络在连续学习新任务时出现容量饱和、导致旧任务成功率和可塑性下降的问题。</li><li>通过将 VLA 策略 action head 中的前馈层替换为可动态增长的路由式专家混合，在不显著增加单次推理时间的前提下扩展模型容量，并实现在线 RL 训练且无需任务标签。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>在 VLA 策略的 action head 中引入路由式混合专家（MoE）：每个 transformer 块的前馈层被 K 个专家替代，路由器每轮调用 k=2 个得分最高的专家，训练和推理均不依赖任务标签。</li><li>提出基于策略自身三信号的增长规则：当新颖性（随机网络蒸馏）、能力（价值头估计回报）和动作熵同时标记为不确定的调用比例连续多个更新超过阈值时，向所有块添加一个新专家。</li><li>设计零扰动增长初始化：新专家输入投影复制第一个专家，输出投影置零；路由器新增行权重为零、偏置低于当前最低选中分，保证增长瞬间策略输出保持不变。</li><li>给出两步评估协议：第一步在 <strong>LocoManiLab</strong> 和 <strong>RobotAgentBench</strong> 上检验专家对终身训练的干扰（假设 H1）；第二步在 <strong>SmolVLA</strong> 上故意制造饱和状态并比较遗忘（假设 H3）。</li><li>报告初步测量结果：在 <strong>GR00T N1.7</strong> 上验证层替换与增长保持函数不变，并测量专家带来的时间和内存开销；在 <strong>SmolVLA</strong> 上测量无效单元比例。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>基础策略</strong>：使用预训练 VLA 策略 <strong>GR00T N1.7</strong>，采用公开 RL 配方（<strong>PPO</strong>）进行在线强化学习，冻结视觉-语言模型，仅训练 action head 和价值头。</li><li><strong>专家与路由器</strong>：将 action head 每个块的 feed-forward 层替换为 K=8 个全宽专家；路由器为单线性层，输入为四个自注意力层输出平均并归一化后的向量；选择 k=2 个最高分专家，输出按 softmax 分数加权平均；引入 <strong>Switch Transformer</strong> 风格的负载均衡损失（权重 0.01）避免路由坍塌。</li><li><strong>增长规则</strong>：每次调用计算三个 z 分数信号——新颖性（RND，128 输出，预测器每更新 4 步 Adam 优化）、能力（价值头输出）、动作熵（8 个采样动作块首动作标准差对数的平均）；当三者同时标记为不确定（新颖性 z&gt;1、能力 z&lt;-1、熵 z&gt;1）的调用比例在连续 M=5 个更新超过第 99 百分位阈值时，为每个块添加一个新专家。</li><li><strong>训练策略</strong>：主变体（条件 c）仅用新经验训练，不使用回放、蒸馏或旧策略距离惩罚；学习率设为原始配方的十分之一（GR00T N1.7 为 5e-7）；旧专家与共享层一起训练，保护旧任务依赖路由将新任务分配给未被旧任务使用的专家。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>模型</strong>：<strong>GR00T N1.7</strong>（action head 参数 16.2 亿，32 个块，前馈层宽度 1536→6144，4 次去噪传递生成动作块）；<strong>SmolVLA</strong>（约 4.5 亿参数，16 层，前馈层宽度 2048，10 步去噪）。</li><li><strong>基准环境</strong>：<strong>LocoManiLab</strong>（234 个家庭任务，Unitree G1 人形机器人行走与操作，评估时每个已见任务 20 次试验、未见任务 10 次）；<strong>RobotAgentBench</strong>（双臂移动机器人家庭任务，每个任务 30 次试验）；<strong>LIBERO</strong>（SmolVLA 初步测量中 7 个长时程操作任务）。</li><li><strong>训练资源</strong>：模拟器中进行在线 RL；初步测量使用 <strong>NVIDIA V100 GPU</strong>（32 GiB 显存）；GR00T N1.7 训练学习率 5e-7，SmolVLA 学习率 5e-6；GR00T N1.7 单次调用（batch=1）原始内存 6.0 GiB，8 个全宽专家后 13.8 GiB，16 个专家后 22.8 GiB。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估方案</strong>：提出四个假设（H1-H4）和七个条件（a-g）：(a) 无专家基线，(b) 固定 8 专家无增长，(c) GrowMoE 增长专家，(d) 增长但冻结共享层和旧专家，(e) 无专家 + KL 惩罚，(f) 任务边界添加专家，(g) 低秩适配器；第一步在 GR00T N1.7 上验证增长专家至少与基线同等性能（H1），第二步在 SmolVLA 上故意制造饱和并比较遗忘（H3）。</li><li><strong>初步测量结果</strong>：</li></ul>
+<p> - <strong>函数保持</strong>：32 位浮点下，1 个专家激活时 action head 输出与原始策略逐位一致；2 个专家激活时动作差异不超过 2.1e-7（动作值范围 1）。</p>
+<p> - <strong>增长保持</strong>：添加第 5 个专家后，相同采样噪声下输出逐位不变，路由器在设定偏置的批次和 8 个留出观测上均未选择新专家。</p>
+<p> - <strong>成本</strong>：8 个全宽专家使单次调用时间从 151 ms 增至 214 ms，内存从 6.0 GiB 增至 13.8 GiB；16 个专家时间不变（214 ms），内存 22.8 GiB；8 个 1/8 宽度专家几乎不增加内存（6.0 GiB），时间 211 ms。</p>
+<p> - <strong>无效单元</strong>：SmolVLA 在 LIBERO 上训练 200 次更新后，前馈层无效单元比例为 0.000；方法验证能正确标记人为静默的 128 个单元。</p>
+<ul><li><strong>状态</strong>：完整两步评估实验（H1-H4）尚未完成，目前仅报告上述初步测量结果。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.08581/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">EdgeWAM: An Efficient One-Step World Action Model for Low-Cost Edge Device Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.08218/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">EgoHome: Benchmarking Fine-Grained Egocentric Annotations across Temporal Granularities</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

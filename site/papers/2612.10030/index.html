@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>NeuroSafeNav: Scene-Adaptive Neuro-Symbolic Navigation with Cascade Caching and Spatial Memory - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出了 NeuroSafeNav，一个面向动态环境的语言引导视觉导航框架，旨在解决机器人安全导航中语义推理、响应式动作生成与安全执行之间的协调问题。 针对现有视觉-语言-动作（VLA）模型容易误识别地标、难以从部分观测中估计障碍物距离与可通行空间，以及重复推理增加延迟、场景变化时语义引导滞后等问题进行改进。 论文在推理阶段构建了场景自适应机制，无需额外训练或微调，基于 TIC-VLA 扩展，在 DynaNav 基准上实现了更高的成功率、SPL 和更低的碰撞率与延迟。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.10030">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-06">2026-12-06</time></p>
+        <h1 class="article-title">NeuroSafeNav: Scene-Adaptive Neuro-Symbolic Navigation with Cascade Caching and Spatial Memory</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.10030" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.10030" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出了 NeuroSafeNav，一个面向动态环境的语言引导视觉导航框架，旨在解决机器人安全导航中语义推理、响应式动作生成与安全执行之间的协调问题。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">NeuroSafeNav: Scene-Adaptive Neuro-Symbolic Navigation with Cascade Caching and Spatial Memory</p>
+</div></figure>
+        <p class="article-unit">莫纳什大学 信息技术学院 数据科学与人工智能系（Department of Data Science…</p>
+        <ul class="article-facts"><li>arXiv 2612.10030</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>莫纳什大学</strong> 信息技术学院 数据科学与人工智能系（Department of Data Science and AI, Faculty of Information Technology, Monash University）</li><li>作者：<strong>Simindokht Jahangard</strong>、<strong>Dinh Phung</strong>，联系方式分别为 <strong>simin.jahangard@monash.edu</strong> 和 <strong>dinh.phung@monash.edu</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出了 <strong>NeuroSafeNav</strong>，一个面向动态环境的语言引导视觉导航框架，旨在解决机器人安全导航中语义推理、响应式动作生成与安全执行之间的协调问题。</li><li>针对现有视觉-语言-动作（VLA）模型容易误识别地标、难以从部分观测中估计障碍物距离与可通行空间，以及重复推理增加延迟、场景变化时语义引导滞后等问题进行改进。</li><li>论文在推理阶段构建了场景自适应机制，无需额外训练或微调，基于 TIC-VLA 扩展，在 DynaNav 基准上实现了更高的成功率、SPL 和更低的碰撞率与延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Neuro-Symbolic Scene Grounding</strong>：利用度量场景几何（深度估计、实例分割、地面平面拟合）帮助视觉-语言模型定位障碍物并识别可通行空间，减少 VLM 错误。</li><li>设计 <strong>Multi-Tier Caching and Spatial Memory</strong>：通过三级缓存（运动规划缓存、潜在上下文缓存、语义缓存）减少推理延迟，并通过里程计对齐的空间记忆保留视野外的障碍物和自由空间信息。</li><li>实现 <strong>Safety-Aware Replanning</strong>：检查候选轨迹与静态障碍物及预测的行人占用情况，在路径受阻时计算绕行或等待策略，并通过反射防护（reflex shield）在每条运动指令前检查间隙和停车可行性。</li><li>在 <strong>DynaNav</strong> 数据集上取得最高成功率（SR）、最高 SPL 和最低碰撞率（CR），同时记录到更低的推理延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Neuro-Symbolic Scene Grounding</strong>：使用 YOLO 估计稠密深度图，通过最小池化保留细薄结构；结合实例分割与地面平面拟合（RANSAC）区分地面与障碍物；将对象距离、横向位置（左/中/右）、安全状态（STOP/CAUTION/CLEAR/UNKNOWN）和置信度编码为结构化场景状态，用于条件化 VLM。</li><li><strong>Multi-Tier Caching and Spatial Memory</strong>：三层级联缓存——第一层为控制率运动规划缓存（通过里程计重新表达路径点），第二层为相机率潜在上下文缓存（AE 基于缓存的 VLM 上下文与当前视觉特征生成路径点），第三层为按需 VLM 语义刷新（由锚点到期、视点变化或 AE 提案分歧触发）。空间记忆包含静态障碍物、行人动态预测、已观测自由空间和回访计数四个世界帧层。</li><li><strong>Safety-Aware Replanning 与闭环控制</strong>：融合近期 AE 提案与最新路径，对静态障碍物和行人预测进行安全校验；在进度停滞时使用时空 A* 在已观测自由空间内规划绕行或等待；闭环 pure-pursuit 控制器生成运动指令，预测反射防护在滚动时域内检查安全间隙和制动可行性，不可接受时选择最大间隙逃逸或停车。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>DynaNav</strong> 基准进行仿真评估。</li><li>训练/推理资源：使用 <strong>3 块 NVIDIA GeForce RTX 4090 GPU</strong>。</li><li>所有组件均在推理阶段运行，无需额外训练或微调。</li><li>对比方法包括 <strong>Uni-NaVid、NaVILA、DualVLN、OmniVLA、MobileVLA</strong> 以及多个 <strong>TIC-VLA</strong> 变体。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：DynaNav 仿真环境，包含室内和室外场景，覆盖 17 个 episode。</li><li>主要评估指标：导航误差（NE，越低越好）、成功率（SR，越高越好）、成功路径长度比（SPL，越高越好）、碰撞率（CR，越低越好）。</li><li>关键实验结果：</li></ul>
+<p> - <strong>NeuroSafeNav</strong> 在 DynaNav 上取得 <strong>SR 58.3%</strong>、<strong>SPL 52.3%</strong>、<strong>CR 20.2%</strong>，均优于所有对比方法；NE 为 10.58 m，与已发表的 TIC-VLA（10.55 m）相当，但碰撞率显著降低。</p>
+<p> - 相比 TIC-VLA（已发表结果），SR 提升 <strong>3.01 个百分点</strong>（55.29% → 58.3%），SPL 提升 <strong>2.01 个百分点</strong>（50.29% → 52.3%），CR 降低 <strong>8.04 个百分点</strong>（28.24% → 20.2%）。</p>
+<p> - 推理负载方面：VLM 调用次数减少 <strong>42.0%</strong>（24.94 → 14.47 次/episode），AE 前向传播减少 <strong>83.0%</strong>（601.71 → 102.06 次/episode），平均每 episode 使用缓存计划（CP）重用 <strong>161.12 次</strong>。</p>
+<p> - 相对推理延迟：NeuroSafeNav 的 VLM 延迟为基线的 <strong>92.7%</strong>，AE 延迟为基线的 <strong>12.0%</strong>，缓存计划重用（CP）的平均 worker 延迟仅为 TIC-VLA AE 前向传播的 <strong>0.72%</strong>。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.10080/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PhysicalHarm: Safety Testing of Foundation Models for Robotics</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.09980/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RoboShadow: Benchmarking Bimanual Manipulation Policies in the Simulated Shadow of a Real Workbench</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>VM-VLA: Viewpoint-Robust Monocular Vision-Language-Action Model via Multi-View Representation Learning - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对 单目视觉-语言-动作（VLA）模型 对相机视角变化高度敏感的问题，提出 VM-VLA 框架 核心目标是在 保持单张 RGB 图像推理接口不变 的前提下，利用 训练时的多视角信息 提升模型对新视角的泛化能力 通过多视角表示学习，使单目策略在原始视角和未见视角下都能稳定执行机器人操作任务" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.10381">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">VM-VLA: Viewpoint-Robust Monocular Vision-Language-Action Model via Multi-View Representation Learning</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.10381" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.10381" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对 单目视觉-语言-动作（VLA）模型 对相机视角变化高度敏感的问题，提出 VM-VLA 框架</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.10381.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.10381.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.10381.webp" alt="VM-VLA: Viewpoint-Robust Monocular Vision-Language-Action Model via Multi-View Representation Learning 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">KAIST（Korea Advanced Institute of Science and Techn…</p>
+        <ul class="article-facts"><li>arXiv 2612.10381</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>KAIST</strong>（Korea Advanced Institute of Science and Technology）</li><li><strong>KIST</strong>（Korea Institute of Science and Technology）</li><li>第一作者 <strong>Hoonhee Cho</strong> 现任职于 <strong>GIST</strong>（Gwangju Institute of Science and Technology）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对 <strong>单目视觉-语言-动作（VLA）模型</strong> 对相机视角变化高度敏感的问题，提出 <strong>VM-VLA</strong> 框架</li><li>核心目标是在 <strong>保持单张 RGB 图像推理接口不变</strong> 的前提下，利用 <strong>训练时的多视角信息</strong> 提升模型对新视角的泛化能力</li><li>通过多视角表示学习，使单目策略在原始视角和未见视角下都能稳定执行机器人操作任务</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别出 <strong>相机视角敏感性</strong> 是单目 VLA 策略的关键局限，即使场景和指令不变，视角偏移也会显著降低任务成功率</li><li>提出 <strong>VM-VLA</strong> 框架，包含三个互补组件：<strong>视角增强</strong>（生成新视角观察）、<strong>跨视角重建</strong>（学习几何感知表示）、<strong>姿态感知动作条件化</strong>（显式视角意识）</li><li>在 <strong>LIBERO</strong>、<strong>RLBench</strong> 两个仿真基准和 <strong>真实机器人</strong> 平台上验证了方法的有效性，在保持单目推理简单性的同时大幅提升视角鲁棒性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>视角增强</strong>：使用预训练 3D 基础模型 <strong>DA3</strong> 从多视角观察重建场景点云，渲染虚拟新视角图像，以概率 \(p=0.3\) 作为训练输入，扩充视角多样性</li><li><strong>跨视角重建</strong>：从 VLM 视觉 token 中预测同一时刻的其他视角图像，采用 <strong>U-Net</strong> 结构并注入相对位姿嵌入，通过 L1 和 LPIPS 损失鼓励几何感知的场景表示</li><li><strong>姿态感知动作条件化</strong>：将相对主视角的相机位姿离散化为半径、方位角、仰角三个轴的类别标签，用三个轻量线性分类器预测，并将姿态感知向量注入动作解码器</li><li>三个组件仅在训练时使用，推理时模型仍只接收单张 RGB 图像，保持部署轻量化</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong> 仿真基准（四个任务套件）和 <strong>RLBench</strong>（十个多任务操作任务）</li><li>真实世界实验使用 <strong>LeRobot SO-101</strong> 机器人，每个任务收集 <strong>100 条演示</strong>，共三个任务</li><li>训练时多视角数量：仿真中 \(M=4\)（主视图 + 左、右、顶视图），真实世界中 \(M=3\)</li><li>训练硬件：<strong>4 块 NVIDIA H200 GPU</strong>，批量大小 64，输入图像尺寸 224×224</li><li>模型 backbone：LIBERO 和真实世界使用 <strong>VLA-Adapter</strong>，RLBench 使用 <strong>OpenVLA</strong>；未明确报告参数量</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>LIBERO</strong>、<strong>RLBench</strong> 仿真和真实机器人，评估指标为 <strong>任务成功率</strong></li><li>视角变化设置：中等（±0.15m, ±15°）、困难（±0.30m, ±30°）以及极端大位移（半径 ±0.4m，方位角 ±120°，仰角 ±120°）</li><li>在 LIBERO 上，<strong>VM-VLA</strong> 原始视角成功率 <strong>84.6%</strong>，新视角平均 <strong>77.3%</strong>，远高于单视角 OpenVLA（76.5%/1.3%）和多视角训练 OpenVLA（69.8%/4.5%）</li><li>在 RLBench 上，<strong>VM-VLA</strong> 原始视角 <strong>62.4%</strong>，新视角平均 <strong>42.7%</strong>，优于所有对比基线</li><li>真实世界实验中，<strong>VM-VLA</strong> 原始视角 <strong>86.7%</strong>，新视角平均 <strong>77.8%</strong>，而 OpenVLA 和 π0.5 在新视角下几乎失效</li><li>消融实验显示：多视角训练、视角增强、跨视角重建和姿态条件化均对视角鲁棒性有贡献，且组合后效果最佳</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.10401/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">KPE-AC: Kinetic Path Energy for Adaptive Chunking in Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.10340/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Bridge-WAM: Bridging Predictive World Modeling and One-Step Vision-Language-Action Control</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
