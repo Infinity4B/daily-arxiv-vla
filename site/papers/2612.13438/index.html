@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LeapBot-CE: Learning Cloud-Edge Interfaces for Asynchronous World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 LeapBot-CE，一种面向异步世界动作模型（WAM）的云-边训练与部署接口，解决远程大模型推理延迟导致云端表征过时的问题。 通过 planning-token codec 将云端视频专家逐层状态压缩为紧致规划 token，本地动作专家结合当前视觉与本体感知生成动作。 采用 paired-age supervision，让本地专家在同当前观测和动作目标下同时学习新鲜与陈旧云端表征，提升时延鲁棒性。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13438">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">LeapBot-CE: Learning Cloud-Edge Interfaces for Asynchronous World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13438" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13438" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 LeapBot-CE，一种面向异步世界动作模型（WAM）的云-边训练与部署接口，解决远程大模型推理延迟导致云端表征过时的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13438.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13438.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13438.webp" alt="LeapBot-CE: Learning Cloud-Edge Interfaces for Asynchronous World Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">香港科技大学（广州）：Daojie Peng、Pei Liu、Zheng Li、Jun Ma</p>
+        <ul class="article-facts"><li>arXiv 2612.13438</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>香港科技大学（广州）</strong>：Daojie Peng、Pei Liu、Zheng Li、Jun Ma</li><li><strong>香港科技大学</strong>：Jun Ma</li><li><strong>东南大学</strong>：Nan Zheng</li><li><strong>零跑汽车（Leapmotor）</strong>：Lang Zhang（项目负责人/通讯作者）、Mingyue Feng、Yaonong Wang</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>LeapBot-CE</strong>，一种面向异步世界动作模型（WAM）的云-边训练与部署接口，解决远程大模型推理延迟导致云端表征过时的问题。</li><li>通过 <strong>planning-token codec</strong> 将云端视频专家逐层状态压缩为紧致规划 token，本地动作专家结合当前视觉与本体感知生成动作。</li><li>采用 <strong>paired-age supervision</strong>，让本地专家在同当前观测和动作目标下同时学习新鲜与陈旧云端表征，提升时延鲁棒性。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出动作感知的云-边接口：将 36.1 MB 逐层 KV cache 压缩到 0.34 MB（<strong>105×</strong>），本地专家融合当前视觉与本体感知。</li><li>提出 <strong>paired-age training</strong>：新鲜/陈旧云端表征配对训练，LIBERO 上 D=40 时成功率 70.7%，而无陈旧监督仅 4.4%。</li><li>展示超出训练延迟的泛化：LIBERO 上 D=40 保留 77.7% 同步成功率，RoboTwin 上 D=80（4 倍最大训练延迟）保留 85.6%。</li><li>硬件验证：在 RTX 4090D + Jetson AGX Orin 上完成云-边拆分部署，证明通信开销大幅降低；真机实验显示 55 个百分点优势。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>云端对历史快照 \((I_{t-k}, p_{t-k})\) 做一次视频专家 prefill，得到逐层 KV；planning-token 编码器经空间池化、深度混合和 3072→1024→3072 瓶颈压缩为 \(z \in \mathbb{R}^{56\times 3072}\)。</li><li>边缘通过每层学习 K/V 标量 \(s_j^k, s_j^v\) 将 \(z\) 广播重建为 30 层规划 K/V，与当前观测投影得到的前缀 K/V、动作 K/V 拼接进入混合注意力。</li><li>当前视觉用冻结 <strong>SigLIP-Base</strong> 提取 patch 特征，每视图按余弦相似度选 Top5 patch；本体感知编码成 token 与语言指令一起进入交叉注意力。</li><li>训练时对当前动作目标 \(a_t\) 采样历史观测 \(z_{t-d}\)，共享噪声 \(\epsilon\) 和扩散时间 \(\sigma\)，优化 \((1-\lambda)\mathcal{L}_{\text{fresh}} + \lambda\mathcal{L}_{\text{stale}}\)，\(\lambda\) 逐渐升到 0.5。</li><li>冻结视频 backbone、VAE、SigLIP、文本编码器；训练完整 1.02B 动作专家及接口模块（约 21M 可训练参数）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>LIBERO</strong>（4 个 suite，每个 10 个单臂语言条件操作任务）和 <strong>RoboTwin 2.0</strong>（50 个双臂任务，demo_clean 设置）。</li><li>模型规模：云端视频 backbone 约 <strong>5B</strong>，本地动作专家 <strong>1.02B</strong>；可训练接口/LoRA 参数约 21M。</li><li>部署资源：云侧 <strong>RTX 4090D（48GB）</strong>，边缘侧 <strong>Jetson AGX Orin（32GB 统一内存，50W）</strong>，通过校园 Wi-Fi 连接。</li><li>训练配置：LIBERO 上动作 chunk 为 32×7，15 个 epoch（32,544 optimizer steps），AdamW，有效 batch size 128。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估协议：帧延迟窗口 \(D\in\{0,10,20,40\}\)（LIBERO）和 \(\{0,10,20,40,60,80\}\)（RoboTwin）；每窗口 LIBERO 2000 次、RoboTwin 2500 次试验。</li><li>主要指标：宏成功率 \(\bar{s}(D)\) 和保留率 \(r(D)=\bar{s}(D)/\bar{s}(0)\)。</li><li>LIBERO：同步成功率 91.0%，D=40 时 70.7%，保留率 <strong>77.7%</strong>；同期 FastWAM/StarWAM/OpenWAM 完整观测老化下仅保留 2.8–13.5%。</li><li>RoboTwin：匹配 8 步执行下同步 87.7%，D=40 时 82.3%（保留 93.8%），D=80 时 75.1%（保留 <strong>85.6%</strong>），StarWAM-MoT 在 D=80 仅保留 9.8%。</li><li>消融：仅新鲜训练 D=40 降至 4.4%；延迟本地观测 D=40 降至 4.1%；去掉视觉前缀 D=40 降至 59.5%；全量 36MB cache 与 0.34MB codec 性能相近（69.0% vs 70.7%）。</li><li>硬件：codec 中位 HTTP 下载从 3166.88ms 降到 42.86ms；端到端中位延迟从 5.80s 降到 2.36s；真机 0–400ms 随机延迟下 LeapBot-CE 85% vs FastWAM 30%。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.13474/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CoEvoDAgger: A Self-Improving Agentic DAgger Framework for Robot Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13404/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">PrototypeBench: Real-World Robot Evaluation with Reproducible Scenes, Automated Scene Switching, and Process Understanding</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

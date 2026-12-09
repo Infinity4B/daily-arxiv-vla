@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Controlling Robot Behavior at Inference Time: Weights-based SAE Steering in Vision Language Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对视觉-语言-动作（VLA）模型可解释性不足的问题，提出一种推理时行为控制方法 核心思路是在权重空间（而非激活空间）应用稀疏自编码器（SAE）的引导技术，对多义 FFN 神经元进行解耦，从而在不需要额外训练数据的情况下精确操控机器人行为概念 论文验证了该方法在OpenVLA-Libero10模型上对“快/慢”等运动相关概念的操控效果，并揭示了不同概念可控性的不对称性" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13645">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">Controlling Robot Behavior at Inference Time: Weights-based SAE Steering in Vision Language Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13645" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13645" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对视觉-语言-动作（VLA）模型可解释性不足的问题，提出一种推理时行为控制方法</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13645.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13645.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13645.webp" alt="Controlling Robot Behavior at Inference Time: Weights-based SAE Steering in Vision Language Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">International Institute of Information Technology H…</p>
+        <ul class="article-facts"><li>arXiv 2612.13645</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>International Institute of Information Technology Hyderabad (IIIT-H)</strong>，计算机科学系</li><li>作者：<strong>Sweta Jena</strong>、<strong>Shruthi Muthukumar</strong>、<strong>Adithya Casichetty Addepalli</strong>、<strong>Likhit Bhogadi</strong>、<strong>Ronit Jalihal</strong>、<strong>Hemang Jain</strong>、<strong>Ponnurangam Kumaraguru</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>视觉-语言-动作（VLA）模型</strong>可解释性不足的问题，提出一种推理时行为控制方法</li><li>核心思路是在权重空间（而非激活空间）应用<strong>稀疏自编码器（SAE）</strong>的引导技术，对多义 FFN 神经元进行解耦，从而在不需要额外训练数据的情况下精确操控机器人行为概念</li><li>论文验证了该方法在<strong>OpenVLA-Libero10</strong>模型上对“快/慢”等运动相关概念的操控效果，并揭示了不同概念可控性的不对称性</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>基于 SAE 的权重空间引导框架</strong>，通过解耦 FFN 权重中的多义特征实现可解释、无需训练的机器人行为控制</li><li>在 LIBERO-10 长程操控任务上实证了概念引导：对“fast”概念引导可实现 <strong>0.5–1.42 秒</strong>的执行时间缩短，并在特定引导强度下提升任务成功率</li><li>实现了针对 <strong>OpenVLA</strong> 最后四层的 SAE 特征可视化工具，用于分析潜在语义方向</li><li>发现了“fast”与“slow”概念在可控性上的<strong>根本性不对称</strong>：fast 在宽泛强度范围内稳定，slow 仅在狭窄窗口（15–18）有效，超过窗口则模型崩溃</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用<strong>三阶段 SAE 引导流程</strong>：</li></ul>
+<p> - <strong>阶段一：Matryoshka SAE 训练</strong>——将 MLP 下投影矩阵的每一列视为训练样本，在最后一层（及倒数第二层）训练 Matryoshka SAE</p>
+<p> - <strong>阶段二：概念特征选择</strong>——将 SAE decoder 方向通过 LM head 投影到词表空间，根据目标词（如“fast”）的同义词集合筛选概念相关特征</p>
+<p> - <strong>阶段三：推理时引导</strong>——将 MLP 权重编码到 SAE 潜在空间，仅对选中的概念特征按动态符号（由当前激活决定）进行缩放，再解码重建为临时 MLP 权重并用于当前前向传播</p>
+<ul><li>与已有工作相比的两点创新：将引导目标由<strong>概念擦除切换为概念放大</strong>；在推理时根据<strong>神经元整体符号动态确定引导方向</strong></li><li>基线方法包括：<strong>提示引导</strong>（在指令中添加副词修饰语）和<strong>直接 FFN 权重空间引导</strong>（基于 FFN 值向量的词汇投影与余弦相似度选择）</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用模型：<strong>OpenVLA-Libero10</strong>（基于 OpenVLA-7B 微调，面向 LIBERO-10 长程操控任务）</li><li>评估数据集：<strong>LIBERO-10 Long Horizon</strong></li><li>SAE 训练数据：利用模型自身的 MLP 下投影权重作为训练样本，无需额外机器人演示数据</li><li>SAE 训练在 OpenVLA 的第 <strong>28–31 层</strong>分别进行 100 个 epoch，最后主要使用第 31 层</li><li>训练超参数：使用 Matryoshka SAE，重建损失、辅助稀疏损失、学习率调度均有监测；训练后死特征数稳定在约 150 个</li><li>实验重复：每个任务 <strong>5 次独立试验</strong>，固定随机种子</li><li>代码开源：&lt;https://github.com/sweta-98/RSAI_VLA_interp&gt;</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>主要评估指标</strong>：任务成功率（%）、平均执行时间（秒）、执行时间缩短/增加量（秒）</li><li><strong>Fast 概念引导</strong>：在引导强度 α = 15 时成功率达 <strong>62%</strong>（基线 46%）；在 α = 17 时实现最大平均时间缩短 <strong>1.42 秒</strong></li><li><strong>Slow 概念引导</strong>：在 α = 15 时成功率提升至 <strong>66%</strong>，平均时间增加 <strong>1.42 秒</strong>，但 α ≥ 20 时模型完全失效（成功率 0%）</li><li>测试了多种引导方法，发现<strong>提示引导方法</strong>不仅未能提升速度，反而使成功率下降；<strong>直接 FFN 权重引导</strong>则导致执行时间增加</li><li>失败分析：在较低引导强度下失败模式多样，较高强度下失败趋于重复性行为；<strong>抓取失败是最常见失败原因</strong>，在 α = 35 时模型完全崩溃，机械臂开始随机运动</li><li>轨迹分析：fast 引导产生更短轨迹，slow 引导产生更长轨迹但形状相似；极端引导下机械臂会超出工作空间边界</li><li>SAE 可视化：概念相关特征在表示空间中分散分布而非局部集中</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13613/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">VLA-HIL: Hardware-Aware Closed-Loop Evaluation of VLA Policies on Embedded Platforms</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

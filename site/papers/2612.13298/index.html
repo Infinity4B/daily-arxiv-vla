@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>What Do Continual World Action Models Actually Forget? - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究持续学习场景下的世界动作模型（World Action Models, WAMs），探究其在学习新任务后对旧任务性能崩塌的本质原因。 核心问题：持续训练的 WAM 在旧任务上失败，究竟是因为任务知识被擦除，还是因为知识仍在但无法被有效访问（access）。 通过在三个 LIBERO 基准套件上设计多种读出接口（原生动作、潜在探针、逆动力学模型 IDM），揭示早期遗忘主要源于表示漂移和读出接口失配，而非知识彻底丢失。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13298">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">What Do Continual World Action Models Actually Forget?</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13298" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13298" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究持续学习场景下的世界动作模型（World Action Models, WAMs），探究其在学习新任务后对旧任务性能崩塌的本质原因。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13298.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13298.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13298.webp" alt="What Do Continual World Action Models Actually Forget? 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Vishal Thengane：University of Surrey（英国）、University…</p>
+        <ul class="article-facts"><li>arXiv 2612.13298</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Vishal Thengane</strong>：University of Surrey（英国）、University of Wollongong（澳大利亚）、Singapore Management University（新加坡）</li><li><strong>Bin Zhu</strong>：Singapore Management University（新加坡）</li><li><strong>Xilu Wang</strong>：University of Surrey（英国）</li><li><strong>Yunpeng Li</strong>：King’s College London（英国），通讯作者</li><li><strong>Son Lam Phung</strong>：University of Wollongong（澳大利亚）</li><li><strong>Abdesselam Bouzerdoum</strong>：University of Wollongong（澳大利亚）</li><li><strong>Xiatian Zhu</strong>：University of Surrey（英国）</li><li><strong>Shengfeng He</strong>：Singapore Management University（新加坡）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>持续学习场景下的世界动作模型（World Action Models, WAMs）</strong>，探究其在学习新任务后对旧任务性能崩塌的本质原因。</li><li>核心问题：持续训练的 WAM 在旧任务上失败，究竟是因为<strong>任务知识被擦除</strong>，还是因为<strong>知识仍在但无法被有效访问（access）</strong>。</li><li>通过在三个 <strong>LIBERO</strong> 基准套件上设计多种读出接口（原生动作、潜在探针、逆动力学模型 IDM），揭示早期遗忘主要源于<strong>表示漂移和读出接口失配</strong>，而非知识彻底丢失。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>区分知识与访问的遗忘</strong>：通过原生动作、冻结/重新拟合的潜在探针、以及基于想象帧的 IDM，将 WAM 的持续遗忘分解为“知识丢失”与“访问失败”。</li><li><strong>实验证明访问早于知识衰退</strong>：原生动作误差最高上升 35 倍，而解码想象帧的 IDM 误差最多仅 2.1 倍退化。</li><li><strong>指出想象并非保护技能的本质</strong>：当前帧的行为克隆在冻结的通用 ImageNet 主干上可保留技能，说明关键在于<strong>稳定的表征-读出接口</strong>而非想象未来本身。</li><li><strong>提出 SPARK 方法</strong>：SPARK-D 通过冻结 IDM 主干和任务特定头部从幸存想象帧恢复动作；SPARK-P 冻结 WAM 主干、用轻量注意力前缀学习新技能。</li><li><strong>无历史数据恢复性能</strong>：SPARK-D 在三个 LIBERO 套件上达到 84.6–97.4% 成功率，SPARK-P 达到 85.2–95.4%，远超 ReGen 式生成回放的 9.6–37.0%。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>知识与访问的读出设计</strong>：定义原生动作（部署级访问）、潜在探针（冻结/重新拟合的 MLP 测量表示可读性）、以及仅在真实帧上训练的逆动力学模型 IDM（从当前观测到想象未来推断动作）三种接口。</li><li><strong>诊断分析</strong>：通过双向扰动、帧替换、重放观测种子控制和潜在漂移指标，揭示原生动作与想象帧耦合弱、重放合成观测漂移是访问失败的主因。</li><li><strong>SPARK-D（读出侧稳定）</strong>：保持 WAM 持续微调和生成回放，但丢弃漂移的原生动作；使用冻结的、经未来帧抖动增强训练的 IDM 主干和每任务微小的动作头从想象帧解码动作；同时对 WAM 权重做锚定指数平均以减缓想象动态漂移。</li><li><strong>SPARK-P（表示侧稳定）</strong>：完全冻结 WAM 主干，在每个交叉注意力块中为每个新任务插入可学习的前缀 token，只训练这些前缀参数即可同时引导想象未来、原生动作和价值估计，从而避免表示漂移。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：三个 <strong>LIBERO</strong> 套件——<strong>LIBERO-Goal</strong>、<strong>LIBERO-Object</strong>、<strong>LIBERO-Spatial</strong>，每套包含连续学习任务序列（基准任务 + 新任务）。</li><li><strong>模型规模与架构</strong>：基于潜在扩散的 <strong>世界动作模型（WAM）</strong>，共享骨干并行去噪动作潜变量和未来帧潜变量，使用预训练视频 tokenizer 的冻结解码器渲染想象帧；IDM 和行为克隆策略为容量匹配的小型网络。</li><li><strong>训练资源</strong>：论文未明确披露 GPU 数量和具体硬件型号，仅说明采用生成回放、前缀训练等数据高效方法，避免存储历史演示。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：三个 LIBERO 套件上的闭环仿真，以成功率和帧级动作误差为指标，对比 ReGen 式生成回放、纯 IDM、IDM+抖动、SPARK-D 和 SPARK-P。</li><li><strong>主要指标</strong>：闭环任务成功率（%）、归一化动作平方误差的倍数退化（Δ）、潜在漂移系数 δk。</li><li><strong>关键实验结果</strong>：</li></ul>
+<p> - 原生动作在 ReGen 回放下最终成功率仅 <strong>9.6–37.0%</strong>，而纯 IDM 解码想象帧达到 <strong>55.2–59.4%</strong>。</p>
+<p> - 加入未来帧抖动的 IDM 在阶段 4 可进一步提升至 <strong>76.4–97.4%</strong>。</p>
+<p> - <strong>SPARK-D</strong> 最终成功率 <strong>84.6–97.4%</strong>，<strong>SPARK-P</strong> 达到 <strong>85.2–95.4%</strong>，二者均无需存储历史演示。</p>
+<p> - 冻结探针退化可达 10 倍，而重新拟合探针仅退化 ≤1.3 倍，证明知识仍在但坐标漂移导致固定读取器失效。</p>
+<p> - 在阶段 2，逐任务 BC 策略在当前帧上达到 94.0–99.2% 成功率，超过 IDM，说明想象本身并非连续控制所必需。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.13404/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PrototypeBench: Real-World Robot Evaluation with Reproducible Scenes, Automated Scene Switching, and Process Understanding</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13296/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Knowing Where It Matters: Branching Off Demonstrations for On-Policy and Corrective Preferences in VLA Post-Training</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

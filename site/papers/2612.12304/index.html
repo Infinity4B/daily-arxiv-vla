@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Never Stop Learning: Test-Time Reinforcement Learning for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 Explore，一个基于模拟器的测试时强化学习框架，使视觉-语言-动作（VLA）模型在测试阶段持续自改进。 针对现有 VLA 测试时强化学习的两个耦合问题：动作分布狭窄（候选动作偏向预训练策略高似然区域）和奖励稀疏且缺乏过程接地（仅稀疏结局反馈，缺乏密集过程监督）。 通过联合设计动作块生成和物理接地过程奖励，在保留预训练先验的同时扩宽有效动作空间，并从密集物理交互反馈中获得可靠过程奖励来引导在线策略更新。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.12304">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">Never Stop Learning: Test-Time Reinforcement Learning for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.12304" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.12304" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 Explore，一个基于模拟器的测试时强化学习框架，使视觉-语言-动作（VLA）模型在测试阶段持续自改进。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Never Stop Learning: Test-Time Reinforcement Learning for Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">论文作者所属机构：MoE Key Lab of Artificial Intelligence, In…</p>
+        <ul class="article-facts"><li>arXiv 2612.12304</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者所属机构：<strong>MoE Key Lab of Artificial Intelligence, Institute of AI, Shanghai Jiao Tong University, Shanghai, China</strong></li><li>作者：<strong>Xinying Yi</strong>、<strong>Jingjing Jiang</strong>、<strong>Chao Ma</strong>（通讯作者）</li><li>项目主页：<strong>https://swilder7.github.io/explore-vla</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>Explore</strong>，一个基于模拟器的测试时强化学习框架，使视觉-语言-动作（VLA）模型在测试阶段持续自改进。</li><li>针对现有 VLA 测试时强化学习的两个耦合问题：<strong>动作分布狭窄</strong>（候选动作偏向预训练策略高似然区域）和<strong>奖励稀疏且缺乏过程接地</strong>（仅稀疏结局反馈，缺乏密集过程监督）。</li><li>通过联合设计动作块生成和物理接地过程奖励，在保留预训练先验的同时扩宽有效动作空间，并从密集物理交互反馈中获得可靠过程奖励来引导在线策略更新。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Explore</strong> 框架：基于模拟器的测试时强化学习框架，利用密集交互反馈进行每决策步骤策略改进，使 VLA 模型能够适应复杂机器人操作。</li><li>开发 <strong>协调探索-利用动作块生成</strong>：构造互补的利用（exploitation）和探索（exploration）候选动作，既保持预训练策略先验，又扩大有效动作空间。</li><li>引入 <strong>物理接地过程奖励建模</strong>：通过模拟器交互的密集反馈评估候选动作块，提供忠实的过程级奖励用于 VLA 测试时强化学习。</li><li>设计 <strong>架构自适应 GRPO（A²-GRPO）</strong>：适用于自回归和扩散两种 VLA 架构的在线策略优化，并引入奖励边际门控机制提高更新稳定性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>将机器人操作形式化为 POMDP，在每个决策步生成动作块并由策略更新。</li><li>在每个决策步，通过 <strong>协调探索-利用动作块生成</strong> 构建候选组：利用组（exploitation）从高置信策略分布采样（如自回归的 beam search 或扩散的高 guidance scale），探索组（exploration）从拓宽分布采样（如自回归的 ancestral sampling 或扩散的低 guidance scale），两者组成 K 个候选。</li><li>使用 <strong>物理接地过程奖励建模</strong> 评估每个候选：通过状态缓存和环境恢复机制，从同一初始状态在模拟器中 rollout，利用物理基元（如物体位姿、接触关系、抓取状态）构造平滑奖励函数（指数距离衰减、sigmoid 接近奖励、轴投影进步等）并累积成块级奖励。</li><li>采用 <strong>架构自适应 GRPO（A²-GRPO）</strong>：先通过奖励边际门控判断是否进行更新，然后对于自回归头部使用对数似然加权，对于扩散头部在损失空间构造裁剪比率（loss-space ratio）并加熵正则化，最后进行单步梯度更新并返回评估模式继续 rollout。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准数据集：<strong>SimplerEnv-WidowX</strong>（4 个操作任务）、<strong>DexMG（DexMimicGen）</strong>（9 个灵巧和双臂任务，跨三种机器人本体）、<strong>RoboCasa</strong>（24 个桌面任务，七个技能族）。</li><li>模型：评估了两个代表性 VLA 模型，<strong>UniVLA</strong>（自回归，FAST 动作标记化）和 <strong>ACG</strong>（扩散模型，DiT 风格动作头）。</li><li>超参数：候选组大小 <strong>K=8</strong>，动作块 horizon <strong>H</strong> 在 SimplerEnv-WidowX 为 5，在 DexMG 和 RoboCasa 为 16；奖励边际门控 <strong>m_gate</strong> 对 UniVLA 设为 0.05，对 ACG 设为 0.01。</li><li>训练资源：所有实验在单个 <strong>NVIDIA RTX PRO 6000 Blackwell GPU（96GB）</strong> 上运行。论文未明确报告模型参数量。</li><li>项目主页：https://swilder7.github.io/explore-vla</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：SimplerEnv-WidowX、DexMG、RoboCasa，采用官方协议，报告平均成功率（average SR）。</li><li>主要结果：在 <strong>SimplerEnv-WidowX</strong> 上，<strong>Explore</strong> 将 UniVLA 的平均成功率从 69.8% 提升至 81.3%（<strong>+11.5 绝对</strong>）；在 <strong>DexMG</strong> 上，将 ACG 的平均成功率从 36.27% 提升至 46.19%（<strong>+9.92 绝对</strong>）。</li><li>与测试时适应方法比较：与 Best-of-N、LAME-style、Tent-style 相比，<strong>Explore</strong> 在 DexMG 和 SimplerEnv-WidowX 均取得显著更优的结果；基线方法在 SimplerEnv-WidowX 上甚至出现性能下降（LAME -3.12，Tent -2.08），而 <strong>Explore</strong> +11.46。</li><li>表 1 显示在 DexMG 上 <strong>Explore</strong> 达到 46.19% SR，在 SimplerEnv-WidowX 达到 81.25% SR，同时保持了合理的推理时间（DexMG 16.84h，SimplerEnv 7.61h）。</li><li>在 RoboCasa 上也进行了评估，论文在三个基准上观察到一致改进，但主线表格仅展示 SimplerEnv-WidowX 和 DexMG 的具体结果。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.12375/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ProxyPilot: Render-Aware Physical Adversarial Patches for Robot Policies</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.12151/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">FGA-WAM: Flexible Grounded Acceleration Across Autoregressive and Non-Autoregressive World Action Models through Joint Video-Action Signals</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

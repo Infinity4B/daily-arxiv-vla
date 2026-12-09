@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Embodied Veto for Vision-Language-Action Policies: Training-Free Runtime Subtask Selection via Low-Level Trajectory Previews - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Embodied Veto，一种面向视觉-语言-动作（VLA）策略的训练无关运行时子任务选择方法。 针对机器人在执行过程中遇到动态障碍物导致当前子任务不可行的场景，利用低级轨迹预览判断子任务可行性并切换到备选子任务。 核心假设是冻结 VLA 策略为某个子任务采样出的动作块足以判断该子任务是否可行，无需额外训练可行性模型。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.12911">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">Embodied Veto for Vision-Language-Action Policies: Training-Free Runtime Subtask Selection via Low-Level Trajectory Previews</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.12911" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.12911" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Embodied Veto，一种面向视觉-语言-动作（VLA）策略的训练无关运行时子任务选择方法。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.12911.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.12911.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.12911.webp" alt="Embodied Veto for Vision-Language-Action Policies: Training-Free Runtime Subtask Selection via Low-Level Trajectory Previews 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">清华大学（Tsinghua University）</p>
+        <ul class="article-facts"><li>arXiv 2612.12911</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong>（Tsinghua University）</li><li><strong>北京航空航天大学</strong>（Beihang University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Embodied Veto</strong>，一种面向视觉-语言-动作（VLA）策略的训练无关运行时子任务选择方法。</li><li>针对机器人在执行过程中遇到动态障碍物导致当前子任务不可行的场景，利用低级轨迹预览判断子任务可行性并切换到备选子任务。</li><li>核心假设是冻结 VLA 策略为某个子任务采样出的动作块足以判断该子任务是否可行，无需额外训练可行性模型。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出训练无关的否决与选择机制：对冻结的语言条件 VLA 策略进行包装，根据策略为每个候选子任务采样的末端执行器路径与障碍物盒的几何代价进行评分。</li><li>在三个模拟基准（<strong>LIBERO-90</strong>、<strong>LIBERO-Goal</strong>、<strong>CALVIN</strong>）上验证，两种变体（<strong>Hard Selection</strong> 和 <strong>Stratified Particles</strong>）均优于盲目切换、<strong>BayesFP</strong> 以及 <strong>7B 和 72B 的 VLM 规划器</strong>。</li><li>实验表明，使用从机器人自身 <strong>RGB-D 相机</strong>估计的障碍物盒时，方法仍保持领先，验证了感知管线的可行性。</li><li>进行诊断分析，定位增益来源是在否决之后的选择过程，并提供变体和切换时机的失效案例分析。</li><li>在单目标安全任务（<strong>SafeLIBERO</strong>）上展示仅用成本梯度引导即可提升安全成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>在每个动作块开始时，冻结 VLA 策略为当前活跃子任务采样动作块，将其转换为预测的末端执行器路径。</li><li>使用带 padding 的障碍物盒计算几何代价（基于带符号深度和平方惩罚），若代价超过阈值则触发否决。</li><li><strong>Hard Selection</strong> 在否决后以相同噪声为其他候选子任务生成动作块，选择代价最低的候选执行并更新活跃子任务。</li><li><strong>Stratified Particles</strong> 无需否决触发器，在每个块独立采样各候选动作块，按 Feynman-Kac 粒子权重（先验×exp(-λJ)）采样下一个子任务。</li><li>备选变体 <strong>Doob Jump</strong> 在 10 步去噪过程中通过 Doob 比率跳转到其他子任务并施加梯度引导。</li><li>padding 长度 p、代价参数等通过校准数据预先选定，避免使用评估数据。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO-90</strong>：使用微调后的 <strong>π0.5</strong> 模型，5 个候选子任务（放置五个物体之一到托盘），2 或 3 个障碍物。</li><li><strong>LIBERO-Goal</strong>：使用公开 <strong>SmolVLA</strong> 模型，4 个候选目的地（碗放盘/灶台/柜顶/抽屉）。</li><li><strong>CALVIN</strong>：使用公开 <strong>X-VLA</strong> ABC-to-D 检查点，3 个候选子任务（举起红/蓝/粉方块）。</li><li><strong>SafeLIBERO</strong>：用于单目标任务的安全检查。</li><li>对比基线使用 <strong>Qwen2.5-VL-7B</strong> 和 <strong>Qwen2.5-VL-72B</strong>（4-bit AWQ）作为外部 VLM 规划器。</li><li>评估运行时使用 <strong>NVIDIA L20 GPU</strong> 计时；π0.5 在 LIBERO 数据上微调（4,126 个 episodes）。</li><li>模型参数规模：VLA 策略（π0.5、SmolVLA、X-VLA）的具体参数未明确给出；外部 VLM 规划器为 7B 和 72B。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为三个模拟基准（<strong>LIBERO-90</strong>、<strong>LIBERO-Goal</strong>、<strong>CALVIN</strong>），障碍物阻挡默认子任务且至少有一个备选子任务可行。</li><li>主要评估指标：<strong>干净成功率</strong>（Clean success，成功且无碰撞）、任务成功率、碰撞率。</li><li>使用配对差异和 <strong>98.3% bootstrap 置信区间</strong>（Bonferroni 校正）进行统计比较。</li><li>关键结果：使用模拟器盒时，<strong>Hard Selection</strong> 干净成功率为 0.863（LIBERO-90）、0.838（LIBERO-Goal）、0.727（CALVIN），分别比 Blind Replan 高 0.292、0.492、0.372。</li><li><strong>Stratified Particles</strong> 在 CALVIN 上达到 0.744，略高于 Hard Selection；两种变体在所有 12 个对比中均显著优于基线。</li><li>使用相机估计盒时，<strong>Hard Selection</strong> 达 0.742（LIBERO-90）和 0.492（CALVIN），仍显著领先所有基线，但在 CALVIN 上比模拟器盒低 0.23。</li><li><strong>72B VLM 规划器</strong>未能缩小差距；Hard Selection 在所有基准上仍领先 72B 规划器。</li><li>在单障碍物场景中，当大多数备选子任务自由时，增益较小（0.06-0.10）。</li><li>单目标 <strong>SafeLIBERO</strong> 任务中，仅用成本梯度引导（η=30）达到 0.329 安全成功率，高于基线的 0.119 和 BayesFP 的 0.253。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.12919/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PreFlight: Agent Review and Inference-Time Guidance for Frozen Vision-Language-Action Policies</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.12818/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RoboAct-WorldVLA: Reinforcing Action Generation with a Latent Action-Understanding World Model</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

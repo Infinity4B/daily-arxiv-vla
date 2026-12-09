@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ActRefiner: Spatially Grounded Action Conditioning for Precise Action Following in World Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ActRefiner，一个即插即用的空间动作条件增强模块，旨在提升世界模型对给定动作的忠实跟随能力。 现有世界模型倾向优化视觉质量而忽视动作因果效应，导致生成画面合理但未准确执行动作；ActRefiner 通过空间重加权动作条件信号，强化机器人交互区域的动作响应并保持背景不变。 同时提出 ActBench，首个基于轨迹的动作跟随基准，通过对比生成轨迹与仿真器关键点轨迹，直接评估动作跟随保真度和对动作扰动的敏感性，无需黑盒 VLM 评判器。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13170">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">ActRefiner: Spatially Grounded Action Conditioning for Precise Action Following in World Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13170" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13170" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ActRefiner，一个即插即用的空间动作条件增强模块，旨在提升世界模型对给定动作的忠实跟随能力。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13170.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13170.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13170.webp" alt="ActRefiner: Spatially Grounded Action Conditioning for Precise Action Following in World Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京航空航天大学（Beihang University）</p>
+        <ul class="article-facts"><li>arXiv 2612.13170</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京航空航天大学</strong>（Beihang University）</li><li><strong>北京大学人工智能研究院</strong>（Institute for Artificial Intelligence, Peking University）</li><li><strong>Physis AI</strong></li><li>通讯作者：<strong>陈博远</strong>（Boyuan Chen，boyuan@physis-ai.com）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ActRefiner</strong>，一个即插即用的空间动作条件增强模块，旨在提升世界模型对给定动作的忠实跟随能力。</li><li>现有世界模型倾向优化视觉质量而忽视动作因果效应，导致生成画面合理但未准确执行动作；ActRefiner 通过空间重加权动作条件信号，强化机器人交互区域的动作响应并保持背景不变。</li><li>同时提出 <strong>ActBench</strong>，首个基于轨迹的动作跟随基准，通过对比生成轨迹与仿真器关键点轨迹，直接评估动作跟随保真度和对动作扰动的敏感性，无需黑盒 VLM 评判器。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>ActRefiner 模块</strong>：模型无关、实施例无关，只需单次训练即可部署到多个开源世界模型；在 9 个世界模型上平均提升动作跟随分数 <strong>21.0%</strong>，视觉真实度 <strong>7.4%</strong>，并在 OSCAR 上将轨迹幅度误差降低最多 <strong>94.0%</strong>。</li><li><strong>ActBench 基准</strong>：首个基于轨迹的动作条件世界模型评测基准，覆盖三种机器人实施例（WidowX、AgiBot、GR1），共 <strong>10,164</strong> 个配对测试案例；发现现有模型对动作扰动的方向平均误差 <strong>69.8%</strong>、幅度平均误差 <strong>108.8%</strong>，端点准确不等于轨迹准确。</li><li><strong>部署层面的乐观偏差缓解</strong>：在世界模型用于策略评估时，ActRefiner 减少虚假成功预测率平均 <strong>28.7%</strong>，并在 VLA 结果预测中将 F1 分数提升 <strong>9.8%</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>噪声感知的手臂支撑预测</strong>：利用 SAM 3 提取的机器人手臂掩码作为监督，训练一个轻量 Transformer（≤200M 参数）从当前噪声潜变量预测可解释的支撑图 \(P_\theta\)；训练目标结合 BCE 和 MSE，并按噪声水平降权。</li><li><strong>空间动作注入</strong>：将预测支撑图转换为空间权重 \(W=1+(b-1)P_\theta\)，注入到原世界模型的动作条件信号中；提供两种接口：<strong>AdaLN 调制</strong>（仅缩放动作分支的调制参数）和<strong>空间动作 CFG</strong>（按空间位置缩放动作引导方向）。</li><li>两种注入方式均冻结原世界模型主干，且当 \(W=1\) 时精确退化为原模型，保证兼容性和可控性。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>ActBench</strong> 基准数据集：包含动作扰动（每实施例 3,288 例）和动作多样性（每实施例 100 例）两个设置，共 <strong>10,164</strong> 个配对评估案例，覆盖 WidowX、AgiBot、GR1 三种机器人。</li><li>训练数据来自对应实施例的机器人操作视频，利用 <strong>SAM 3</strong> 提取手臂掩码、<strong>CoTracker</strong> 提取轨迹；采用冻结 VAE 潜变量和 Flow-matching 噪声增广。</li><li>模型规模：ActRefiner 为 ≤<strong>200M</strong> 参数的 Transformer；评测的骨干世界模型包括 <strong>Cosmos 2.5、Cosmos 3、IRASim、WorldGym、ORV、DreamDojo（2B/14B）、OSCAR、EnerVerse、GE-Sim</strong> 等。</li><li>训练资源：未在正文明确披露具体 GPU 数量或型号；ActRefiner 仅需单次训练，可跨不同世界模型部署。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境与基准</strong>：使用 <strong>ActBench</strong> 的 Perturbation Sensitivity (PS)、Trajectory Fidelity (TF)、Endpoint Fidelity (EF) 三个维度，每个维度报告方向分数 D 和相对幅度误差 RE；另用 PSNR、SSIM、LPIPS、R-Bench、Proxy-AFS 评估视频质量和外部指标。</li><li><strong>主要评估指标</strong>：方向余弦相似度（理想值 1）、相对幅度误差（理想值 0）、视频质量指标（PSNR/SSIM 上升、LPIPS 下降）、下游 VLA 结果预测 F1 分数、虚假成功率。</li><li><strong>关键实验结果</strong>：在 9 个世界模型上，ActRefiner 平均提升动作跟随总分 <strong>21.0%</strong>，PSNR 平均提升 <strong>7.4%</strong>；ActBench 揭示现有模型对动作扰动响应弱，DreamDojo 14B 端点方向 0.920 但扰动方向仅 0.247；消融证明空间对齐对提升注入效果关键；下游任务中 VLA 结果预测 F1 提高 <strong>9.8%</strong>，虚假成功预测率平均降低 <strong>28.7%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.13192/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">GraphGit: A Robotic Manipulation System with Scene-Graph Memory and Checkable World Modeling</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13120/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">vla-hip: Real-Time Vision-Language-Action Inference on an AMD APU with HIP Kernels and Reference-Gated Numerics</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

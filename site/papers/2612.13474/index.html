@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CoEvoDAgger: A Self-Improving Agentic DAgger Framework for Robot Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对自动化 DAgger 中由智能体教师替代人类专家带来的两个核心问题：不完美教师修复失败需要试错，以及全回合接管导致分布偏移和技能遗忘 提出 CoEvoDAgger 框架，通过可逆探索树、对比教师进化和保留感知学生微调，实现教师与学生在无在线人类监督下共同进化 目标是在模拟中自动收集纠正数据，提升预训练 VLA 策略在分布外状态下的恢复能力，同时保持原有任务性能" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13474">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">CoEvoDAgger: A Self-Improving Agentic DAgger Framework for Robot Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13474" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13474" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对自动化 DAgger 中由智能体教师替代人类专家带来的两个核心问题：不完美教师修复失败需要试错，以及全回合接管导致分布偏移和技能遗忘</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13474.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13474.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13474.webp" alt="CoEvoDAgger: A Self-Improving Agentic DAgger Framework for Robot Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">主要研究机构为 北京大学计算机科学学院 CFCS、QYRO 和 加州大学伯克利分校（UC Berkel…</p>
+        <ul class="article-facts"><li>arXiv 2612.13474</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>主要研究机构为 <strong>北京大学计算机科学学院 CFCS</strong>、<strong>QYRO</strong> 和 <strong>加州大学伯克利分校（UC Berkeley）</strong></li><li>作者包括 Hangtian Hu、Zhekai Wang、Hongcheng Wang、Yan Shen、Shutian Zheng、Jiafeng Xu、Xiaoqi Li、Nuowei Han、Shui Jie（北京大学），Ruihai Wu（UC Berkeley），以及通讯作者 Hao Dong</li><li>带 * 作者为共同第一作者，† 为通讯作者</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对自动化 DAgger 中由智能体教师替代人类专家带来的两个核心问题：不完美教师修复失败需要试错，以及全回合接管导致分布偏移和技能遗忘</li><li>提出 <strong>CoEvoDAgger</strong> 框架，通过可逆探索树、对比教师进化和保留感知学生微调，实现教师与学生在无在线人类监督下共同进化</li><li>目标是在模拟中自动收集纠正数据，提升预训练 VLA 策略在分布外状态下的恢复能力，同时保持原有任务性能</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>CoEvoDAgger</strong> 框架，首次让 LLM 教师和独立 VLA 学生从同一恢复过程中共同改进，无需在线人类监督</li><li>设计 <strong>可逆探索树与交接机制</strong>，允许不完美教师安全地进行局部修复搜索，并通过零成本学生试运行最小化干预和 API 开销</li><li>引入 <strong>对比教师进化</strong>，利用同一快照下成功与失败分支的对照，提炼可复用的诊断规则和修复技能，实现跨任务迁移</li><li>开发 <strong>保留感知学生微调</strong>，通过选择性监督、与基础成功数据共训练、以及模态特定权重插值，避免灾难性遗忘</li><li>在 RoboCasa365 和真实机器人上验证，目标任务 OOD 成功率提升 +10.8 pp，保留任务性能未下降，教师纠正成本降低 12.6%</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>问题设置</strong>：学生为预训练 VLA 策略 πθ，教师为冻结 LLM 代理并配备工具库及可进化技能库；每次学生失败时教师从快照接管，修复后交还控制权</li><li><strong>失败感知接管</strong>：通过学习的风险预测器和任务无关的物理监视器自动检测失败发生，从低风险快照启动接管，保留学生有效前缀</li><li><strong>可逆探索树与交接</strong>：教师以树搜索方式执行短修复程序，支持提交、回滚和分支；修复后运行学生试运行，根据结果决定保留前缀、回滚或继续修复</li><li><strong>对比教师进化</strong>：LLM 作为反思教练，对比同一物理状态下的成功与失败分支，提炼对象无关的规则和 Python 技能，并通过快照验证后存入技能库</li><li><strong>保留感知学生微调</strong>：仅监督教师修复段和最终学生延续段，丢弃失败漂移；使用掩码流匹配损失与基础成功数据共训练，并通过 agentic 微调选择 LoRA、权重插值等策略</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>RoboCasa365</strong> 数据集，包含 2500 个预训练厨房（作为 ID）和 10 个 held-out 厨房（作为 OOD）；共 16 个任务（8 目标、4 保留、4 迁移）</li><li>学生模型为预训练 <strong>π0.5</strong> VLA 策略（具体参数量未在论文中明确提及）</li><li>教师模型为 <strong>GPT-6.1 Sol</strong>，运行在 <strong>Codex</strong> 上（具体参数量未在论文中明确提及）</li><li>训练资源：文中未明确列出 GPU/TPU 规格；API 成本以美元计，标准 Codex 定价；每轮每个任务使用 30 条新轨迹，最终结果使用 60 条新轨迹</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估设置</strong>：学生在无教师的情况下独立评估，每任务进行 50 次 ID 和 50 次 OOD 试验；报告目标成功率、保留平均成功率、教师纠正成功率、API 成本、时间和回滚次数</li><li><strong>主要结果</strong>：两轮后 CoEvoDAgger 目标任务平均 ID 提升 +5.0 pp（至 41.5%），OOD 提升 +10.8 pp（至 45.3%）；保留任务平均提升 +5.25 pp（至 41.5% ID / 43.5% OOD）</li><li><strong>对比基线</strong>：Pure RFT 仅 ID +0.3 pp 且保留下降 2.75 pp；ASPIRE Full-Takeover 落后 CoEvoDAgger 2.5 pp ID 和 4.3 pp OOD，且 ID 保留下降 6.5 pp</li><li><strong>消融实验</strong>：去除交接使 API 成本增加 46%；去除监视器导致目标成功率最大下降；去除回滚/分支使纠正成功率从 81.8% 降至 11.2%，成本增至 2.3 倍</li><li><strong>教师迁移</strong>：Warm-Start Continual 教师纠正成功率最高（79.2%），API 成本比 Static 降低 12.6%，回滚次数降低 23.4%</li><li><strong>真实世界</strong>：通过数字孪生训练，CoEvoDAgger 在抽屉任务上完成 20% 的回合，而共训练的无 DAgger 策略为 0%</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.13532/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Touch in the Loop: Hierarchical Visuo-Tactile World Action Models for Contact-Rich Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13438/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LeapBot-CE: Learning Cloud-Edge Interfaces for Asynchronous World Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

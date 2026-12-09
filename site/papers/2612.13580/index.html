@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FlashRUA: Fast and Safe Robot-Use Agents via Action--Stop Decoupling - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 FlashRUA，一种三角色异步 Function-Call 架构，将运动执行与视觉停止解耦，使编码大语言模型（LLM）能够在无需端到端 VLA/WAM 训练的情况下快速、安全地控制机器人。 解决的问题是机器人使用智能体面临的 视野-延迟困境：短步长代码生成过慢，长脚本又会在执行偏离时造成无法停止的盲目过冲。 FlashRUA 让机器人在执行 3–10 行微动作的同时，由快速二进制 Quick Spotter 监控实时 RGB 流，仅发出 1-token stop() 抢占中断，从而在保证安全的前提下大幅降低规划器唤醒频率和端到端延迟。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13580">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">FlashRUA: Fast and Safe Robot-Use Agents via Action--Stop Decoupling</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13580" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13580" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 FlashRUA，一种三角色异步 Function-Call 架构，将运动执行与视觉停止解耦，使编码大语言模型（LLM）能够在无需端到端 VLA/WAM 训练的情况下快速、安全地控制机器人。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13580.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13580.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13580.webp" alt="FlashRUA: Fast and Safe Robot-Use Agents via Action--Stop Decoupling 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Lin Yao – 上海交通大学计算机科学与技术学院（School of Computer Scien…</p>
+        <ul class="article-facts"><li>arXiv 2612.13580</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Lin Yao</strong> – <strong>上海交通大学计算机科学与技术学院</strong>（School of Computer Science, Shanghai Jiao Tong University, Shanghai, China）</li><li><strong>中关村学院</strong>（Zhongguancun Academy, Beijing, China）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>FlashRUA</strong>，一种三角色异步 Function-Call 架构，将运动执行与视觉停止解耦，使编码大语言模型（LLM）能够在无需端到端 VLA/WAM 训练的情况下快速、安全地控制机器人。</li><li>解决的问题是机器人使用智能体面临的 <strong>视野-延迟困境</strong>：短步长代码生成过慢，长脚本又会在执行偏离时造成无法停止的盲目过冲。</li><li>FlashRUA 让机器人在执行 3–10 行微动作的同时，由快速二进制 <strong>Quick Spotter</strong> 监控实时 RGB 流，仅发出 1-token <code>stop()</code> 抢占中断，从而在保证安全的前提下大幅降低规划器唤醒频率和端到端延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>FlashRUA 架构</strong>：统一的异步 Function-Call 协议，分离慢速规划器（Slow Planner）与 1-token 视觉抢占（Quick Spotter），实现动作执行与终止的外部化解耦。</li><li>设计 <strong>从零开始的动态动作分词器与 AST 参数提升</strong>：解决代码生成中的字面量碎片化问题，将原始脚本自动整合为紧凑、有界的可重用运动基元库。</li><li>在全部 <strong>10 个 <code>libero_spatial</code> 任务</strong>上进行了受控评估，对比固定视野基线、云 Spotter 和本地亚秒级具身 VLM Spotter，证明本地 <strong>RoboBrain2.0-7B</strong> Spotter 在严格非特权 RGB+本体感觉条件下达到 <strong>60.0% 成功率</strong>（为步进式 RUA 的 3 倍），延迟降低 <strong>3.15 倍</strong>，且零监控错误。</li><li>阐明了 <strong>模拟器检查点同步暂停</strong>与<strong>真实机器人异步执行</strong>之间的系统区别，并引入制动不等式与相位自适应轮询策略，为物理部署提供安全设计指导。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>三角色异步 Function-Call 架构</strong>：慢速规划器（Slow Planner）在停止边界挑选或生成微动作；执行器以 20–50 Hz 连续滑行运行微动作；快速 Quick Spotter 独立监控实时 RGB 流，仅输出 <code>GO/STOP</code> 二元决策并触发 <code>stop()</code> 抢占。</li><li><strong>动作-停止解耦</strong>：外部化终止机制使得微动作保持 3–10 行纯运动代码，无需内嵌视觉检查或多步分支；规划器可将代码生成转化为工具选择（<code>select</code> 调用仅解码约 10 个 token），仅当库中无匹配候选时才调用 <code>gen_action</code>。</li><li><strong>动态动作分词器与 AST 参数提升</strong>：通过自动字面量提升（将速度常数抽象为 <code>(vx, vy, vz)</code> 形式参数）、SHA-256 结构去重与频率加权 LRU 裁剪，从空词汇表收敛至 3 个平移/夹爪基元（<code>move_ee_open</code>, <code>close_gripper_hold</code>, <code>move_ee_closed</code>），支持跨任务零样本泛化。</li><li><strong>相位自适应轮询与双 Spotter 后端</strong>：运动相位分为 <code>coarse</code>（粗滑行，间隔 18/30 步检查）、<code>fine</code>（精细对准，每 6 步检查）和 <code>hold</code>（静止夹持，跳过视觉轮询）；支持云 Spotter（<code>gpt-6.2-sol</code> 双 worker 对冲）和本地 Spotter（<code>BAAI/RoboBrain2.0-7B</code> 单 GPU 直接二元解码）。</li><li><strong>实时安全约束</strong>：通过 <code>ActionRunContext</code> 隔离动作作用域，防止陈旧响应干扰后续动作；引入制动不等式 <code>T_visible_lead &gt; T_capture + T_infer + T_dispatch + T_brake</code> 指导速度裁剪与 K 路并行 Spotter 部署。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong><code>libero_spatial</code></strong> 全套 10 个任务（T0–T9，初始状态索引 0），使用官方 <code>OffScreenRenderEnv</code> 和 <code>check_success()</code> 谓词。</li><li>输入模态：严格非特权 RGB（第三视角 <code>agentview</code> + 眼内 <code>wrist</code>，分辨率 256×256）与机器人编码器本体感觉（末端位姿、四元数、夹爪宽度）；排除深度图、分割掩码、物体位姿、闭环 IK 与预训练 VLA/WAM 权重。</li><li>模型：慢速规划器统一为 <strong><code>gpt-6.2-astra</code></strong>（中等推理 effort，通过 Codex）；云端 Spotter 采用 <strong><code>gpt-6.2-sol</code></strong>（K=2 并行 worker）；本地 Spotter 采用 <strong><code>BAAI/RoboBrain2.0-7B</code></strong>（约 7B 参数，单个本地 GPU 部署，平均推断延迟 0.70 s/次）。</li><li>训练资源：无模型训练（全部为现成 LLM/VLM 推理）；实验涉及 MuJoCo 模拟器中的同步检查点评估，本地 Spotter GPU 用于实时视觉验证。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong><code>libero_spatial</code></strong> 10 任务基准，400 步 episode 预算，<code>vel_clip=0.9</code>，严格非特权 RBG+本体感觉契约，5 个任务（T0–T4）用于库构建，5 个任务（T5–T9）用于零样本泛化测试。</li><li>主要指标：成功率（分 seen/unseen/all）、行动选择率（<code>select</code> 调用占比）、规划器轮次、规划器墙钟时间、端到端 episode 墙钟时间、记录到的 Spotter 监控错误数。</li><li>关键结果：</li></ul>
+<p> - <strong>FlashRUA（本地 RoboBrain2.0-7B）</strong>：全部任务成功率 <strong>60.0%（6/10）</strong>，seen 60.0%，unseen 60.0%；端到端平均 427.0 s，为步进式 RUA B1 的 <strong>3.15 倍加速</strong>；行动选择率 <strong>100.0%</strong>，监控错误 <strong>0/290</strong>。</p>
+<p> - <strong>FlashRUA（云 gpt-6.2-sol）</strong>：成功率 50.0%（5/10），端到端 821.7 s；云 Spotter 平均决策延迟 7.42 s/次，占总 episode 时间 25.3%，证明本地化显著降低同步等待瓶颈（延迟降低 10.6 倍）。</p>
+<p> - <strong>基线对比</strong>：B0 长视野 CaP（60 步开环）成功率 0%；B1 步进式 RUA（8 步固定视野）成功率 20.0%，端到端 1343.6 s；B2 时钟 RUA（保留词汇、无视觉 Spotter）成功率 50.0%，端到端 337.9 s。</p>
+<p> - <strong>行动库收敛</strong>：AST 参数提升从空词汇表自然收敛至 3 个通用基元，库容量上限 16，实现 99.5%（Cloud）–100.0%（Local）的行动选择率，仅云端版在 T4 生成一次性 <code>rotate_open_gripper</code>。</p>
+<p> - <strong>互补性</strong>：云端 Spotter 解决 T1/T4/T5，本地 Spotter 解决 T0/T2/T7/T8，两者并集覆盖 9/10 任务（除 T9 高置木柜任务）。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.13611/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">VAGA: Towards Scalable Subtask Supervision for Robot Foundation Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13532/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Touch in the Loop: Hierarchical Visuo-Tactile World Action Models for Contact-Rich Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

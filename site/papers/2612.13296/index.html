@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Knowing Where It Matters: Branching Off Demonstrations for On-Policy and Corrective Preferences in VLA Post-Training - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="针对 VLA（Vision-Language-Action）策略在部署时因分布偏移导致的脆性行为，提出 ADAPT 框架，提供无人工干预的动作级偏好监督。 现有后训练方法通常采用轨迹级纠正，将失败轨迹中的所有动作视为负样本，可能错误惩罚有效动作；ADAPT 旨在区分导致失败的关键动作。 通过将成功演示作为树干构建偏好树，在分支状态采样并评估动作块，利用策略回滚的成功率构造可靠的动作级偏好对。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13296">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">Knowing Where It Matters: Branching Off Demonstrations for On-Policy and Corrective Preferences in VLA Post-Training</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13296" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13296" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">针对 VLA（Vision-Language-Action）策略在部署时因分布偏移导致的脆性行为，提出 ADAPT 框架，提供无人工干预的动作级偏好监督。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13296.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13296.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13296.webp" alt="Knowing Where It Matters: Branching Off Demonstrations for On-Policy and Corrective Preferences in VLA Post-Training 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者均来自 Texas A&amp;M University, College Station, TX 778…</p>
+        <ul class="article-facts"><li>arXiv 2612.13296</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者均来自 <strong>Texas A&amp;M University, College Station, TX 77843</strong></li><li>作者：<strong>Sibo Tian</strong>、<strong>Chang Liu</strong>（共同一作），<strong>Minghui Zheng</strong>、<strong>Xiao Liang</strong>（通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>针对 <strong>VLA</strong>（Vision-Language-Action）策略在部署时因分布偏移导致的脆性行为，提出 <strong>ADAPT</strong> 框架，提供无人工干预的动作级偏好监督。</li><li>现有后训练方法通常采用轨迹级纠正，将失败轨迹中的所有动作视为负样本，可能错误惩罚有效动作；ADAPT 旨在区分导致失败的关键动作。</li><li>通过将成功演示作为树干构建偏好树，在分支状态采样并评估动作块，利用策略回滚的成功率构造可靠的动作级偏好对。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出动作级演示锚定偏好树（<strong>Action-level Demonstration-Anchored Preference Tree</strong>），比较同一状态下不同候选动作块对任务完成率的影响，避免惩罚失败轨迹中的有效动作。</li><li>开发两种无需人工干预的自动纠正监督机制：<strong>纠正偏好</strong>（将采样动作向参考动作插值）和<strong>验证桥接</strong>（通过运动规划器和策略接管恢复至演示状态）。</li><li>在 <strong>LIBERO</strong> 和 <strong>LIBERO-Plus</strong> 基准及真实机器人电子废弃物拆解任务上验证 ADAPT，相比多种后训练基线获得一致提升。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用成功演示作为树的<strong>主干</strong>，在主干节点和策略偏离后的<strong>离干状态</strong>设置分支点；候选动作包括策略采样（兄弟分支）、向参考动作插值（纠正分支）和演示动作。</li><li>通过从同一状态执行动作块后策略回滚的成功率估计每个候选动作的值，利用两阶段探测与独立评估构造 <strong>DPO</strong> 偏好对，仅更新 LoRA 参数。</li><li>对于所有候选均失败的状态，使用运动规划器生成返回主干的桥接动作，经策略去噪和接管验证后，以监督微调（<strong>SFT</strong>）方式纳入训练。</li><li>推理阶段无额外搜索开销，后训练策略行为与原始策略一致。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准数据集：<strong>LIBERO</strong>（Spatial、Object、Goal、LIBERO-10）和 <strong>LIBERO-Plus</strong>（Camera、Robot、Language、Light、Background、Noise、Layout 七个扰动维度）。</li><li>基础模型：两种 <strong>VLA</strong> 策略，分别用 <strong>500</strong> 和 <strong>150</strong> 条演示进行行为克隆微调；模型为 flow matching 类型，后训练时仅更新 LoRA 适配器。</li><li>真实机器人实验：电子废弃物（e-waste）拆卸任务。训练资源细节（GPU/TPU 型号及数量）未在论文中明确说明。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>LIBERO</strong> 标准任务集及 <strong>LIBERO-Plus</strong> 扰动任务集，成功率为主要指标，采用 10 个随机种子报告均值和标准差。</li><li>在 <strong>LIBERO</strong> 上，ADAPT 平均成功率 <strong>87.75%</strong>，超过所有基线（RFT 79.53%、Flat DPO 81.44%、TPO 79.06%、FlowPRO 78.86%、RedFlow 78.96%、GRPO 80.25%）。</li><li>在 <strong>LIBERO-Plus</strong> 上，ADAPT 总成功率 <strong>47.4%</strong>，显著高于 RedFlow 的 40.8% 和 FlowPRO 的 37.0%；在 Camera、Robot、Light、Noise、Layout 等多个扰动维度上均取得最高分。</li><li>真实机器人电子废弃物拆卸实验进一步验证 ADAPT 的有效性，证明其在精确操作任务中的实用性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.13298/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">What Do Continual World Action Models Actually Forget?</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13258/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">WorldAA: A Unified Framework for World Model Evaluation and Capability Analysis</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

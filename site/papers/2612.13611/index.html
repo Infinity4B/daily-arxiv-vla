@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>VAGA: Towards Scalable Subtask Supervision for Robot Foundation Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 VAGA (Visual Action-Grounded subtask Annotation)，一种可扩展的机器人视频子任务标注方法。 解决现有机器人数据集仅提供 episode 级指令、缺乏时间对齐的子任务监督，以及 VLM 直接标注容易遗漏关键事件的问题。 核心思想是利用机器人身体部位运动模式的变化来定位动作事件边界，并引导 VLM 将事件聚合为语义子任务。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13611">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">VAGA: Towards Scalable Subtask Supervision for Robot Foundation Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13611" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13611" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 VAGA (Visual Action-Grounded subtask Annotation)，一种可扩展的机器人视频子任务标注方法。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13611.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13611.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13611.webp" alt="VAGA: Towards Scalable Subtask Supervision for Robot Foundation Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">XIRRA AI（Zijing Hu、Mingze Zhou）</p>
+        <ul class="article-facts"><li>arXiv 2612.13611</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>XIRRA AI</strong>（Zijing Hu、Mingze Zhou）</li><li><strong>Nanyang Technological University</strong>（Kesen Zhao）</li><li><strong>National University of Singapore</strong>（Jiachun Pan、Weijia Wu）</li><li><strong>Zhejiang University</strong>（Kun Kuang）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>VAGA (Visual Action-Grounded subtask Annotation)</strong>，一种可扩展的机器人视频子任务标注方法。</li><li>解决现有机器人数据集仅提供 episode 级指令、缺乏时间对齐的子任务监督，以及 VLM 直接标注容易遗漏关键事件的问题。</li><li>核心思想是利用机器人身体部位运动模式的变化来定位动作事件边界，并引导 VLM 将事件聚合为语义子任务。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>VAGA</strong> 两阶段框架：先分割细粒度动作事件，再将其聚合成高层子任务。</li><li>开发 <strong>VAGA-ABD (Action Boundary Detector)</strong>，使用多视角视频融合直接预测帧级动作边界概率。</li><li>构建 <strong>VAGA-Bench</strong>：包含 150 个人工标注的机器人演示，涵盖 13 个开源数据集。</li><li>验证 VAGA 标注在高层策略、VLA 模型和世界模型训练中的有效性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>动作事件分割</strong>：利用 <strong>Depth Anything V2</strong> 估计深度并识别背景区域，使用 <strong>Lucas-Kanade 光流</strong> 跟踪背景特征点以估计躯干运动；对腕部相机采用相同流程估计手臂运动；使用 <strong>CoTracker3</strong> 追踪手部关键点获取手指运动信号；将各部位边界取并集分割视频。</li><li><strong>事件引导聚合</strong>：从每个事件中提取关键帧（首尾帧、边界前后 0.1s 帧、按事件时长采样的中间帧），构建时间戳 contact sheet，并提供事件起止时间和身体部位运动标签，指导 VLM（<strong>Gemini 3.8 Flash</strong>）将事件聚合为子任务。</li><li><strong>VAGA-ABD</strong>：采用 <strong>ResNet50</strong> 作为视觉 backbone，对主视角和左右腕视角分别编码，使用共享权重的时序编码器和视图融合模块，预测逐帧边界概率。训练使用高斯平滑后的边界标签和二元交叉熵损失。</li><li>子任务指令要求明确机器人部位、动作对象和动作，且对象描述在子任务间保持一致。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>VAGA-Bench</strong>：150 个机器人演示，人工标注子任务，来自 13 个开源数据集（含 RoboTwin 2.0 等）。</li><li><strong>RoboTwin 2.0 数据集</strong>：27,000 个演示，覆盖 50 个操作任务，用于策略和世界模型训练。</li><li><strong>模型规模</strong>：</li></ul>
+<p> - 标注 VLM：<strong>Gemini 3.8 Flash</strong></p>
+<p> - 高层策略：<strong>Gemma 3 4B</strong>（冻结视觉编码器，微调语言模型和投影器）</p>
+<p> - 低层 VLA：<strong>π0.5</strong></p>
+<p> - 世界模型：<strong>FLUX.2-klein-base-4B</strong></p>
+<p> - 边界检测模型：<strong>VAGA-ABD</strong>（ResNet50 backbone）</p>
+<ul><li><strong>训练资源</strong>：论文未明确提及具体 GPU/TPU 硬件配置。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>标注质量（VAGA-Bench）</strong>：采用 F1@0.3、F1@0.5、F1@0.7 和 mIoU 指标。VAGA 取得 <strong>77.02% F1@0.3、65.57% F1@0.5、39.10% F1@0.7、64.51% mIoU</strong>，全面优于 Direct VLM、Refiner、RoboAtom 和 Flora。</li><li><strong>机器人策略（RoboTwin 仿真）</strong>：在 clean 和 randomized 条件下各 250 个场景（共 500 个 episode）。VAGA 训练的 VLA+高层策略获得 <strong>clean 36.4%、random 41.6%、overall 39.0%</strong> 的成功率，高于 episode 指令基线（35.4%）、Refiner（37.0%）和 RoboAtom（35.6%）。</li><li><strong>世界模型</strong>：使用 WorldArena 协议评估子任务完成率。VAGA 训练的世界模型达到 <strong>90.62%</strong> 成功率，优于 Refiner（88.69%）和 RoboAtom（88.36%）。</li><li><strong>VAGA-ABD 聚合结果</strong>：在 VAGA-Bench 上，VAGA-ABD 预测的边界用于聚合后取得 <strong>75.49% F1@0.3 和 50.46% mIoU</strong>，证明轻量模型可替代显式运动估计。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.13613/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">VLA-HIL: Hardware-Aware Closed-Loop Evaluation of VLA Policies on Embedded Platforms</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13580/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">FlashRUA: Fast and Safe Robot-Use Agents via Action--Stop Decoupling</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

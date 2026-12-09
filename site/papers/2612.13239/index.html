@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PhysGuide: Steering Robotic Actions through Active Physical Perception - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 PhysGuide，一个结合主动物理感知与 LLM 智能体的机器人操控框架，解决视觉和触觉观察无法直接提供定量物理信息的问题 通过受控的视觉-触觉交互，估计摩擦力、质量、质心偏移、转动惯量和杨氏模量等物理属性，并利用这些估计指导动作选择与闭环操控 引入 PhysVarBench 基准，包含 8 个具有单一及耦合物理依赖的仿真任务，用于评估智能体、VLA 和 WAM 策略在物理属性变化下的操控能力" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.13239">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">PhysGuide: Steering Robotic Actions through Active Physical Perception</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.13239" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.13239" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 PhysGuide，一个结合主动物理感知与 LLM 智能体的机器人操控框架，解决视觉和触觉观察无法直接提供定量物理信息的问题</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.13239.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.13239.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.13239.webp" alt="PhysGuide: Steering Robotic Actions through Active Physical Perception 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京大学（Peking University）</p>
+        <ul class="article-facts"><li>arXiv 2612.13239</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京大学</strong>（Peking University）</li><li><strong>新加坡国立大学</strong>（National University of Singapore）</li><li><strong>上海科技大学</strong>（ShanghaiTech University）</li><li><strong>工业人工智能研究院</strong>（Institute of AI for Industries）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>PhysGuide</strong>，一个结合主动物理感知与 LLM 智能体的机器人操控框架，解决视觉和触觉观察无法直接提供定量物理信息的问题</li><li>通过受控的视觉-触觉交互，估计摩擦力、质量、质心偏移、转动惯量和杨氏模量等物理属性，并利用这些估计指导动作选择与闭环操控</li><li>引入 <strong>PhysVarBench</strong> 基准，包含 8 个具有单一及耦合物理依赖的仿真任务，用于评估智能体、VLA 和 WAM 策略在物理属性变化下的操控能力</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>主动物理感知方法</strong>，从受控视觉-触觉交互中估计五种物理属性，在 2% 设计域容差下达到 <strong>98.00%</strong> 验证准确率</li><li>提出 <strong>PhysGuide</strong> 智能体框架，将主动感知工具、共享属性估计器与共享机器人执行器连接，支持基于数值物理估计的闭环动作选择</li><li>构建 <strong>PhysVarBench</strong> 基准，提供属性标注的交互数据与同步操控演示，支持智能体、VLA 和 WAM 策略的训练与评估</li><li>在 PhysVarBench 上 <strong>PhysGuide</strong> 达到 <strong>68.00%</strong> 平均成功率，比最强 VLA/WAM 基线高 <strong>47.63</strong> 个百分点；在四个真实世界任务上达到 <strong>51.25%</strong> 平均成功率，比最强基线高 <strong>38.75</strong> 个百分点</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>主动物理感知</strong>：设计滑动、提升、倾斜、旋转激励和加卸载等受控交互协议，诱发与物理属性相关的响应；采用阶段性采样选择 24 帧信息丰富片段</li><li><strong>多流视觉-触觉编码</strong>：将视觉 RGB、视觉光流、触觉 RGB、触觉光流和标记点运动五路信号令牌化，使用 4 个 ResNet-18 编码器与点编码器，并通过 4 层全局 Transformer 进行跨模态融合</li><li><strong>共享估计器</strong>：利用任务-属性查询从相应感知序列中读取信息，输出标量属性估计；使用 Smooth-L1 损失联合训练，估计器在部署时冻结</li><li><strong>PhysGuide 智能体 harness</strong>：LLM 智能体调用主动感知工具获取属性估计，结合任务指令、物理先验和标定信息，利用物理公式（如 \(v_{\mathrm{release}}^2 \approx 2 \hat{\mu} g s\)）计算动作参数，并通过共享执行器闭环执行和反馈修正</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>PhysVarBench</strong>：包含 1,800 条属性标注交互片段和 840 条操控演示，覆盖 8 个任务；支持智能体、VLA 和 WAM 策略接口</li><li><strong>真实世界数据</strong>：在 Franka Research 3 机器人上，使用 RealSense D435 相机与 Xense 触觉传感器采集 100 条属性标注感知序列和 100 条专家演示用于训练</li><li><strong>模型配置</strong>：估计器采用 ResNet-18 图像编码器和 4 层全局 Transformer；LLM 策略使用 <strong>GPT-6.1 Sol</strong>（中等推理强度）</li><li><strong>训练资源</strong>：论文 HTML 未明确说明 GPU/TPU 配置或具体训练时长</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>属性估计</strong>：全局 Transformer 在验证集上获得 <strong>NMAE 0.52%</strong> 和 <strong>Acc@2% 98.00%</strong>，优于分层 Transformer、Late-fusion Transformer、BiGRU、TCN、双向 Mamba 和 LMF 等 7 种基线</li><li><strong>仿真基准</strong>：PhysGuide 在 PhysVarBench 上平均成功率 <strong>68.00%</strong>，基线中 <strong>N0-VTLA</strong> 最高为 <strong>20.38%</strong>；单属性任务平均 76.40%，耦合属性任务平均 54.00%</li><li><strong>消融实验</strong>：移除估计器后成功率降至 23.50%；移除公式提示为 57.38%；移除相机标定为 24.88%，表明数值属性估计对性能贡献最大</li><li><strong>真实世界评估</strong>：在 4 个任务上 PhysGuide 平均成功率 <strong>51.25%</strong>，高于最强基线 \(\pi_{0.5}\) 的 12.50%；在所有四个任务中均领先基线</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.13258/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">WorldAA: A Unified Framework for World Model Evaluation and Capability Analysis</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.13192/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">GraphGit: A Robotic Manipulation System with Scene-Graph Memory and Checkable World Modeling</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

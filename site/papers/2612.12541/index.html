@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DriveMoT: A Mixture of Transformers with Plug-in Visual Experts for Driving World Action Modeling - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 DriveMoT，一个统一框架，高效地将额外视觉监督整合到面向规划的 世界行动模型（WAMs） 中。 现有 WAMs 的训练目标主要针对生成的视频和轨迹，中间特征的语义和几何内容缺乏直接监督，DriveMoT 通过 插件视觉专家 直接监督用于规划的未来表示。 方法基于 混合 Transformer（MoT） 骨干，联合去噪未来视频潜变量和自我轨迹，并利用冻结教师（DINOv3 特征 或 度量深度）进行监督，专家仅在训练时使用，推理时可省略且无延迟。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.12541">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">DriveMoT: A Mixture of Transformers with Plug-in Visual Experts for Driving World Action Modeling</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.12541" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.12541" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 DriveMoT，一个统一框架，高效地将额外视觉监督整合到面向规划的 世界行动模型（WAMs） 中。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">DriveMoT: A Mixture of Transformers with Plug-in Visual Experts for Driving World Action Modeling</p>
+</div></figure>
+        <p class="article-unit">作者均来自 Uber AV Labs（Uber 自动驾驶实验室）</p>
+        <ul class="article-facts"><li>arXiv 2612.12541</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者均来自 <strong>Uber AV Labs</strong>（Uber 自动驾驶实验室）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>DriveMoT</strong>，一个统一框架，高效地将额外视觉监督整合到面向规划的 <strong>世界行动模型（WAMs）</strong> 中。</li><li>现有 WAMs 的训练目标主要针对生成的视频和轨迹，中间特征的语义和几何内容缺乏直接监督，DriveMoT 通过 <strong>插件视觉专家</strong> 直接监督用于规划的未来表示。</li><li>方法基于 <strong>混合 Transformer（MoT）</strong> 骨干，联合去噪未来视频潜变量和自我轨迹，并利用冻结教师（<strong>DINOv3 特征</strong> 或 <strong>度量深度</strong>）进行监督，专家仅在训练时使用，推理时可省略且无延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>DriveMoT</strong> 通用插件框架：视觉专家通过未来索引寄存器从视频和动作专家读取中间状态，预测冻结教师输出，由于骨干不读取专家，专家可推理省略。</li><li>展示两种实例：<strong>DriveMoT-DINO</strong>（语义特征）和 <strong>DriveMoT-Depth</strong>（度量深度），均无需人工标注，在 NAVSIM 等基准上改善规划性能。</li><li>证明 DriveMoT 可 <strong>数据可扩展</strong>：无监督视觉世界适应可扩展到 <strong>1000 小时 PAI 驾驶视频</strong>，规划分数从 41.0 提高到 43.9 EPDMS。</li><li>支持 <strong>零样本</strong> 转移到 nuScenes 和 HUGSIM 闭环驾驶，并对视觉损坏具有鲁棒性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基于 <strong>条件流匹配（Conditional Flow Matching）</strong> 训练视频潜变量和轨迹目标，视频和动作专家共享流时间。</li><li>骨干为 <strong>异构 MoT</strong>：视频专家采用预训练视频扩散 Transformer，动作专家较窄，两者在每个块中通过联合自注意力交互，历史 tokens 仅依赖历史，未来视频和动作 tokens 关注全部。</li><li><strong>视觉专家</strong> 使用可学习寄存器作为查询，从选定的骨干块读取未来视频状态和动作状态，预测冻结教师的密集输出（DINOv3 patch 特征或 DVGT-2 度量深度）。</li><li>视觉专家与骨干之间只有梯度回流，无输入依赖，因此可以在推理时完全移除，不增加延迟。</li><li>训练目标包括视频流匹配损失、动作流匹配损失、视觉专家损失；采用两阶段训练：先用无轨迹视频进行视觉世界适应，再引入动作专家联合优化。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的主要数据集：<strong>NAVSIM</strong>、<strong>NAVSIM-v2</strong>、<strong>navhard</strong>、<strong>nuScenes</strong>、<strong>HUGSIM</strong>。</li><li>额外无监督视频数据：<strong>PAI</strong>（1000 小时驾驶视频，无人工标注或轨迹监督）。</li><li>模型基于预训练视频扩散模型（具体参数量未明确），使用冻结的视频 VAE 和文本编码器。</li><li>训练资源未在原文中明确列出 GPU/TPU 细节，但涉及大规模视频生成模型，通常需要大量计算资源。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>NAVSIM</strong> 的 <strong>navhard</strong> 基准上，<strong>DriveMoT-DINO</strong> 达到 <strong>41.0 EPDMS</strong>，比最强对比驾驶 WAM 高出 <strong>7.6%</strong>。</li><li>扩展到 <strong>1000 小时 PAI 无监督视频</strong> 后，DriveMoT-DINO 进一步提升至 <strong>43.9 EPDMS</strong>（+7.1%）。</li><li>在 <strong>NAVSIM</strong> 和 <strong>NAVSIM-v2</strong> 上，两种变体（DINO 和 Depth）均显示改进。</li><li><strong>零样本</strong> 评估：在 <strong>nuScenes</strong> 上实现零样本规划，在 <strong>HUGSIM</strong> 闭环驾驶中表现良好。</li><li>对视觉损坏具有鲁棒性。</li><li>与多种基线比较，包括 <strong>DriveVLA-W0、LTF、SGDrive、ReCogDrive、DriveLaW、DVGT-2、LTFv6、DriveVA、DriveWAM、GeoWAM、SimWAM、PhysWAM</strong> 等，DriveMoT 取得领先结果。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.12567/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Task-Level Compute Energy of Asynchronous VLA Execution: A Preregistered Real-Robot Study</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.12528/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Exploring Visual Representations for World-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

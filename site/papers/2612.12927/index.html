@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Structured Experience Distillation for VLA Self-Improvement - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出了 Structured Experience Distillation (StED)，一种面向视觉-语言-动作（VLA）模型的递归自改进框架 针对现有 VLA 自改进方法忽视成功经验内部结构（跨轨迹多样性与状态内动作价值差异）的问题，StED 将搜索经验转化为结构化监督，提升策略学习效率和泛化能力 通过蒙特卡洛树搜索（MCTS）获取多样化成功轨迹及共享状态下的候选动作价值，并在策略原生目标下以价值加权方式蒸馏，实现策略和评估器的协同进化" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.12927">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">Structured Experience Distillation for VLA Self-Improvement</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.12927" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.12927" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出了 Structured Experience Distillation (StED)，一种面向视觉-语言-动作（VLA）模型的递归自改进框架</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.12927.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.12927.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.12927.webp" alt="Structured Experience Distillation for VLA Self-Improvement 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者所属研究机构包括：南京大学（Nanjing University）、宁波大学（Ningbo U…</p>
+        <ul class="article-facts"><li>arXiv 2612.12927</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者所属研究机构包括：<strong>南京大学</strong>（Nanjing University）、<strong>宁波大学</strong>（Ningbo University）、<strong>NVIDIA</strong>、<strong>阿德莱德大学</strong>（University of Adelaide）、<strong>澳大利亚国立大学</strong>（Australian National University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出了 <strong>Structured Experience Distillation (StED)</strong>，一种面向视觉-语言-动作（VLA）模型的递归自改进框架</li><li>针对现有 VLA 自改进方法忽视成功经验内部结构（跨轨迹多样性与状态内动作价值差异）的问题，StED 将搜索经验转化为结构化监督，提升策略学习效率和泛化能力</li><li>通过蒙特卡洛树搜索（MCTS）获取多样化成功轨迹及共享状态下的候选动作价值，并在策略原生目标下以价值加权方式蒸馏，实现策略和评估器的协同进化</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>通过受控诊断实验证明：<strong>跨轨迹行为覆盖度</strong>和<strong>状态内动作价值加权</strong>均能显著提升策略改进效果</li><li>提出 <strong>StED</strong> 框架，将搜索树中的两种结构（多样化成功轨迹、共享状态候选动作及价值）蒸馏到策略中，提高有限交互预算下的自改进效率</li><li>设计 <strong>增强分支探索的 MCTS</strong>（保留多条成功路径、根节点最小访问配额等）和 <strong>评估器引导搜索</strong>（融合 Q 评估器先验），高效获取结构化经验</li><li>提出 <strong>状态内监督分布</strong>构造方法：基于经验优势值（advantage）计算采样权重，在保留所有成功动作的同时强调高价值动作，并适配流匹配和 next-token 两种策略原生损失</li><li>实现递归自改进循环，支持早期经验复用和部署时直接执行（无需测试时搜索），在多个模拟基准和真实机器人上验证有效性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>问题设定</strong>：VLA 策略以视觉、状态和指令为输入，输出动作块或可执行计划；环境状态可恢复，MCTS 从共享状态分支执行不同动作并记录经验价值</li><li><strong>经验获取</strong>：使用 MCTS 从当前策略采样候选动作，通过 PUCT 选择、根节点最小访问配额、持续搜索等机制增强探索，获得多样化成功轨迹和共享状态下的候选动作组（带经验 Q 值）</li><li><strong>评估器引导搜索</strong>：训练 Q 评估器（Huber 回归 + 排序损失）拟合搜索结果，并作为先验（softmax 分布）融入 PUCT 公式，引导后续搜索优先探索高价值分支</li><li><strong>结构化蒸馏</strong>：策略损失由两部分组成：<code>L_success</code> 对多条成功轨迹进行标准模仿学习；<code>L_tree</code> 对共享状态下的成功候选动作按经验优势加权采样训练；两者加权混合，保留多样性同时强调高价值动作</li><li><strong>递归自改进</strong>：每轮搜索后更新评估器，合并历史经验（避免重复计数），计算状态内采样分布，使用策略原生损失（流匹配或 next-token）微调策略，产出下一轮策略；部署时直接执行，可选评估器辅助 best-of-K 选择</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的数据集：<strong>RoboTwin 2.0</strong>（连续控制任务）、<strong>EmbodiedBench</strong> 中的 <strong>EB-Habitat</strong> 和 <strong>EB-Navigation</strong>（可执行计划任务）、<strong>AgileX PiPER-X</strong> 双机械臂上的六个真实世界操作任务</li><li>模型规模：基础策略为 <strong>Qwen3.5-4B</strong>，对比实验中包含 <strong>Qwen3.5-27B</strong>；评估器为独立的小型 Q 网络</li><li>训练资源：论文未明确提供 GPU/TPU 等具体硬件配置；交互数据在模拟环境中通过 MCTS 离线收集，真实机器人仅用于少量自改进轮次的适应</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境和基准：<strong>RoboTwin 2.0</strong>、<strong>EB-Habitat</strong>、<strong>EB-Navigation</strong> 以及真实机器人平台；评估采用直接策略执行（无测试时搜索），成功率以百分比报告</li><li>主要评估指标：任务成功率（Success Rate, SR），多次评估取均值±标准差</li><li>关键实验结果：</li></ul>
+<p> - StED 在 <strong>RoboTwin 2.0</strong> 上提升 <strong>8.1 个百分点</strong>（66.06% → 74.20%），优于 SVA、TACO、BID、RoboMonkey、GRPO、PPO、RECAP 等基线</p>
+<p> - 在 <strong>EB-Habitat</strong> 上提升 <strong>27.2 个百分点</strong>，在 <strong>EB-Navigation</strong> 上提升 <strong>16.2 个百分点</strong></p>
+<p> - 经过三轮自改进，<strong>Qwen3.5-4B</strong> 超过 <strong>Qwen3.5-27B</strong> 达 <strong>6.7 个百分点</strong>（EB-Habitat）</p>
+<p> - 在 <strong>AgileX PiPER-X</strong> 真实双机械臂上，成功率从 38.3% 提升至 57.8%，提升 <strong>19.5 个百分点</strong></p>
+<p> - 组件消融证实：增强分支探索、评估器引导、状态内价值加权等模块均对最终性能有正向贡献</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.12981/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">AeroWAM: Progress-Aware World Action Model for Long-Horizon Aerial Vision-Language Navigation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.12919/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">PreFlight: Agent Review and Inference-Time Guidance for Frozen Vision-Language-Action Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

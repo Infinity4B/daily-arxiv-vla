@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PhaseTex: Phase-Guided Multi-View Texture Attacks on Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 PhaseTex，一种面向视觉-语言-动作（VLA）模型的相位引导物体纹理攻击，通过在物体表面优化对抗纹理来干扰机器人操作任务。 针对现有攻击在跨模型迁移时效果大幅下降的问题，PhaseTex 将纹理优化锚定在任务完成所需的行为阶段（接近、抓取、搬运、放置）上，使攻击符合操作逻辑。 多视图扩展 MV-PhaseTex 联合优化外部相机和腕部相机观察下的共享纹理，扩大视觉覆盖并提升跨模型迁移性。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.12638">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-08">2026-12-08</time></p>
+        <h1 class="article-title">PhaseTex: Phase-Guided Multi-View Texture Attacks on Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.12638" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.12638" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 PhaseTex，一种面向视觉-语言-动作（VLA）模型的相位引导物体纹理攻击，通过在物体表面优化对抗纹理来干扰机器人操作任务。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">PhaseTex: Phase-Guided Multi-View Texture Attacks on Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">作者包括 Haichao Wang、Xin Li、Li Zhou、Mingqiang Wei、Yanw…</p>
+        <ul class="article-facts"><li>arXiv 2612.12638</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者包括 <strong>Haichao Wang</strong>、<strong>Xin Li</strong>、<strong>Li Zhou</strong>、<strong>Mingqiang Wei</strong>、<strong>Yanwen Guo</strong>。</li><li>原文中仅对 <strong>Li Zhou</strong> 标注了单位“<strong>Dongxi Li</strong>”（可能为 HTML 解析错误），其余作者隶属机构在提供的片段中未明确列出。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>PhaseTex</strong>，一种面向视觉-语言-动作（VLA）模型的相位引导物体纹理攻击，通过在物体表面优化对抗纹理来干扰机器人操作任务。</li><li>针对现有攻击在跨模型迁移时效果大幅下降的问题，PhaseTex 将纹理优化锚定在任务完成所需的行为阶段（接近、抓取、搬运、放置）上，使攻击符合操作逻辑。</li><li>多视图扩展 <strong>MV-PhaseTex</strong> 联合优化外部相机和腕部相机观察下的共享纹理，扩大视觉覆盖并提升跨模型迁移性。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>相位条件行为目标</strong>，将相位分层采样与平移和夹爪破坏相结合，针对不同操作阶段施加与任务需求相反的扰动。</li><li>提出 <strong>多视角纹理优化</strong>，通过冻结的单图代理模型在外部和腕部视图上联合优化同一个物体纹理，无需目标模型梯度或目标侧优化。</li><li>引入 <strong>动作-像素偏差（APD）</strong> 损失，同时增大连续动作和归一化输入像素相对干净参考的偏差，提供更直接的梯度路径。</li><li>在 <strong>LIBERO</strong> 基准上验证：PhaseTex 在 OpenVLA 上达到 <strong>91.6%</strong> 平均任务失败率；MV-PhaseTex 迁移到 OpenVLA-OFT 后空间套件失败率达 <strong>97.8%</strong>，显著优于 Tex3D 的 70.6%。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>冻结的 OpenVLA 代理模型</strong> 和 <strong>可微渲染器</strong>（基于 Tex3D 管线）在物体网格顶点上优化 RGB 偏移，参数化为 tanh 函数以限制扰动预算。</li><li>将操作轨迹划分为 <strong>approach、grasp、carry、place</strong> 四个阶段，依据夹爪、物体、目标位置和夹爪命令进行分层采样，并为各阶段设计相反对抗目标（如接近阶段减少物体导向运动，抓取/搬运阶段鼓励过早打开夹爪，放置阶段抑制目标导向运动和释放）。</li><li>通过 <strong>软动作坐标</strong>（softmax over 256 bins）计算可微动作，结合控制器坐标下的行为损失；同时加入最终语言骨干隐藏状态差异、动作差和像素差作为辅助损失。</li><li><strong>MV-PhaseTex</strong> 将相同纹理渲染到外部和腕部视图，两个视图独立通过同一代理，损失按权重聚合后更新共享纹理；优化使用 <strong>EOT</strong>（旋转、平移、缩放、亮度、对比度、模糊）和符号梯度更新。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>LIBERO</strong> 基准，包含 <strong>Spatial、Object、Goal、Long</strong> 四个任务套件。</li><li>评估模型：源模型为 <strong>OpenVLA</strong>；迁移目标模型为 <strong>OpenVLA-OFT</strong> 和 <strong>π0</strong>。</li><li>纹理优化在 <strong>OpenVLA</strong> 上进行，每任务优化一个物体纹理；评估时纹理固定并迁移到目标模型。</li><li>论文未明确列出模型参数量或训练硬件（GPU/TPU）配置；优化使用 Tex3D 渲染管线和干净源策略 rollout。</li><li>物理实验使用 <strong>AgileX PiPER</strong> 机械臂和外部 RGB 相机进行桌面拾放任务。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估指标：<strong>任务失败率（FR）</strong>，即未完成任务的情节百分比；每任务 50 个 episode，套件分数取任务平均值，Avg 为四个套件的未加权平均。</li><li>源模型攻击（OpenVLA）：PhaseTex 四套件平均 FR 为 <strong>91.6%</strong>（Spatial 95.4%、Object 86.2%、Goal 93.4%、Long 91.8%），高于消融变体 Samp.+Behav.（84.8%）和 Samp.+Behav.+APD（85.6%）。</li><li>跨模型迁移：MV-PhaseTex 迁移到 OpenVLA-OFT 平均 FR 达 <strong>96.2%</strong>（Spatial 97.8%、Object 94.6%、Goal 92.4%、Long 100.0%）；迁移到 π0 平均 <strong>93.2%</strong>。Tex3D 对应平均仅为 66.6%（OFT）和 39.6%（π0）。</li><li>消融研究表明相位行为目标和 APD 均带来增益；多视角优化进一步提升跨模型迁移，且 MV-PhaseTex 在多个套件上优于 MV+TGR。</li><li>物理世界评估验证了在真实机械臂上的攻击有效性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.12668/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">RAEM: Retrieval-Aware Episodic Memory with Hindsight Credit Assignment for Long-Horizon Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.12633/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Observation-Guided Coordination of Geometry and Local VLA Policies for Long-Horizon Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

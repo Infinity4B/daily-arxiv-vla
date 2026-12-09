@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>WrenchVLA: Learning Direct Wrench Control from Motion Demonstrations - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 WrenchVLA，首个以末端执行器 6D 力/力矩（wrench）作为唯一动作空间 的多任务视觉-语言-动作（VLA）模型 解决现有 VLA 只预测位姿轨迹、接触力依赖底层控制器，导致力控演示数据稀缺的问题 通过 仅使用常规运动演示（无记录力指令） 训练直接力控策略，利用可微分机器人动力学模型将力指令映射为运动并进行监督" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.12116">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-07">2026-12-07</time></p>
+        <h1 class="article-title">WrenchVLA: Learning Direct Wrench Control from Motion Demonstrations</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.12116" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.12116" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 WrenchVLA，首个以末端执行器 6D 力/力矩（wrench）作为唯一动作空间 的多任务视觉-语言-动作（VLA）模型</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">WrenchVLA: Learning Direct Wrench Control from Motion Demonstrations</p>
+</div></figure>
+        <p class="article-unit">作者隶属于 University of Technology Nuremberg（纽伦堡技术大学）</p>
+        <ul class="article-facts"><li>arXiv 2612.12116</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者隶属于 <strong>University of Technology Nuremberg</strong>（纽伦堡技术大学）</li><li>部分工作受 <strong>German Federal Ministry of Research, Technology and Space (BMFTR)</strong> 通过 <strong>Robotics Institute Germany (RIG)</strong> 支持</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>WrenchVLA</strong>，首个以末端执行器 <strong>6D 力/力矩（wrench）作为唯一动作空间</strong> 的多任务视觉-语言-动作（VLA）模型</li><li>解决现有 VLA 只预测位姿轨迹、接触力依赖底层控制器，导致力控演示数据稀缺的问题</li><li>通过 <strong>仅使用常规运动演示（无记录力指令）</strong> 训练直接力控策略，利用可微分机器人动力学模型将力指令映射为运动并进行监督</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>动力学损失（dynamics loss）</strong>，通过可微分动力学 rollout 评估预测力指令对机器人运动的影响，并从状态-动作对中提取接触力</li><li>首次实现 <strong>多任务 VLA 完全通过末端力/力矩指令控制机器人</strong>，并给出两种架构：<strong>适配器（WrenchVLA-A）</strong> 和 <strong>力原生（WrenchVLA-N）</strong></li><li>在仿真和真实机器人上验证：力敏感任务上 <strong>最高提升 62.5 个百分点</strong>，位置主导任务保持竞争力，直接回归推理时间最多降低 <strong>4 倍</strong></li><li>展示动力学损失可补偿简单回归相对流匹配的表示能力不足，单次前向回归性能超过无动力学损失的流匹配</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>核心思想</strong>：利用牛顿第二定律和机器人任务空间动力学，将预测的末端力/力矩序列通过阻尼运动模型积分得到速度和位移，与演示运动比较</li><li><strong>训练目标</strong>：动力学 loss 结合可选的直接力回归 loss，构成 <code>L = L_dyn + λ_w L_w</code>；支持与流匹配动作专家结合</li><li><strong>两种架构</strong>：</li></ul>
+<p> - <strong>WrenchVLA-A（适配器）</strong>：保留预训练位姿 VLA 作为位姿规划器，冻结后训练一个 MLP 力头，将参考位姿、速度、力/力矩历史、任务空间惯量和语言向量转换为力指令</p>
+<p> - <strong>WrenchVLA-N（力原生）</strong>：冻结 VLM 主干，重利用动作专家，用机器人 token 和 K 个学习查询 token 直接输出力/力矩和夹爪命令，默认不使用流匹配</p>
+<ul><li><strong>外力获取</strong>：优先使用腕部 F/T 传感器或关节力矩估计；若无则从演示控制器和运动等效力重构外部接触力</li><li><strong>执行</strong>：通过任务空间控制器 <code>τ = Jᵀ(w − Dv) + τ_bias + Nᵀτ_null</code> 实现纯力控，不含位置刚度项</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真数据集</strong>：<strong>LIBERO</strong>（40 个任务，位置主导）；<strong>Press Plate</strong>（新引入的按压力任务，目标力 30/15/5 N）；<strong>Faucet Turn</strong>（来自 <strong>ForceBench</strong>）</li><li><strong>真实机器人数据</strong>：<strong>ManiFeel Gear Insertion</strong>，使用 <strong>Franka FR3</strong> 和 3D 打印齿轮，采集 200 条专家演示</li><li><strong>模型骨干</strong>：<strong>SmolVLA</strong> 和 <strong>π₀.₅</strong>，但论文未披露参数量；动力学项使用 <strong>MuJoCo</strong> 预计算</li><li><strong>训练资源</strong>：适配器训练 20k 步、批量 1024、学习率 1e-3；力原生训练 50k 步（LIBERO）后微调 10k–25k 步、批量 64、学习率 1e-4；推理时间在 <strong>NVIDIA H100</strong> 上测量（回归 52 ms，流匹配 215 ms）</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：LIBERO（2000 次 rollout/策略，500 次/任务套件）、Press Plate（120 次）、Faucet Turn（200 次）、真实齿轮插入（20 次/条件）</li><li><strong>主要指标</strong>：任务成功率（%）；另有推理时间对比</li><li><strong>关键实验结果</strong>：</li></ul>
+<p> - 在 <strong>Press Plate</strong> 力敏感任务上，<strong>WrenchVLA-N</strong> 相对 π₀.₅ 基线成功率从 <strong>34.2% 提升至 96.7%</strong>（+62.5 个百分点），相对 SmolVLA 从 <strong>62.5% 提升至 99.2%</strong>（+36.7 个百分点）</p>
+<p> - 在 <strong>LIBERO</strong> 位置主导任务上，WrenchVLA-N 与 SmolVLA 基线持平（64.1%），WrenchVLA-A 仅落后 3 个百分点；π₀.₅ 基线下 WrenchVLA 落后约 6 个百分点</p>
+<p> - 在 <strong>真实齿轮插入</strong> 中，WrenchVLA-N 达到 <strong>100%</strong>（SmolVLA）和 <strong>90%</strong>（π₀.₅），与位置基线相当或更优，但策略行为不同：力控策略滑动齿轮同时下压</p>
+<p> - <strong>动力学损失消融</strong>：回归+动力学损失成功率 <strong>90.5%</strong>，高于无动力学损失的回归 <strong>83.2%</strong>，也高于无动力学损失的流匹配 <strong>88.0%</strong>；推理时间从 215 ms 降至 52 ms</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.12151/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">FGA-WAM: Flexible Grounded Acceleration Across Autoregressive and Non-Autoregressive World Action Models through Joint Video-Action Signals</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.12066/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Fully On-Board: Real-Time Multimodal VLA Navigation on Embedded Hardware</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
