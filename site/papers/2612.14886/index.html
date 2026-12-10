@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PRESAGE: Predictive RErouting for Safe Action GEneration - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="本文提出 PRESAGE（Predictive RErouting for Safe Action GEneration），一个免训练安全层，用于保护冻结的生成式运动策略（如扩散策略、VLA 模型）在人类共享工作空间中避免碰撞 针对生成式策略在遇到未见过或移动障碍物时会引发分布外问题且缺乏碰撞避免机制的问题，提出通过单一控制屏障函数规范保护整个机械臂及携带物体 安全规范可在生成时间作为软引导、在执行时间作为 MPC 滤波器、或两者串联（混合模式）实施，实现整臂重路由而非仅末端执行器保护或制动" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.14886">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">PRESAGE: Predictive RErouting for Safe Action GEneration</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.14886" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.14886" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">本文提出 PRESAGE（Predictive RErouting for Safe Action GEneration），一个免训练安全层，用于保护冻结的生成式运动策略（如扩散策略、VLA 模型）在人类共享工作空间中避免碰撞</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.14886.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.14886.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.14886.webp" alt="PRESAGE: Predictive RErouting for Safe Action GEneration 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">大阪大学 工程科学研究科（Graduate School of Engineering Science…</p>
+        <ul class="article-facts"><li>arXiv 2612.14886</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>大阪大学</strong> 工程科学研究科（<strong>Graduate School of Engineering Science, Osaka University</strong>）</li><li><strong>电气通信大学</strong> 信息与工程研究科（<strong>Graduate School of Informatics and Engineering, The University of Electro-Communications</strong>）</li><li><strong>Connected Robotics Inc.</strong>（东京农工大学小金井校区）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>本文提出 <strong>PRESAGE</strong>（Predictive RErouting for Safe Action GEneration），一个免训练安全层，用于保护冻结的生成式运动策略（如扩散策略、VLA 模型）在人类共享工作空间中避免碰撞</li><li>针对生成式策略在遇到未见过或移动障碍物时会引发分布外问题且缺乏碰撞避免机制的问题，提出通过单一控制屏障函数规范保护整个机械臂及携带物体</li><li>安全规范可在生成时间作为软引导、在执行时间作为 MPC 滤波器、或两者串联（混合模式）实施，实现整臂重路由而非仅末端执行器保护或制动</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>PRESAGE</strong> 免训练安全层，以预测控制时域上每个机械臂连杆的 CBF 条件将整臂重路由绕开移动障碍物；对于关节动作，滤波器在每个控制步将规划增量重锚定到实测关节构型，保持参照目标始终领先一步</li><li>构建了一个共享工作空间测试场景集，模拟人体手臂靠近机器人或挡在路径上，包含仿真感知及其失效案例，场景动作针对机械臂各连杆（pick-and-place 与螺母装配两个任务）</li><li>在 <strong>156 个 pick-and-place 回合</strong>中，整臂保护将碰撞率从末端执行器保护的 43.6% 降至 <strong>0.0%</strong>；滤波器将 Diffusion Policy 的安全成功率从 20.5% 提升至 <strong>61.5%</strong> 且无碰撞，超过所有基线（≤32.7%）</li><li>证明该方法<strong>生成器无关</strong>（兼容扩散策略、流匹配策略、VLA 模型）且<strong>本体无关</strong>（仅需机器人参数化描述），为冻结生成式策略在共享空间的部署提供了首个整臂主动重路由方案</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>将机器人和障碍物近似为<strong>胶囊体</strong>，胶囊间距离具有封闭形式解；每个机械臂连杆及被夹持物体均覆盖一个或多个胶囊体</li><li>为<strong>每对机器人胶囊-障碍物胶囊</strong>定义独立控制屏障函数（CBF），施加离散时间 CBF 条件，避免使用最小屏障带来的梯度不光滑问题</li><li><strong>预测性安全滤波器</strong>采用 MPC 框架，在预测时域（默认 8 步）每一步对每个连杆施加 CBF 条件，使用常数速度模型预测障碍物未来位姿，以二次规划求解并执行首个速度命令</li><li>滤波器从生成的每个运动计划构建参照轨迹：将动作转换为关节增量并<strong>从当前实测构型重新锚定</strong>，避免固定参照导致机器人减速的问题</li><li><strong>生成时间引导</strong>在采样过程中使用相同 CBF 规范塑造生成的运动计划；混合模式将引导与滤波器串联使用</li><li>提供动作接口将各类生成器输出转换为关节增量，并结合联合限位、速度限制和远距离对的宽相剔除</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的生成器：<strong>Diffusion Policy</strong>（扩散策略）、<strong>Flow Matching</strong> 策略、以及两个 <strong>VLA 模型</strong>检查点（冻结策略，无重训练）</li><li>操作任务：<strong>Pick-and-place</strong>（拾取放置）和<strong>螺母装配</strong>（nut assembly）</li><li>机器人平台：<strong>四种仿真机械臂</strong>以及<strong>一台真实机器人</strong>用于概念验证</li><li>障碍物模型：<strong>人体手臂模型</strong>（多连杆胶囊体）作为移动障碍物，包含模拟感知管道及真实感知</li><li>真实机器人部署中滤波器以 <strong>20 Hz</strong> 控制循环运行</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>隔离实验</strong>：在凸障碍物和第二机械臂场景中验证滤波器能够有效保护整臂并实现主动避让（无碰撞）</li><li><strong>任务内实验</strong>：滤波器使 Diffusion Policy 的安全成功率从 20.5% 提升至 <strong>61.5%</strong>（无碰撞），而所有基线均不超过 32.7%；对于所有评估的生成器，滤波器均优于单独使用引导</li><li><strong>碰撞率对比</strong>：在 156 个 pick-and-place 回合中，整臂保护的碰撞率为 <strong>0.0%</strong>，末端执行器保护为 <strong>43.6%</strong></li><li><strong>VLA 基准测试</strong>：在<strong>两个 VLA 检查点</strong>上，滤波器将冻结策略的碰撞率显著降低，无需重训练</li><li><strong>部署实验</strong>：仿真感知管道和真实机器人验证了方法的实用性和实时性；混合模式与单独滤波器相比未带来一致性的安全成功率提升</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.15069/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.14879/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DAGR-WAM: Delayed Action-Gradient Release for World Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

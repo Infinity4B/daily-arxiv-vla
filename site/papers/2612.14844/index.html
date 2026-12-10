@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PAD-WAM: Predict As Needed in World Action Model - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 PAD-WAM（Predict As Needed in World Action Model），解决世界-动作模型中动作生成与未来预测强耦合带来的高计算开销和预测误差问题。 核心目标是学习何时调用未来预测以及在不预测时如何直接生成动作，实现按需预测的高效、鲁棒机器人操控。 在共享 WAM 中引入可学习的 Gate 路由模块和直接控制分支，并通过强化学习联合优化路由决策与直接策略。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.14844">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">PAD-WAM: Predict As Needed in World Action Model</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.14844" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.14844" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 PAD-WAM（Predict As Needed in World Action Model），解决世界-动作模型中动作生成与未来预测强耦合带来的高计算开销和预测误差问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.14844.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.14844.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.14844.webp" alt="PAD-WAM: Predict As Needed in World Action Model 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">南京大学（Nanjing University）：Jun Sun、Hao Guo、Wanjun Cao…</p>
+        <ul class="article-facts"><li>arXiv 2612.14844</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>南京大学（Nanjing University）</strong>：Jun Sun、Hao Guo、Wanjun Cao、Jiaao Li、Juncheng Guo、Shangke Lyu</li><li><strong>香港大学（University of Hong Kong）</strong>：Yunfeng Wu</li><li><strong>西澳大学（University of Western Australia）</strong>：Ning Liu</li><li><strong>卡内基梅隆大学（Carnegie Mellon University）</strong>：Liang Dong</li><li><strong>上海交通大学（Shanghai Jiao Tong University）</strong>：Liwei Xu</li><li><strong>西湖大学（Westlake University）</strong>：Hongyin Zhang</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>PAD-WAM（Predict As Needed in World Action Model）</strong>，解决世界-动作模型中动作生成与未来预测强耦合带来的高计算开销和预测误差问题。</li><li>核心目标是学习<strong>何时调用未来预测</strong>以及<strong>在不预测时如何直接生成动作</strong>，实现按需预测的高效、鲁棒机器人操控。</li><li>在共享 WAM 中引入可学习的 <strong>Gate 路由模块</strong>和<strong>直接控制分支</strong>，并通过强化学习联合优化路由决策与直接策略。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>PAD</strong>：一种具备选择性预测能力的世界-动作模型，仅当必要时生成并整合未来信息，显著降低推理开销、加速动作生成。</li><li>引入基于 <strong>强化学习（RL）的预测选择机制</strong>，使模型能够识别关键状态并优先在信息量大的状态进行未来预测，提升泛化能力。</li><li>设计<strong>任务特定的预测率调控</strong>：从演示轨迹几何结构估计状态重要性，并通过价格控制器调节整体预测率，但不提供逐状态路由标签。</li><li>在 <strong>LIBERO、LIBERO-Plus 和真实机器人任务</strong>上验证有效性，取得优于持续预测基线 <strong>Fast-WAM-IDM</strong> 的性能和效率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>以 <strong>Fast-WAM-IDM</strong> 为骨干，冻结预训练权重 \(W_0\)；构建两条分支：<strong>预测分支</strong>（完整未来视频生成）和<strong>直接分支</strong>（仅当前帧 + LoRA 适配器）。</li><li><strong>Gate 路由模块</strong>读取当前帧 K/V 特征、指令文本嵌入、归一化本体感知和最近 \(H=4\) 个状态，在去噪前采样路由决策，避免先预测再判断的成本。</li><li>直接分支通过 <strong>视觉和动作 LoRA 适配器</strong>（\(\theta_{\mathrm{vis}}, \theta_{\mathrm{act}}\)）补偿缺失的未来上下文；预测分支保持冻结。</li><li>利用演示轨迹的 <strong>AWE/SAIL 几何分析</strong>估计任务重要片段，生成任务级预测率目标 \(\beta_j\)，并通过每任务的<strong>价格控制器</strong>在训练奖励中添加分支成本项。</li><li>使用<strong>在线策略滚动、GAE 优势估计和 PPO 风格目标</strong>联合训练 Gate 与直接策略；冻结的预测策略为直接状态提供在线动作蒸馏目标。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准数据集：<strong>LIBERO</strong>（4 个任务套件，分布内评测）和 <strong>LIBERO-Plus</strong>（7 种分布偏移：Camera、Robot、Language、Light、Background、Noise、Layout）。</li><li>真实世界任务：<strong>顺序管插入（sequential tube insertion）</strong>和<strong>抽屉操作（drawer manipulation）</strong>，涵盖三种视觉条件。</li><li>模型基础：冻结的 <strong>Fast-WAM-IDM</strong> 世界-动作模型，加入轻量 <strong>Gate</strong>、视觉/动作 <strong>LoRA 适配器</strong>及训练专用 <strong>critic</strong>（基于 \(\pi_{0.5}\) 图像-语言编码器）。</li><li>原文未明确列出参数量、GPU/TPU 数量与训练时长等具体资源细节。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>LIBERO</strong> 上，PAD 平均成功率达 <strong>98.2%</strong>，维持分布内高性能。</li><li>在 <strong>LIBERO-Plus</strong> 上，PAD 平均成功率为 <strong>73.7%</strong>，显著优于持续预测的 <strong>Fast-WAM-IDM（68.4%）</strong>和直接策略 <strong>Fast-WAM（49.1%）</strong>；七个偏移维度上较 Fast-WAM-IDM 均有提升。</li><li>效率：PAD 仅对 <strong>58.9%</strong> 的执行动作块调用预测，未编译基准下比 Fast-WAM-IDM 快 <strong>1.35 倍</strong>（不含视频解码）。</li><li>真实世界：两项长程精密操作任务平均成功率为 <strong>46.7%</strong>，比 Fast-WAM-IDM 高 <strong>32.3 个百分点</strong>（包括未见测试条件）。</li><li>消融实验验证了直接分支强化学习、任务特定速率目标及状态依赖路由的有效性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.14847/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">FairACT: Evaluating Demographic Fairness in Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.14717/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">FlashVLA: Wiener-Gated Asynchronous Event-VLA for High-Speed, Extreme Low-Light, and 3D Dynamic Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

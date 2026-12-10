@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Physical-Action Distillation: Learning VLA Policies from Heterogeneous Black-Box Teachers - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Physical-Action Distillation (PAD)，用于将专家机器人策略蒸馏回通用 VLA（视觉-语言-动作）模型 解决现有 on-policy 蒸馏方法要求白盒访问教师模型、且教师与学生必须共享动作表征（如归一化统计、速度场、动作分块）的问题 PAD 将教师视为黑盒，仅利用其输出的物理动作，从而支持异构教师（不同架构、不同动作分块、不同归一化）" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.14407">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">Physical-Action Distillation: Learning VLA Policies from Heterogeneous Black-Box Teachers</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.14407" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.14407" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Physical-Action Distillation (PAD)，用于将专家机器人策略蒸馏回通用 VLA（视觉-语言-动作）模型</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Physical-Action Distillation: Learning VLA Policies from Heterogeneous Black-Box Teachers</p>
+</div></figure>
+        <p class="article-unit">NVIDIA（所有作者均隶属 NVIDIA）</p>
+        <ul class="article-facts"><li>arXiv 2612.14407</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>NVIDIA</strong>（所有作者均隶属 NVIDIA）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Physical-Action Distillation (PAD)</strong>，用于将专家机器人策略蒸馏回通用 VLA（视觉-语言-动作）模型</li><li>解决现有 on-policy 蒸馏方法要求白盒访问教师模型、且教师与学生必须共享动作表征（如归一化统计、速度场、动作分块）的问题</li><li>PAD 将教师视为黑盒，仅利用其输出的物理动作，从而支持异构教师（不同架构、不同动作分块、不同归一化）</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>揭示 VLA 的动作归一化统计量构成内部输出的坐标系统，导致速度匹配在坐标不匹配时失效，且同一模型的不同公开 checkpoint 也可能不共享坐标</li><li>提出 <strong>PAD</strong>：以黑盒教师的物理动作作为标签，用学生自身统计量归一化后训练学生的原生 flow-matching 损失，消除对教师归一化、速度场和分块格式的依赖</li><li>引入混合教师-学生 rollout 与通用技能演示回放，在蒸馏目标技能的同时保留学生原有能力</li><li>在 <strong>LIBERO</strong> 和 <strong>LIBERO-Plus</strong> 上系统验证 PAD，覆盖五类公开教师，包括无速度场的 token 策略</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用 <strong>混合教师-学生 rollout</strong>：每个动作块以概率 β 执行教师动作，否则执行学生动作；无论谁执行，都只存储教师物理动作作为标签</li><li>标签用学生自己的归一化映射 A_S 编码后，直接用学生的条件流匹配损失训练，不涉及教师的归一化或速度场</li><li>仅需对齐教师与学生的动作块长度，不需要对齐内部表征</li><li>联合优化 PAD 损失与通用技能演示数据上的流匹配损失，防止灾难性遗忘</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong>（Spatial/Object/Goal/Long 四个套件）和 <strong>LIBERO-Plus</strong> 基准</li><li>学生模型：<strong>π₀.₅</strong>（vanilla 学生和开源 RLinf checkpoint）、教师模型：<strong>π₀.₅</strong>、<strong>π₀</strong>、<strong>GR00T N1.5</strong>、PPO 精调的 π₀.₅、<strong>OpenVLA-OFT</strong>（GRPO 精调，无速度场）</li><li>训练资源：单节点 <strong>8 块 H100 GPU</strong>，约 4 小时，约 6×10⁴ 次教师查询</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>LIBERO-Long</strong> 上，PAD 将 vanilla π₀.₅ 学生成功率从 0.2% 提升至 91.9%，接近教师 93.8%；速度蒸馏仅达 67.9%</li><li>在归一化不匹配场景下，PAD 仅下降至 87.9%，而速度蒸馏（含仿射适配器）降至 57.2%</li><li>PAD 将开源学生从 44.0% 提升至 90.4%，在 LIBERO-Plus 上从 12.7% 提升至 56.4%</li><li>使用 GR00T、π₀、OpenVLA-OFT 等异构教师时，PAD 均能恢复教师 84%–98% 的成功率，且保持通用技能不下降</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.14443/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Dynamics-Supervised Continuous Action Learning</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.14388/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RoboMemo: Semantic-Guided Online Memory for Long-Horizon Vision-Language-Action Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

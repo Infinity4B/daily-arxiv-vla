@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bind-and-Reconstruct Post-Training for VLA In-Context Learning - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究视觉-语言-动作（VLA）策略在新任务上的快速适应问题，避免对每个新任务重复微调带来的计算开销和执行延迟 提出通过上下文学习（In-Context Learning, ICL）利用任务相关演示作为上下文，使 VLA 策略在测试时无需更新参数即可适应新任务 指出现有 VLA ICL 后训练方法仅简单前置演示并监督查询动作，导致演示中多模态信息（观察、指令、动作）未被充分利用，尤其忽视观察和指令而过度依赖动作标签" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.14355">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">Bind-and-Reconstruct Post-Training for VLA In-Context Learning</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.14355" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.14355" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究视觉-语言-动作（VLA）策略在新任务上的快速适应问题，避免对每个新任务重复微调带来的计算开销和执行延迟</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">Bind-and-Reconstruct Post-Training for VLA In-Context Learning</p>
+</div></figure>
+        <p class="article-unit">首尔国立大学（Seoul National University）：Taewook Kang、Minj…</p>
+        <ul class="article-facts"><li>arXiv 2612.14355</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>首尔国立大学（Seoul National University）</strong>：Taewook Kang、Minjae Lee、Jonghyun Choi（通讯作者，隶属于 ECE、IPAI 和 ASRI）</li><li><strong>佐治亚理工学院（Georgia Institute of Technology）</strong>：Minjae Lee（工作在首尔国立大学期间完成）</li><li>论文作者还包括脚注说明：Jonghyun Choi 为通讯作者</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>视觉-语言-动作（VLA）策略</strong>在新任务上的快速适应问题，避免对每个新任务重复微调带来的计算开销和执行延迟</li><li>提出通过<strong>上下文学习（In-Context Learning, ICL）</strong>利用任务相关演示作为上下文，使 VLA 策略在测试时无需更新参数即可适应新任务</li><li>指出现有 VLA ICL 后训练方法仅简单前置演示并监督查询动作，导致<strong>演示中多模态信息（观察、指令、动作）未被充分利用</strong>，尤其忽视观察和指令而过度依赖动作标签</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>BRIDGE</strong>（<strong>B</strong>inding and <strong>R</strong>econstruction for <strong>I</strong>n-context <strong>D</strong>emonstration-<strong>G</strong>uided <strong>E</strong>xecution）后训练配方，包含 <strong>DemoBind</strong> 和 <strong>DARE</strong> 两个互补组件</li><li><strong>DemoBind</strong> 通过专用交叉注意力路径将每个演示的动作 token 绑定到其自身的观察和指令 token，显式建模演示内部的<strong>输入-动作映射</strong></li><li><strong>DARE</strong>（<strong>D</strong>emonstration <strong>A</strong>ction <strong>RE</strong>construction）引入辅助动作重建损失，训练演示前缀特征吸收任务信息并传递给查询动作预测，同时共享动作头以强化迁移</li><li>在多个 VLA 骨干（<strong>GR00T N1.7</strong> 和 <strong>π0.5</strong>）及仿真与真实机器人基准上验证，显著优于现有 VLA ICL 方法（如 RICL、ReCAP、RA-VLA 等）</li><li>通过演示损坏、检索相似性、注意力分析等实验，证明 BRIDGE 有效利用观察、指令和动作三种模态，而基线主要依赖动作</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>整体架构</strong>：在预训练 VLA 骨干上添加 LoRA 适配器和从头训练的动作投影器，将演示动作 chunk 映射到骨干嵌入空间</li><li><strong>DemoBind</strong>：在每层语言层引入独立的交叉注意力模块，以演示动作 token 为查询（Q），以该演示自身的观察和指令 token 为键值（K/V），并使用零初始化门控残差更新动作表示；梯度在输入和重用骨干权重处截断，避免干扰</li><li><strong>DARE</strong>：先对所有 token 应用全上下文注意力，然后对每个演示，使用位于其动作 token 之前的特征（<strong>排除动作 token 本身</strong>）通过<strong>共享动作头</strong>重建该演示的动作；重建损失与查询动作预测损失加权联合优化</li><li><strong>训练目标</strong>：总损失 = 查询动作损失 + λ/N ×（各演示重建损失之和），其中 λ 为加权系数，N 为演示数量；所有重建和查询预测共享同一次骨干前向传播和动作头</li><li><strong>推理阶段</strong>：仅预测查询动作，无需重建；演示检索采用预训练视觉编码器（如 DINOv2）基于图像特征欧氏距离选择最近邻演示</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真基准</strong>：<strong>LIBERO</strong>（单臂 Franka Panda，四个留出 suite：Spatial、Object、Goal、Long）；<strong>RoboTwin 2.0</strong>（双臂 AgileX ALOHA，七个留出任务分两类）</li><li><strong>真实机器人</strong>：<strong>UR10e</strong> 配备 Robotiq 2F-85 夹爪，四个后训练任务和三个留出任务（PnPLemon、StackCube、PressStapler）</li><li><strong>模型骨干</strong>：<strong>GR00T N1.7</strong>（主要）和 <strong>π0.5</strong>（验证跨骨干适用性）；论文未提供具体参数量，仅说明使用预训练检查点</li><li><strong>训练细节</strong>：后训练 5,000 步（SFT 为 25,000 步以匹配输入 token 预算），批量大小 128，使用默认学习率；LoRA rank 8，α 分别 16 和 8；损失系数 λ=4.0；每个任务上下文使用 4 个演示样本（N=4）</li><li><strong>训练资源</strong>：论文未明确列出 GPU/TPU 类型或数量，仅提及使用标准的深度学习训练流程</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：仿真任务使用<strong>成功率（%）</strong>（每任务 50 rollouts，三个种子平均）；真实机器人使用<strong>部分评分成功率（%）</strong>（每任务 24 rollouts）</li><li><strong>LIBERO 结果（GR00T N1.7）</strong>：BRIDGE 平均成功率 <strong>61.5%</strong>，显著超过最强基线 RICL（40.1%），提升 <strong>21.4 个百分点</strong>；四个 suite 上均取得最佳</li><li><strong>RoboTwin 2.0 结果</strong>：BRIDGE 平均成功率 <strong>30.0%</strong>，超过最强基线 RICL（23.3%），提升 <strong>6.7 个百分点</strong>；在 MoveObj 和 Manipulate 类别均领先</li><li><strong>跨骨干（π0.5）</strong>：BRIDGE 平均成功率 <strong>35.0%</strong>，超过最强基线 ReCAP（31.4%），提升 <strong>3.6 个百分点</strong>，验证方法通用性</li><li><strong>真实机器人结果</strong>：BRIDGE 平均成功评分 <strong>63.2%</strong>，超过最强基线 RICL（45.5%），提升 <strong>17.7 个百分点</strong>；在 PressStapler 等未见行为任务上表现最佳</li><li><strong>演示利用率分析</strong>：损坏演示观察或指令时，BRIDGE 性能下降明显（观察黑屏 -30.1%，指令随机 -20.7%），而 RICL 和 ReCAP 几乎不受影响，证明 BRIDGE 真正利用多模态信息；替换演示动作为不同任务动作导致所有方法失败（-98% 以上），说明动作标签仍为核心线索</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.14378/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Dataset as Policy: Generalizing Dexterity through Agentic Composition</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.14342/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RayWrist: Geometry-Guided Wrist-Token Completion for Frozen Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

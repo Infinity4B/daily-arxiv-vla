@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SpatialRT: Over 200x Acceleration for Photorealistic Embodied Simulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 SpatialRT，一个独立的纯 CUDA 渲染引擎，通过将物理仿真与视觉渲染完全解耦，打破现有仿真器的视觉并发瓶颈，实现在单个 GPU 上同时运行 65,535 个真实感环境，吞吐量高达 1.01M FPS，相较现有仿真器加速 208×–2,466×。 配套构建 SpatialWorld，一个城市级、室内外贯通的交互式环境，包含 17,288 个可进入的两层室内空间、50,202 扇自动门以及 207 万+ 可抓取物体，支持多种机器人实体和任务。 论文目标是为具身智能的在线训练提供大规模、高保真、高并发的仿真平台，实现从仿真到真实引擎（Unreal Engine 5.8.2）的零样本策略迁移。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.14607">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">SpatialRT: Over 200x Acceleration for Photorealistic Embodied Simulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.14607" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.14607" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 SpatialRT，一个独立的纯 CUDA 渲染引擎，通过将物理仿真与视觉渲染完全解耦，打破现有仿真器的视觉并发瓶颈，实现在单个 GPU 上同时运行 65,535 个真实感环境，吞吐量高达 1.01M FPS，相较现有仿真器加速 208×–2,466×。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.14607.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.14607.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.14607.webp" alt="SpatialRT: Over 200x Acceleration for Photorealistic Embodied Simulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">上海人工智能实验室（Shanghai Artificial Intelligence Laborato…</p>
+        <ul class="article-facts"><li>arXiv 2612.14607</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>上海人工智能实验室（Shanghai Artificial Intelligence Laboratory）</strong></li><li><strong>西北工业大学（Northwestern Polytechnical University）</strong></li><li>通讯作者：Bin Zhao（binzhao111@gmail.com），Xukun Qin（qinxukun@pjlab.org.cn）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>SpatialRT</strong>，一个独立的纯 CUDA 渲染引擎，通过将物理仿真与视觉渲染完全解耦，打破现有仿真器的视觉并发瓶颈，实现在单个 GPU 上同时运行 <strong>65,535</strong> 个真实感环境，吞吐量高达 <strong>1.01M FPS</strong>，相较现有仿真器加速 <strong>208×–2,466×</strong>。</li><li>配套构建 <strong>SpatialWorld</strong>，一个城市级、室内外贯通的交互式环境，包含 17,288 个可进入的两层室内空间、50,202 扇自动门以及 207 万+ 可抓取物体，支持多种机器人实体和任务。</li><li>论文目标是为具身智能的在线训练提供大规模、高保真、高并发的仿真平台，实现从仿真到真实引擎（Unreal Engine 5.8.2）的零样本策略迁移。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>物理解耦的纯 CUDA 渲染引擎</strong>：SpatialRT 将观测渲染从物理引擎和图形管线中分离，使用四内核纯 CUDA 算子，以两行代码接入现有仿真器，实现单 GPU 65,535 个并行环境（较先前峰值高 64 倍）和 1.01M FPS 吞吐。</li><li><strong>SpatialWorld 统一城市场景</strong>：构建并开源城市级室内外交互环境，整合 17,288 个双层室内、50,202 扇自动门、207 万+ 可抓取物体，支持五种机器人实体（轮式、四足、人形、机械臂、四旋翼），并提供零泄漏的 SpatialWorld-Bench 任务套件。</li><li><strong>超越 200 倍的仿真与在线学习加速</strong>：在单 GPU 和 48×A800 集群上分别实现 208×–2,466× 和 342×–1,427× 的仿真加速，在线强化学习和交互式模仿学习端到端提速 41.3×–140.9×，并支持 6B 世界-动作模型在 80 GiB GPU 上共置训练。</li><li><strong>零样本迁移至原生 UE 5.8.2</strong>：在 SpatialRT 中训练的抓取、足式移动、视觉语言导航和空中飞行策略无需任何视觉适应或奖励调整，即可直接部署到实时 Unreal Engine 5.8.2，验证了视觉、几何与物理一致性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>离线场景烘焙</strong>：在训练前，将任意 3D 场景（UE5、USD、MuJoCo、扫描数据等）在 2–6 秒内编译为共享只读 GPU 场景缓存，包含 360° 全景 RGB-D 探针和欧几里得有符号距离场（ESDF），场景显存占用为常数级 O(1)。</li><li><strong>纯 CUDA 寄存器融合</strong>：运行时通过四个融合 CUDA 内核，将静态全局光照视图与动态角色（机器人、物体、代理）视图按精确度量深度进行逐像素融合，实现精确 3D 遮挡，无需图形 API。</li><li><strong>动态渲染与物理解耦</strong>：物理引擎（GPU-PhysX、MuJoCo、UE5 Chaos 等）独立输出姿态张量，渲染引擎直接在 GPU 内存中合成观测，完全去除中间帧缓冲和图形上下文。</li><li><strong>两行代码接入与零样本部署</strong>：提供 Python 适配器，自动提取动态网格，将渲染结果直接写入仿真器观测缓冲；训练后的策略可直接在原生 UE 5.8.2 中运行，验证视觉与物理一致性。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>场景数据集</strong>：SpatialWorld（自建城市级环境）、<strong>Matterport3D</strong>（72 栋建筑）、<strong>InternScenes</strong>、<strong>OpenFlyV2</strong>（7 个城市区域）、3D 摩天大楼峡谷场景。</li><li><strong>基准套件</strong>：SpatialWorld-Bench（3,600 个双语任务，涵盖室内导航、连续移动操作、街道导航、3D 空中导航、空地多智能体搜索）。</li><li><strong>模型规模</strong>：用于验证的 <strong>1.10B OpenFlyV2 AeroBrain-1B</strong> VLA 模型、<strong>6B 世界-动作模型</strong>（WAM）。</li><li><strong>训练资源</strong>：单卡 <strong>RTX 4090</strong>、<strong>A800</strong>；多卡 <strong>8×A800</strong> 单节点、<strong>48×A800</strong> 集群、<strong>80 GiB</strong> 头部 GPU；支持在无图形硬件的计算集群上运行。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>视觉与几何一致性</strong>：与原生 UE 5.8.2 Vulkan 对比，SpatialRT 在门口 PSNR 达 <strong>38.23 dB</strong>（SSIM 0.9682），空中深度 MAE 0.357 m，碰撞一致性室内 <strong>99.69%</strong>、空中 <strong>99.77%</strong>，抓取轨迹偏差仅 <strong>2.90 mm</strong>，支持零样本迁移。</li><li><strong>单 GPU 性能</strong>：在 RTX 4090 上，SpatialRT 实现 <strong>65,535</strong> 个并发环境（静态场景）和 <strong>1.01M FPS</strong>；在 A800 上实现 65,535 环境、543.8K FPS；较 UE 5.8.2、MuJoCo、Isaac Sim 等加速 <strong>208×–2,466×</strong>。</li><li><strong>集群与在线学习加速</strong>：在 48×A800 集群上，SpatialRT 达到 <strong>893K FPS</strong>（378× 加速）；1.1B OpenFlyV2 模型 rollout 达 <strong>501.6K FPS</strong>（397.7× 加速）；端到端在线 RL 和 DAgger 提速 <strong>41.3×–140.9×</strong>；6B WAM 共置训练提速 <strong>5.6×</strong>（渲染）、<strong>3.29×</strong>（耦合训练）。</li><li><strong>任务成功率</strong>：抓取成功率 <strong>75.0%</strong>，城市到大厅足式移动 <strong>75.0%</strong>（2.8 分钟训练），R2R-CE 导航 <strong>69.7 分钟</strong>完成全部 72 栋建筑（11/11 未见房屋泛化），OpenFlyV2 后训练成功率 <strong>80.0%</strong>、零碰撞，3D 峡谷飞行成功率 <strong>93.8%</strong>，所有策略均零样本部署到原生 UE 5.8.2。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.14646/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">RoboEscape: A Physical Escape-Room Benchmark for Diagnosing Dual-System VLAs</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.14599/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">GeoAct: Explicit Geometric Action Decoding for Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

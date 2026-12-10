@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dynamics-Supervised Continuous Action Learning - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Dynamics-Supervised Continuous Action Learning (DSAL)，一种将连续时间归纳偏置置于监督层面的机器人动作学习新范式 针对机器人模仿学习通常监督离散动作样本而物理执行是连续动力学过程这一根本问题，现有连续动作学习方法在表示层或生成层引入连续性，分别带来表达力受限或时序积分延迟与误差累积 本文主张以连续动力学演化作为更本质的学习对象，通过常微分方程解析解提供任意查询时刻的无积分误差监督，使策略能够并行生成动作片段" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.14443">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">Dynamics-Supervised Continuous Action Learning</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.14443" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.14443" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Dynamics-Supervised Continuous Action Learning (DSAL)，一种将连续时间归纳偏置置于监督层面的机器人动作学习新范式</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.14443.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.14443.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.14443.webp" alt="Dynamics-Supervised Continuous Action Learning 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">中国科学技术大学</p>
+        <ul class="article-facts"><li>arXiv 2612.14443</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>中国科学技术大学</strong></li><li><strong>上海人工智能实验室</strong></li><li><strong>上海交通大学</strong></li><li><strong>香港科技大学（广州）</strong></li><li><strong>浙江大学</strong></li><li><strong>香港中文大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Dynamics-Supervised Continuous Action Learning (DSAL)</strong>，一种将连续时间归纳偏置置于监督层面的机器人动作学习新范式</li><li>针对机器人模仿学习通常监督离散动作样本而物理执行是连续动力学过程这一根本问题，现有连续动作学习方法在表示层或生成层引入连续性，分别带来表达力受限或时序积分延迟与误差累积</li><li>本文主张以连续动力学演化作为更本质的学习对象，通过常微分方程解析解提供任意查询时刻的无积分误差监督，使策略能够并行生成动作片段</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>监督层连续动作学习</strong>：首次将连续时间归纳偏置置于监督层面，提出连续动力学演化是比离散样本更本质的学习对象，超越表示层与生成层范式</li><li><strong>解析动力学监督</strong>：利用 ODE 的闭式解析解直接构造无积分误差的训练监督目标，消除基函数约束与时序积分瓶颈，支持并行动作块生成</li><li><strong>跨架构与真机验证</strong>：在视觉运动策略、VLA 模型、世界动作模型三类架构上系统验证，在模拟与真实机器人上同时提升成功率、泛化性、效率、速度与平滑度，并机制性证明网络学到连续动力学</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>将动作的连续时间演化建模为常微分方程：<strong>da(t)/dt = \dot{\gamma}(t) + k(γ(t) − a(t))</strong>，其中 γ(t) 为示范连续动作曲线，k 为偏差指数衰减率</li><li>利用方程线性特性推导<strong>闭式解析解</strong>：<strong>a(t) = γ(t) + e^{−k(t−s)}[a_s − γ(s)]</strong>，可直接计算任意未来时刻的动作值，无需中间步骤递归积分</li><li>训练时对初始动作施加扰动 δ，构造解析监督目标 **a*(τ) = γ(s+τ) + e^{−kτ}δ**，在窗口内随机采样 Q 个查询时刻，使用加权 MSE 损失函数训练网络学习连续解映射</li><li>推理时给定当前观测条件与初始动作，将所有未来查询时刻打包成批次，通过<strong>并行前向传播</strong>一次性生成完整动作块，避免自回归解码或数值积分的时序串行瓶颈</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真基准</strong>：<strong>LIBERO</strong>（四个任务套件，共 40 个任务）用于分布内评估；<strong>LIBERO-Plus</strong>（1,200 个扰动实例，涵盖 6 类非语言扰动，扩展评测涵盖 7 类）用于分布偏移泛化评估</li><li><strong>模型架构</strong>：视觉运动策略（visuomotor policy）、大规模预训练 VLA 模型 <strong>π_{0.5}</strong>、世界动作模型 <strong>ImageWAM</strong>（含 FLUX.2 与 InternData-A1 初始化配置）；动作模块参数效率实验中压缩至最低 <strong>1.5M 参数</strong></li><li><strong>训练资源</strong>：仿真训练与推理使用 <strong>NVIDIA A800 GPU</strong>，延迟测量统一 batch size 1；真机推理使用 <strong>RTX 4090</strong> 服务器端规划</li><li><strong>真机平台</strong>：<strong>AgileX PiPER</strong> 双臂机器人，执行 <strong>4 个代表性操作任务</strong>（Place Cup, Lift Pot, Handover Microphone, Organize Table），共评估 <strong>820 个回合</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>主要指标</strong>：任务成功率、分布偏移下平均成功率、训练计算成本、动作头与全策略推理延迟、末端执行器 RMS jerk（平滑度）、数据与参数效率</li><li><strong>视觉运动策略核心结果</strong>：DSAL 在标准 LIBERO 上取得 <strong>94.08%</strong> 成功率（8 种方法中最高）；在 LIBERO-Plus 上达到 <strong>61.44%</strong>，超过显式 ODE 基线 <strong>42.44%</strong> 达 <strong>19.00 个百分点</strong>；训练成本降低 <strong>48.6%</strong></li><li><strong>计算与平滑度</strong>：动作头推理较显式 ODE 加速 <strong>12.56 倍</strong>，全策略加速 <strong>3.68 倍</strong>；末端 RMS jerk 为 <strong>5.615 m/s³</strong>，为所有对比策略中最低</li><li><strong>大规模预训练模型</strong>：VLA（π_{0.5}）在 LIBERO-Plus 上达到 <strong>80.78%</strong>，优于预训练基线 <strong>77.04%</strong>；动作头推理加速 <strong>9.17 倍</strong>；WAM（ImageWAM）在 LIBERO-Plus 上达到 <strong>85.96%</strong>，超过基线 <strong>81.52%</strong>，动作头加速 <strong>8.93 倍</strong></li><li><strong>真机实验结果</strong>：视觉运动策略平均成功率 <strong>53.8%</strong> 对比基线 33.8%（+20.00 pp），推理加速 <strong>5.64 倍</strong>，RMS jerk 从 13.54 降至 <strong>7.81 m/s³</strong>；VLA 平均成功率 <strong>76.3%</strong>；WAM 平均成功率 <strong>75.0%</strong>（+17.50 pp），Organize Table 长程任务完成率从 15.0% 提升至 <strong>45.0%</strong></li><li><strong>机制分析</strong>：在 20 mm 3D 初始偏移下，DSAL 在整个 50–400 ms 窗口内保持 <strong>0.48 mm</strong> 的 3D RMSE（初始偏移的 2.4%），而显式 ODE 基线为 2.23 mm（约高 4.6 倍），证明策略精确学到了解析连续的动力学规律</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.14455/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">EXSM: A Compiled Physical Self-Model Framework for Embodied Foundation Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.14407/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Physical-Action Distillation: Learning VLA Policies from Heterogeneous Black-Box Teachers</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

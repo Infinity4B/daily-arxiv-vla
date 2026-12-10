@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RoboMemo: Semantic-Guided Online Memory for Long-Horizon Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 RoboMemo，一个面向长时程视觉-语言-动作（VLA）策略的语义引导在线记忆框架 解决长时程操作中的非马尔可夫问题：当前观测不足以支持决策，需要保留和利用过去的关键任务信息 核心围绕两个耦合挑战：何时更新记忆（记忆维护）与如何将记忆转化为可执行上下文（记忆利用）" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.14388">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">RoboMemo: Semantic-Guided Online Memory for Long-Horizon Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.14388" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.14388" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 RoboMemo，一个面向长时程视觉-语言-动作（VLA）策略的语义引导在线记忆框架</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">RoboMemo: Semantic-Guided Online Memory for Long-Horizon Vision-Language-Action Policies</p>
+</div></figure>
+        <p class="article-unit">新加坡南洋理工大学 S-Lab：Shulin Tian、Yukang Cao、Ziwei Liu</p>
+        <ul class="article-facts"><li>arXiv 2612.14388</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>新加坡南洋理工大学 S-Lab</strong>：Shulin Tian、Yukang Cao、Ziwei Liu</li><li><strong>微软亚洲研究院</strong>：Shoukang Hu、Heecheol Kim、Seongheon Park、Namiko Saito、Yasuyuki Matsushita</li><li><strong>威斯康星大学麦迪逊分校</strong>：Seongheon Park</li><li><strong>独立研究者</strong>：Hongyuan Zhu</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>RoboMemo</strong>，一个面向长时程视觉-语言-动作（VLA）策略的语义引导在线记忆框架</li><li>解决长时程操作中的非马尔可夫问题：当前观测不足以支持决策，需要保留和利用过去的关键任务信息</li><li>核心围绕两个耦合挑战：<strong>何时更新记忆</strong>（记忆维护）与<strong>如何将记忆转化为可执行上下文</strong>（记忆利用）</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出轻量 <strong>Status Head</strong>，从规划动作块和近期执行上下文预测任务相关转变的跨度与终点，实现精准的写时机调度</li><li>设计执行控制器将预测转化为<strong>证据窗口</strong>，并由冻结多模态 writer 依据证据更新显式语义记忆（新增、修改、删除）</li><li>将 <strong>System-1 策略持续执行</strong>与 <strong>System-2 语义记忆按需更新</strong>解耦，仅在预测到任务状态转变时调用 writer</li><li>通过记忆+视觉证据联合推理生成<strong>短程子目标</strong>和<strong>任务相关关键帧</strong>，条件化 VLA 策略执行</li><li>在多个基准上取得领先结果：RoboMME 达 <strong>60.13%</strong> 平均成功率，并给出理论分析证明其高效性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>整体采用 <strong>Predict–Collect–Write–Read</strong> 循环</li><li><strong>Predict</strong>：Status Head 读取动作专家的隐特征，预测当前动作块是否跨越任务相关转变（span 概率）及该转变是否在本块内结束（final-span 概率）</li><li><strong>Collect</strong>：执行控制器根据预测概率阈值开启、追加和关闭证据窗口，收集连续观测</li><li><strong>Write</strong>：冻结 VLM 根据任务指令、当前记忆库和视觉证据更新记忆，并生成下一阶段子目标与关键帧</li><li><strong>Read</strong>：将子目标附加到语言指令，将关键帧作为视觉上下文输入 VLA 策略，生成动作块</li><li>训练目标为动作损失 + span 损失 + final-span 损失，只优化动作策略和 Status Head，保持多模态 writer 冻结</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboMME</strong>：16 个长时程操作任务，涵盖计数、物体永久性、参考、流程模仿，使用 <strong>1,600 条演示</strong></li><li><strong>RMBench</strong> 和 <strong>RoboMemArena</strong>：额外的记忆相关基准</li><li><strong>真实机器人</strong>：4 个任务</li><li>动作策略基于 <strong>π0.5</strong>（flow-matching VLA），Status Head 为轻量附加模块</li><li>多模态 writer 使用商用 VLM：<strong>GPT-6 Astra</strong>、<strong>Gemini 3.7 Flash</strong>、<strong>Gemini 3 Flash</strong></li><li>论文未明确披露具体 GPU/TPU 训练硬件资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：RoboMME 模拟环境、RMBench、RoboMemArena、真实机器人任务</li><li>主要评估指标：任务成功率（%）、宏平均成功率</li><li>RoboMME：<strong>60.13%</strong> 平均成功率，优于最强基线 <strong>56.83%</strong>，在 9/16 个任务上取得最高分</li><li>RMBench：<strong>76.2%</strong> 成功率，显著高于 Mem-0 的 42.0%</li><li>RoboMemArena：<strong>43.5%</strong> 任务成功率，高于 PrediMem 的 38.5%</li><li>真实机器人：<strong>42.5%</strong> 平均成功率，对比 π0.5+帧历史 35.0%、π0.5 15.0%</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.14407/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Physical-Action Distillation: Learning VLA Policies from Heterogeneous Black-Box Teachers</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.14378/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Dataset as Policy: Generalizing Dexterity through Agentic Composition</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

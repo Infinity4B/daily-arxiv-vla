@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ViewLA: Recovering Frozen VLA Performance through Active Camera Control - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对 Vision-Language-Action (VLA) 策略在相机朝向或焦距变化时性能显著下降的问题，提出 ViewLA 框架 ViewLA 通过主动控制外部相机，将观测对齐到训练相机几何（pan、tilt、zoom），同时保持 VLA 策略 冻结，无需额外微调策略 目标是恢复冻结 VLA 策略在新相机条件下的任务成功率，包括处理初始视野中缺失夹爪或目标物体的情形" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.14488">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">ViewLA: Recovering Frozen VLA Performance through Active Camera Control</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.14488" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.14488" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对 Vision-Language-Action (VLA) 策略在相机朝向或焦距变化时性能显著下降的问题，提出 ViewLA 框架</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.14488.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.14488.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.14488.webp" alt="ViewLA: Recovering Frozen VLA Performance through Active Camera Control 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者来自 Seoul National University、Hongik University…</p>
+        <ul class="article-facts"><li>arXiv 2612.14488</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者来自 <strong>Seoul National University</strong>、<strong>Hongik University</strong> 和 <strong>Carnegie Mellon University</strong></li><li>作者包括 Woojin Jang、Seojin Ji、Junseo Park、Seungchan Kim、Hyung-Sin Kim，其中部分作者为共同第一作者/通讯作者</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对 <strong>Vision-Language-Action (VLA)</strong> 策略在相机朝向或焦距变化时性能显著下降的问题，提出 <strong>ViewLA</strong> 框架</li><li>ViewLA 通过主动控制外部相机，将观测对齐到训练相机几何（pan、tilt、zoom），同时保持 VLA 策略 <strong>冻结</strong>，无需额外微调策略</li><li>目标是恢复冻结 VLA 策略在新相机条件下的任务成功率，包括处理初始视野中缺失夹爪或目标物体的情形</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>ViewLA</strong>：利用冻结 VLA 的视觉特征和机器人本体感知，通过轻量预测模块估计图像关键点位置和焦距校正因子，实现相机对齐</li><li>设计两阶段相机控制策略：<strong>PreAlign</strong>（操作前初始对齐）和 <strong>ChunkAlign</strong>（执行过程中动作块之间的残差校正）</li><li>在多个 VLA 策略和 LIBERO 套件上验证鲁棒性：ViewLA 在组合相机扰动下取得最高平均成功率，且增益随扰动强度增加而增大</li><li>展示 ViewLA 在初始可见性损失（夹爪或目标物体不在视野内）场景下优于视图合成方法（如 AnyCamVLA），因为 ViewLA 通过物理重新捕获缺失内容，而非推断</li><li>无需测试时相机参数（与 AnyCamVLA 等基线相比），仅使用训练相机内参和当前观测</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>总体思路</strong>：假设训练相机参数已知且相机中心固定，利用机器人自身作为几何参考，通过预测模块从冻结 VLA 特征中解码关键点和焦距比例，并结合前向运动学获得 3D 关键点位置</li><li><strong>关键点解码与评分</strong>：为每个末端执行器关键点（如手指安装点、腕部原点、抓取点）设计独立线性头，从 VLA 最终隐藏状态中预测图像坐标；使用 sigmoid 将关键点 logit 映射为帧内包含评分，用于筛选和加权对应关系</li><li><strong>尺度估计</strong>：对 VLA 特征进行平均池化，通过 MLP 预测焦距修正因子的对数，指数化后得到正缩放因子，用于初始化缩放</li><li><strong>几何相机控制</strong>：通过最小化加权重投影误差（soft L1 损失）估计 pan 和 tilt 偏移，使用当前机器人状态和训练相机内参计算参考投影；接受估计需满足至少 2 个有效关键点且重投影 RMS 低于阈值</li><li><strong>PreAlign 与 ChunkAlign</strong>：PreAlign 在机器人暂停时迭代校正相机（最多 N=3 次重捕获）；ChunkAlign 在动作块之间利用已有特征更新相机命令，直至收敛（重投影 RMS 低于更严格阈值且残差小于保持阈值），之后相机保持固定</li><li><strong>训练</strong>：仅训练关键点头和尺度头，VLA 策略完全冻结；关键点标签由机器人状态和真值相机几何生成，损失包括空间交叉熵、加权二值交叉熵和 SmoothL1 损失</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong> 四个任务套件：<strong>LIBERO-Spatial</strong>、<strong>LIBERO-Object</strong>、<strong>LIBERO-Goal</strong>、<strong>LIBERO-Long</strong>，每个套件包含 10 个任务</li><li>在三个冻结 VLA 策略上评估：<strong>OpenVLA-OFT</strong>（套件特定检查点）、<strong>π0.5</strong> 和 <strong>X-VLA</strong>（各策略跨套件使用单一检查点）</li><li>训练数据通过收集干净 rollout 并捕获参考视图和随机扰动视图生成，扰动范围：pan/tilt ±20°，焦距倍数 [0.67, 2.0]</li><li>推理在 <strong>NVIDIA RTX A6000 GPU</strong> 上进行；模型参数量未在论文中明确给出，但 ViewLA 仅为轻量预测模块（策略本身冻结）</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：在 LIBERO 四个套件上，对每个策略和相机条件使用相同的 50 个规范初始状态，扰动分 S/M/L 三级（pan/tilt 5°/10°/20° 与焦距缩放 1.10×/1.25×/1.50× 组合）</li><li><strong>主要指标</strong>：任务成功率（%）</li><li><strong>关键结果</strong>：</li></ul>
+<p> - ViewLA 在组合相机扰动下取得每个策略的最高平均成功率：<strong>OpenVLA-OFT 95.3%</strong>、<strong>π0.5 96.2%</strong>、<strong>X-VLA 92.6%</strong>；无校正时分别为 70.4%、88.1%、21.7%</p>
+<p> - 在最大扰动级别（L）下，ViewLA 对 X-VLA 的成功率提升至 <strong>91.2%</strong>，而 AnyCamVLA（使用真值测试相机参数）为 53.8%</p>
+<p> - 在初始可见性损失实验中（LIBERO-Object，夹爪和目标物体均不在视野内），ViewLA 使 X-VLA 达到 <strong>92.0%</strong> 成功率，AnyCamVLA 为 35.8%，Homography 仅为 3.8%（GT）或 10.6%（估计）</p>
+<p> - ViewLA 的优势随扰动强度增大而增加：平均增益从 S 到 L 分别提升 OpenVLA-OFT 从 0.4 到 6.5 pp，π0.5 从 0.3 到 3.0 pp，X-VLA 从 7.8 到 37.4 pp</p>
+<p> - 定性结果与收敛分析显示 PreAlign 和 ChunkAlign 能逐步减少关键点对齐误差并保持稳定</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.14495/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Hybrid Episodic-Recurrent Memory-Augmented Vision-Language-Action Models for Long-Horizon Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.14455/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">EXSM: A Compiled Physical Self-Model Framework for Embodied Foundation Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

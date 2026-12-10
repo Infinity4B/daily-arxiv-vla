@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Efficient Real-World RL Post-Training in OOD Environments - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究真实世界强化学习（RL）后训练在分布外（OOD）目标环境中的高效适应问题 针对接触丰富任务（如盘子装载、插座插入）中，监督微调（SFT）后的预训练视觉-语言-动作（VLA）策略在环境变化后成功率急剧下降的难题 提出无需在OOD目标环境中收集任何额外演示或人工干预的解决方案，仅重用SFT阶段已有的演示数据" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.15351">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-09">2026-12-09</time></p>
+        <h1 class="article-title">Efficient Real-World RL Post-Training in OOD Environments</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.15351" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.15351" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究真实世界强化学习（RL）后训练在分布外（OOD）目标环境中的高效适应问题</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.15351.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.15351.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.15351.webp" alt="Efficient Real-World RL Post-Training in OOD Environments 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">密歇根大学安娜堡分校（University of Michigan, Ann Arbor）</p>
+        <ul class="article-facts"><li>arXiv 2612.15351</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>密歇根大学安娜堡分校</strong>（University of Michigan, Ann Arbor）</li><li><strong>三星美国研究院</strong>（Samsung Research America）</li><li>第一作者：Fan Yang、Ziqian Wang（共同一作）</li><li>通讯作者：Dmitry Berenson（密歇根大学、三星美国研究院）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究<strong>真实世界强化学习（RL）后训练</strong>在<strong>分布外（OOD）目标环境</strong>中的高效适应问题</li><li>针对接触丰富任务（如盘子装载、插座插入）中，监督微调（SFT）后的预训练视觉-语言-动作（VLA）策略在环境变化后成功率急剧下降的难题</li><li>提出<strong>无需在OOD目标环境中收集任何额外演示或人工干预</strong>的解决方案，仅重用SFT阶段已有的演示数据</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>证明从演示环境中预训练的<strong>动力学模型</strong>和<strong>价值函数</strong>在OOD目标环境中仍然有效，可以引导真实世界RL后训练，无需额外演示或干预</li><li>提出 <strong>DEPO</strong>（Dynamics-guided Exploration and Policy Optimization）方法，同时利用动力学模型和价值函数来<strong>引导探索</strong>和提供<strong>基于模型的梯度</strong>用于策略优化</li><li>在OOD目标环境中，SFT策略成功率接近零的两个接触丰富真实世界任务上，DEPO在<strong>75分钟</strong>内达到<strong>96.7%</strong>成功率（盘子装载）和<strong>54分钟</strong>内达到<strong>73.3%</strong>成功率（插座插入），显著超越最强基线</li><li>实现了高效的真实世界RL后训练，训练时间大幅缩短</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>预训练阶段</strong>：从SFT演示数据中联合训练一个轻量级潜在动力学模型 \( f(\mathbf{z}_t, \mathbf{a}_t) \) 和一个价值函数 \( V(\mathbf{z}_t) \)，两者共享编码器，使用 \( H \) 步潜在预测损失、逆动力学损失和TD学习损失进行训练</li><li><strong>探索阶段（Dynamics-Guided Policy Steering）</strong>：从策略中采样多个候选动作块，用动力学模型预测每个候选的潜在状态，用价值函数评分，根据标准化分数以概率采样执行高价值候选动作块</li><li><strong>策略优化阶段（Model-Based Gradients）</strong>：将动作块价值 \( Q \) 分解为动力学预测 \( F^H \) 和状态价值估计 \( V \)，通过动力学模型的链式法则计算动作梯度，为流匹配策略的去噪步骤提供局部速度校正信号，避免对完整去噪链进行反向传播</li><li>动力学模型和价值函数仅在训练期间使用，部署时仅运行策略本身</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>模拟任务</strong>：盘子装载（Dishrack）、插座插入（Socket）、碗堆叠（Stacking）三个任务，每个任务收集 <strong>50 条演示</strong></li><li><strong>预训练模型</strong>：使用 \( \pi_{0.5} \) 视觉-语言-动作（VLA）模型作为基础策略</li><li><strong>真实世界平台</strong>：Franka FR3 机器人手臂，配备侧相机和腕部相机</li><li><strong>OOD环境设置</strong>：添加障碍物、平移物体、旋转角度（盘子架约 \( 20^\circ \)，插座约 \( 15^\circ \)），场景由人类重置，位姿略有变化</li><li><strong>训练资源</strong>：真实世界训练总量为180个回合（盘子装载）和95个回合（插座插入），总墙钟时间分别约75分钟和54分钟</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：三个模拟任务（5个随机种子，每个检查点评估50个回合）和两个真实世界任务（中间检查点评估10个回合，最终检查点评估30个回合）</li><li><strong>主要指标</strong>：成功率</li><li><strong>模拟结果</strong>：(1) 盘子装载和插座插入任务中SFT策略成功率为0%，DEPO达到69%和91%，而最强基线不超过20%；(2) 模型基梯度是最关键组件，移除后成功率下降43%-63%；(3) 去除动力学和价值模型预训练后，成功率分别降至19%、0%和49%</li><li><strong>真实世界结果</strong>：盘子装载任务中DEPO达到<strong>96.7%</strong>（29/30），插座插入达到<strong>73.3%</strong>（22/30）；相比之下，Q-VGM为56.7%和13.3%，DSRL为26.7%和6.7%</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.15277/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Steer-S1: Scaling World-Action Models via Steerability Pretraining</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
