@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FocalRoute: Where to Focus, What to Preserve for Visual Token Compression in Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 FocalRoute，一个用于视觉–语言–动作（VLA）模型的视觉 token 压缩框架，解决多相机视角下密集视觉 token 导致推理成本高的问题。 核心思想是在每个规划步骤根据当前观测和指令动态分配视觉预算，同时保留任务相关的显式细节与压缩后的场景上下文。 通过离线语义标注、跨视角 token 选择与指令条件聚合，在保持控制精度的同时显著降低推理延迟。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.16444">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">FocalRoute: Where to Focus, What to Preserve for Visual Token Compression in Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.16444" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.16444" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 FocalRoute，一个用于视觉–语言–动作（VLA）模型的视觉 token 压缩框架，解决多相机视角下密集视觉 token 导致推理成本高的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.16444.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.16444.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.16444.webp" alt="FocalRoute: Where to Focus, What to Preserve for Visual Token Compression in Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">南京大学</p>
+        <ul class="article-facts"><li>arXiv 2612.16444</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>南京大学</strong></li><li><strong>AGIBOT</strong></li><li><strong>南京信息工程大学</strong></li><li>代码开源：https://github.com/leoboynju/focalroute</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>FocalRoute</strong>，一个用于视觉–语言–动作（VLA）模型的视觉 token 压缩框架，解决多相机视角下密集视觉 token 导致推理成本高的问题。</li><li>核心思想是在每个规划步骤根据当前观测和指令动态分配视觉预算，同时保留任务相关的显式细节与压缩后的场景上下文。</li><li>通过离线语义标注、跨视角 token 选择与指令条件聚合，在保持控制精度的同时显著降低推理延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>任务条件 token 标注</strong>：基于 Qwen3-VL-8B 与 SAM ViT-H 构建离线管道，将稀疏任务语义转换为像素级 mask 监督，并校准选择预算。</li><li><strong>跨视角视觉 token 选择</strong>：设计 Visual Token Selector 分支，在固定总预算下根据指令和观测动态分配各视角的保留 token 数，无需固定每视角配额。</li><li><strong>指令条件视觉 token 聚合</strong>：引入 Visual Token Aggregator 分支，通过可学习权重混合所有有效 token，形成紧凑的上下文表示。</li><li><strong>与主流 VLA 架构兼容</strong>：在 π0.5 和 GR00T N1.6 上验证，展示跨机器人本体和策略骨干的通用性。</li><li><strong>精度-延迟权衡提升</strong>：在 LIBERO 上以 128 个 token 达到与 512 token 接近的成功率，同时实现 1.63–1.76 倍推理加速。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>离线标注</strong>：用 Qwen3-VL-8B 定位物体、目标、抓手、手臂等语义角色，SAM ViT-H 分割得到 mask；对角色跨视角归一化后得到 token 级分数，用于监督与预算校准。</li><li><strong>Selector 分支</strong>：视觉特征加 camera embedding 与指令 embedding 融合，经 MLP 打分，在全部有效 token 中联合 Top-N 选择，训练时采用直通估计器传递梯度。</li><li><strong>Aggregator 分支</strong>：对每个聚合槽计算所有 token 的 softmax 权重，加权求和得到聚合 token；槽数量根据输入规模和压缩因子确定。</li><li><strong>位置编码</strong>：选中 token 保留原始位置，指令和动作 token 保持原位置，聚合 token 分配新位置。</li><li><strong>联合训练</strong>：视觉编码器和投影器冻结，路由器和语言/动作后端一起微调；损失为流匹配损失 + 稀疏选择监督损失（前半程启用）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：4 个套件（Spatial, Object, Goal, Long），每套件 10 个任务，共 2000 episodes 评估。</li><li><strong>LIBERO-Plus</strong>：10,030 个扰动案例，覆盖相机、机器人、语言、光照、背景、噪声、布局等变化。</li><li><strong>真实世界平台</strong>：AgileX NERO 机械臂（3 相机）和 AGIBOT A3 Ultra 人形机器人。</li><li><strong>模型</strong>：π0.5（512 visual tokens 基线）、GR00T N1.6（320 visual tokens 基线）。</li><li><strong>训练资源</strong>：8 块 NVIDIA A100 GPU，30k 步微调；推理延迟在 RTX 4090 和 Jetson AGX Orin 上测量。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO 成功率</strong>：FocalRoute 128 tokens 达 97.05%（与原 512-token π0.5 的 97.00% 持平），64 tokens 达 95.60%；均优于同预算 VLA-ACL（96.55% 和 93.40%）。</li><li><strong>LIBERO-Plus 鲁棒性</strong>：128 tokens 下 82.12% 成功率，超过 VLA-ACL K64 的 81.81%；在 Camera（+7.19）和 Noise（+5.19）类别显著领先。</li><li><strong>真实世界机械臂（NERO）</strong>：FocalRoute 192 tokens 保持 72.67% 平均成功率，较 768-token 基线降低 30% 服务器延迟（27.44ms vs 39.20ms）。</li><li><strong>人形机器人自充电（A3 Ultra）</strong>：GR00T N1.6 视觉 token 从 320 降至 64，成功率从 80% 提升至 86%。</li><li><strong>推理延迟</strong>：在 RTX 4090 上 128-token 版本 16.76ms（1.63×加速），64-token 版本 15.57ms（1.76×加速）；节省主要来自 LLM 骨干的序列缩短。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.16461/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Brain-VPA: A Unified Eight-Part Cortico-Cerebellar Architecture for Multi-Rate Embodied Control</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.16438/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">GeoRefiner: Geometry-Conditioned Plug-and-Play Action Refinement for Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

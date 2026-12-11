@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>REUSE: REgrasping for USE in Task-Conditioned In-Hand Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究任务条件化的手内重新抓取（task-conditioned in-hand regrasping）：给定使用指令和当前抓取状态，判断当前抓取是否适合该使用，若不合适则在手内改变抓取 解决现有方法只关注“抓取时选择”或“给定目标位姿”而忽略“手中已有抓取是否适合下一步任务”的问题 提出 REUSE (REgrasping for USE) 框架，将“判断”与“执行”分离，并用后续使用的功能成功来验证两者" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.16579">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">REUSE: REgrasping for USE in Task-Conditioned In-Hand Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.16579" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.16579" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究任务条件化的手内重新抓取（task-conditioned in-hand regrasping）：给定使用指令和当前抓取状态，判断当前抓取是否适合该使用，若不合适则在手内改变抓取</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.16579.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.16579.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.16579.webp" alt="REUSE: REgrasping for USE in Task-Conditioned In-Hand Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者均来自 华南理工大学未来技术学院（School of Future Technology, Sou…</p>
+        <ul class="article-facts"><li>arXiv 2612.16579</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者均来自 <strong>华南理工大学未来技术学院</strong>（School of Future Technology, South China University of Technology, Guangzhou, China）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究<strong>任务条件化的手内重新抓取</strong>（task-conditioned in-hand regrasping）：给定使用指令和当前抓取状态，判断当前抓取是否适合该使用，若不合适则在手内改变抓取</li><li>解决现有方法只关注“抓取时选择”或“给定目标位姿”而忽略“手中已有抓取是否适合下一步任务”的问题</li><li>提出 <strong>REUSE (REgrasping for USE)</strong> 框架，将“判断”与“执行”分离，并用后续使用的功能成功来验证两者</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>任务条件化手内重抓取基准</strong>：包含三种工具（锤子、剪刀、铅笔）、三种重抓取类型（绕柄旋转、打开铰链工具、端到端翻转）、需要保持抓取的状态以及功能性成功标准</li><li><strong>基于抓取状态的判断</strong>：微调视觉语言模型（VLM）判断手中抓取是否适配使用，从教师交付的抓取状态出发，锤子成功率从 50.2% 提升至 99.7%，铅笔从 46.7% 提升至 89.7%，接近 oracle 决策</li><li><strong>反向链式教师策略</strong>：通过从最终使用任务反向训练各阶段教师，实现拾取、重抓取和使用工具的完整流程；剪刀链成功率 87.7%，锤子链分别 97.7% 和 99.0%</li><li><strong>执行重抓取的 VLA</strong>：将从专家策略蒸馏得到的视觉语言动作模型用于执行重抓取，锤子成功率 94.2%，铅笔 76.5%，其损失主要来自动作执行而非判断</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>VLM 规划器</strong>：使用 <strong>PaliGemma</strong> 骨干加 <strong>LoRA</strong> 适配器，输入第三人称和腕部两个视角图像及指令，输出物体状态键、当前抓取是否适配功能、下一子任务；输出仅为文本决策，不输出动作</li><li><strong>阶段教师（PPO 策略）</strong>：各阶段用强化学习训练，从最终使用阶段开始<strong>反向链接</strong>，前一阶段仅在冻结的后续阶段能完成任务时才获得正向奖励；部分阶段使用脚本化腕部移动包装已有重定向专家</li><li><strong>VLA 蒸馏</strong>：使用触觉 VLA 骨干 <strong>FTP-1</strong>（属 <strong>π₀</strong> 家族），输入图像、本体感觉和指尖触觉，先用文本形式输出抓取评估，再预测 32 步动作块（0.64 秒）；动作通过 flow-matching 目标训练</li><li><strong>关键设计</strong>：将判断与执行分离，判断来自视觉和触觉，执行由强化学习教师或蒸馏 VLA 完成；测试时先用规划器或 VLA 判断是否需要重抓取</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>基准环境</strong>：<strong>MuJoCo</strong> 仿真，20 自由度 <strong>Wuji Hand 2</strong> 手，自由 6 自由度腕部，50 Hz 控制，5 ms 物理步长</li><li><strong>工具</strong>：爪锤、剪刀、铅笔（含钉子、绳子、白板等任务对象）</li><li><strong>VLM 训练数据</strong>：约 32,212 个下一子任务问答，基于 19,498 对双视角图像；混合约 97,000 个指向性和功能可供性问答</li><li><strong>VLA 训练数据</strong>：每个工具 9,400 条专家轨迹；后续在教师交付状态上再加 5,973 条轨迹微调</li><li><strong>训练资源</strong>：仿真训练，剪刀阶段部分在 GPU 移植的模拟器上训练；具体 GPU/TPU 类型未披露</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：从教师交付抓取状态出发，衡量后续使用的功能性成功率；比较直接使用、总是重抓取、规划器判断后重抓取、oracle 决策四种方式</li><li><strong>主要结果</strong>（成功率 %）：</li></ul>
+<p> - 锤子：直接使用 50.2%，总是重抓取 50.0%，<strong>双视图规划器 99.7%</strong>，VLA 自行判断并重抓取 97.0%</p>
+<p> - 铅笔：直接使用 46.7%，总是重抓取 44.3%，<strong>双视图规划器 89.7%</strong>（无腕部视图降至 42.8%），VLA 75.9%</p>
+<p> - 剪刀：直接使用 94.3%，<strong>总是重抓取 98.9%</strong>（重抓取无害），规划器 97.7%</p>
+<ul><li><strong>规划器准确性</strong>：测试集下一子任务准确率 81.2%，反事实对准确率 66.1%；通用多模态模型（gpt-6.1-sol 零样本）仅 28.9% 对 77.1%</li><li><strong>VLA 重抓取</strong>：铅笔端到端 76.5% vs 专家 81.5%；锤子 94.2% vs 专家 91.0%；误差主要来自动作漂移（如铅笔漂移 3.34 cm vs 专家 0.48 cm）</li><li><strong>教师链</strong>：剪刀完整链 87.7%（未见片段家族 80.6%）；锤子打击链 97.7%，拔钉链 99.0%；铅笔书写 98.0%，擦除 90.0%，但从笔架完整拾取序列成功率 0%</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.16633/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PhAIL: Real-Robot Policy Benchmarking from First Principles</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.16481/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ResWAM: Causal Tracing and Restoring of Action Errors in Adversarial World Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

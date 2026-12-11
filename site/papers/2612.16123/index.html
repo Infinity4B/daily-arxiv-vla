@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How Far Next: Interaction-Guided Adaptive Action Chunking for Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="针对视觉-语言-动作（VLA）模型中的动作分块问题，论文指出固定执行视界难以平衡响应速度与动作连续性：长块响应滞后，短块易因模式切换导致运动不连续。 提出 Interaction-Guided Action Chunking（IGAC） 自适应动作分块策略，根据候选动作分歧度确定初始执行视界，并利用夹爪反馈与腕部视觉观测驱动隐半马尔可夫模型在线调整视界。 该方法无需训练额外神经网络，保持原有动作生成分布，仅通过统计校准与轻量级推理实现视界自适应。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.16123">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">How Far Next: Interaction-Guided Adaptive Action Chunking for Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.16123" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.16123" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">针对视觉-语言-动作（VLA）模型中的动作分块问题，论文指出固定执行视界难以平衡响应速度与动作连续性：长块响应滞后，短块易因模式切换导致运动不连续。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">How Far Next: Interaction-Guided Adaptive Action Chunking for Vision-Language-Action Policies</p>
+</div></figure>
+        <p class="article-unit">本文提供的 HTML 片段未明确列出作者的详细研究机构，仅出现作者姓名及可能不完整的单位标注（如“Yi…</p>
+        <ul class="article-facts"><li>arXiv 2612.16123</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>本文提供的 HTML 片段未明确列出作者的详细研究机构，仅出现作者姓名及可能不完整的单位标注（如“Ying Wang”）；请参考 arXiv 页面或 PDF 获取完整机构信息。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>针对视觉-语言-动作（VLA）模型中的动作分块问题，论文指出固定执行视界难以平衡响应速度与动作连续性：长块响应滞后，短块易因模式切换导致运动不连续。</li><li>提出 <strong>Interaction-Guided Action Chunking（IGAC）</strong> 自适应动作分块策略，根据候选动作分歧度确定初始执行视界，并利用夹爪反馈与腕部视觉观测驱动隐半马尔可夫模型在线调整视界。</li><li>该方法无需训练额外神经网络，保持原有动作生成分布，仅通过统计校准与轻量级推理实现视界自适应。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>系统分析了动作块长度对响应性、动作一致性及推理效率的影响，明确了执行状态和自适应视界选择在 VLA 推理中的重要性。</li><li>提出轻量级算法 <strong>IGAC</strong>，融合候选动作不确定性、夹爪状态和腕部视觉特征，通过 <strong>隐半马尔可夫模型（HSMM）</strong> 推断交互阶段及持续时间，自适应调整执行前缀。</li><li>在不改变原动作生成模型、不增加可训练参数的前提下，通过统计校准和预设参数实现视界选择；支持不同 VLA 骨干。</li><li>在 <strong>LIBERO</strong>、<strong>RoboCasa</strong>、<strong>LIBERO-Pro</strong> 仿真环境及真实机器人上验证了有效性，显著优于固定视界和现有自适应基线。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>动作生成与不确定性量化</strong>：使用流匹配动作头并行生成 N 个候选动作块；对每个时间步计算平移、旋转的高斯微分熵和夹爪二值熵，并通过成功开发集的经验累积分布函数进行通道校准，得到统一的不确定性代价 \(u_j\)。</li><li><strong>事件加权代价</strong>：对夹爪开关附近和小位移动作附加权重 \(w_j\)，计算累计代价 \(R_0(h)\)，在预算 \(B\) 内选择最长前缀。</li><li><strong>交互阶段推断</strong>：构建 <strong>HSMM</strong>，状态包括接近/打开、刚闭合、保持、空抓取、释放等；利用夹爪宽度、末端位移、速度以及腕部图像特征（与参考闭合外观的余弦相似度）进行贝叶斯后验更新，得到未解决不匹配证据 \(e_t\)。</li><li><strong>视界选择</strong>：在预算中加入反馈代价 \(\lambda e_t m_j\)，并设置基于运动幅度的视界下界 \(\xi\)（高证据时放宽）；最终视界 \(h^* = \min(H, \max(h_B, \ell, 1))\)。</li><li><strong>在线执行与校准</strong>：重规划与底层控制分离，仅执行动作影响状态更新；所有统计参数由成功开发集离线校准，无需额外网络训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：Spatial、Object、Goal、Long 四个套件，每套 10 个任务，每任务 50 条人类遥操作演示；评估 50 条轨迹/任务，索引 40–49 作为开发集。</li><li><strong>RoboCasa</strong>：24 个厨房操作任务，分为 Relocation、Container、Rotation、Button 四组；每任务 100 条评估轨迹。</li><li><strong>LIBERO-Pro</strong>：泛化测试基准，包含位置扰动等级 x0.2、x0.3、x0.4；每任务 50 条轨迹。</li><li><strong>模型骨干</strong>：<strong>GR00T N1.5</strong>（预测视界 H=16，默认执行视界 h=16）和 <strong>π0.5</strong>（pi05_libero，H=10，默认 h=5）；IGAC 使用 \(N=10\) 个候选并行采样。</li><li><strong>硬件</strong>：<strong>NVIDIA H100 PCIe (80GB)</strong> 和 <strong>RTX A6000 (48GB)</strong> 显卡。</li><li><strong>计算开销</strong>：单次 GR00T N1.5 推理 69.0 ms，IGAC 为 177.5 ms（约 2.57 倍）；推理调用次数介于固定短视界和长视界之间。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：LIBERO、RoboCasa、LIBERO-Pro 仿真环境；真实机器人实验（每任务每方法 20 次试验）。</li><li><strong>主要指标</strong>：任务成功率（%），同时关注平均执行视界、推理调用次数等效率指标。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 在 <strong>LIBERO</strong> 上，IGAC 平均成功率从 <strong>90.9%</strong> 提升至 <strong>93.2%</strong>，其中 Long 套件提升最大（85.6% → 89.8%）。</p>
+<p> - 在 <strong>RoboCasa</strong> 上，加权平均成功率从 <strong>57.6%</strong> 提升至 <strong>61.9%</strong>；Relocation 提升 8.2%，Rotation 提升 4.2%。</p>
+<p> - 在 <strong>LIBERO-Pro</strong> 上，GR00T N1.5 骨干从 0.93% 提升至 3.50%；π0.5 骨干从 30.87% 提升至 <strong>35.13%</strong>，在所有扰动等级均优于 AAC 和 AutoHorizon。</p>
+<p> - 在 <strong>π0.5 骨干的 LIBERO</strong> 基准上，IGAC 达到 <strong>97.0%</strong> 平均成功率，优于原始策略（96.3%）、AAC（96.6%）和 AutoHorizon（96.9%）。</p>
+<p> - <strong>真实机器人实验</strong>：IGAC 在测试任务上取得最佳或次佳成功率（具体数值见原文 Table 4，本片段未能完整提供）。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.16143/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Visual State-Attention Stagnation for Detecting and Escaping VLA Failures</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.15996/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Edge-Expert VLA: Efficient Multi-View Integration for Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

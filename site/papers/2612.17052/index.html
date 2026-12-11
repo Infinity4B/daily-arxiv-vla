@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Diagnose Before You Distill: Few-Step World-Action Models Without Training - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究世界-动作模型（WAMs）在少步推理下的性能损失，并探讨在不进行额外训练（如蒸馏）的情况下能否恢复性能 通过配对闭环评估和受控实验，系统诊断了单步推理失败的原因，并提出了无需训练的推理时修正方法 核心发现：两步去噪在 RoboTwin 2.0 上平均任务成功率损失不超过 2.9 个百分点，但单步去噪可能造成大幅性能下降，且部分损失可通过修正推理时的失败机制来恢复" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.17052">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">Diagnose Before You Distill: Few-Step World-Action Models Without Training</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.17052" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.17052" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究世界-动作模型（WAMs）在少步推理下的性能损失，并探讨在不进行额外训练（如蒸馏）的情况下能否恢复性能</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.17052.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.17052.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.17052.webp" alt="Diagnose Before You Distill: Few-Step World-Action Models Without Training 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者来自 哈佛大学（Harvard University, Cambridge, MA, USA）</p>
+        <ul class="article-facts"><li>arXiv 2612.17052</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者来自 <strong>哈佛大学</strong>（Harvard University, Cambridge, MA, USA）</li><li>研究得到欧盟 Horizon Europe 项目 ELIAS、ELLIOT 以及 FIS 项目 GUIDANCE 的支持</li><li>计算资源主要使用 CINECA 的 Leonardo 超级计算机，部分使用哈佛大学 FASRC Cannon 集群</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>世界-动作模型（WAMs）</strong>在少步推理下的性能损失，并探讨在<strong>不进行额外训练（如蒸馏）</strong>的情况下能否恢复性能</li><li>通过配对闭环评估和受控实验，系统诊断了单步推理失败的原因，并提出了无需训练的推理时修正方法</li><li>核心发现：<strong>两步去噪</strong>在 RoboTwin 2.0 上平均任务成功率损失不超过 2.9 个百分点，但<strong>单步去噪</strong>可能造成大幅性能下降，且部分损失可通过修正推理时的失败机制来恢复</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>证明了在四个 WAM（LingBot-VA、Fast-WAM、X-WAM、Motus）上，两步去噪平均成功率损失最多为 2.9 个百分点；在 LIBERO 上，即使单步配置损失也不超过 1.4 个百分点</li><li>识别出<strong>三个单步推理失败机制</strong>：视频到动作的条件不匹配（video-to-action conditioning mismatch）、单步视频去噪中过强的无分类器引导（excessive classifier-free guidance）、以及纯噪声端点处的速度失校准（velocity miscalibration）</li><li>提出了对应的<strong>无需训练修正方法</strong>，包括 re-noise-and-label、调整引导强度和调整起始时间步，在不增加网络评估次数的情况下恢复最多 96% 的性能损失</li><li>展示了修正后的 LingBot-VA 在随机化场景下达到 <strong>88.6% 任务成功率</strong>，推理速度提升 <strong>10.3 倍</strong>，并超过蒸馏学生模型 Flash-WAM <strong>4.6 个百分点</strong></li><li>发现同样的条件修正方法也能提升蒸馏模型 Flash-WAM 的成功率 <strong>4.3 个百分点</strong>，表明蒸馏前应先诊断推理失败</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用<strong>配对闭环评估</strong>协议，在相同任务、场景种子和指令下比较不同推理配置的成功率差异，使用 95% 置信区间（Newcombe 方法）和分层 bootstrap 统计检验</li><li>使用<strong>流匹配理论分析</strong>（Proposition 1 和 Corollary 1）刻画单步与两步去噪的数学性质，揭示单步输出近似条件均值但可能带错噪声标签</li><li>通过<strong>受控干预实验</strong>隔离失败机制：分别改变噪声标签、重加噪声、调整 CFG 尺度、调整起始时间步、输入噪声分量等</li><li>提出 <strong>re-noise-and-label</strong> 修正：将单步视频估计与新鲜噪声混合，并附上正确的噪声水平标签，以解决视频到动作的条件不匹配</li><li>提出<strong>起始时间步调整</strong>：从纯噪声端点移动到附近有训练监督的时间步，以减少单步动作中的残差噪声</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>RoboTwin 2.0</strong> 基准，受控实验覆盖 20 个随机选取任务，扩展评估覆盖 28 个额外任务，总计 48/50 任务</li><li>使用 <strong>LIBERO</strong> 基准，Fast-WAM 在全部四个任务套件上评估（每设置 1000 集），LingBot-VA 在 LIBERO-Long 上评估（每设置 500 集）</li><li>模型包括 <strong>LingBot-VA、Fast-WAM、X-WAM、Motus</strong>，另考察 OpenWAM-α、LD4WAM、EasyWAM 等</li><li>训练资源：<strong>NVIDIA A100 和 H200 GPU</strong>（一个早期实验使用 H100）</li><li>修正方法无需额外训练，也不增加网络评估次数</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估指标：<strong>配对任务成功率差异</strong>，以百分点表示，附 95% 置信区间；统计显著性水平为 0.05，使用 Holm 校正</li><li>在 RoboTwin 2.0 上，两步去噪的四个模型成功率损失最多 2.9 个百分点；在 LIBERO 上，所有减少步骤配置损失最多 1.4 个百分点</li><li>单步配置下，LingBot-VA 在随机化场景中成功率从 93.6% 降至 80.5%，Fast-WAM 在干净场景中从 10 步降至 1 步损失 25.0 个百分点</li><li><strong>Re-noise-and-label</strong> 在随机化场景中将成功率从 80.5% 提升至 91.1%（+10.6 pp，恢复 81% 损失），在 28 个额外任务上提升 9.1 个百分点</li><li><strong>降低 CFG 尺度</strong>从 5 到 2 恢复 22.4 个百分点，禁用 CFG 恢复 96% 的损失</li><li><strong>调整起始时间步</strong>在 Fast-WAM 干净和随机化场景分别恢复 95% 和 90% 的单步性能损失，在 28 个额外任务上提升 16.6 个百分点</li><li>修正后的 LingBot-VA 在随机化场景达到 <strong>88.6% 成功率</strong>，超过 Flash-WAM 的 84.0%；对 Flash-WAM 应用 re-noise-and-label 后提升至 88.2%，与原模型差异缩小到 -0.4 个百分点（95% CI [-1.8, +1.0]）</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.17072/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">From My Robot to Yours: Turning Local Experience into Transferable Robot Skills</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.17024/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DoS-VLA: Distilling Optimized Safety Policies into Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

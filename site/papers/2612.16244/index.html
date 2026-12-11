@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Learning Latent Skills for Hierarchical World Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 WISH（World Models with Instruction-aligned Latent Skills for Hierarchical Generation），一个分层世界模型，通过语言指令、潜在技能和潜在动作的层次结构生成视频 解决的核心问题：如何在没有动作标签的视频中，联合学习与语言指令对齐的潜在技能和变长分段，并利用这些技能构建分层世界模型 潜在技能作为语言指令和底层动作之间的中间表示，连接任务意图与视觉动态" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.16244">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">Learning Latent Skills for Hierarchical World Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.16244" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.16244" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 WISH（World Models with Instruction-aligned Latent Skills for Hierarchical Generation），一个分层世界模型，通过语言指令、潜在技能和潜在动作的层次结构生成视频</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.16244.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.16244.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.16244.webp" alt="Learning Latent Skills for Hierarchical World Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京大学 Peking-Tsinghua Center for Life Sciences, Acad…</p>
+        <ul class="article-facts"><li>arXiv 2612.16244</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京大学</strong> Peking-Tsinghua Center for Life Sciences, Academy for Advanced Interdisciplinary Studies, IDG/McGovern Institute for Brain Research</li><li><strong>北京大学</strong> Center of Quantitative Biology</li><li><strong>北京大学</strong> School of Psychological and Cognitive Sciences, Key Laboratory of Machine Perception (Ministry of Education)</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>WISH</strong>（World Models with Instruction-aligned Latent Skills for Hierarchical Generation），一个分层世界模型，通过语言指令、潜在技能和潜在动作的层次结构生成视频</li><li>解决的核心问题：如何在没有动作标签的视频中，联合学习与语言指令对齐的潜在技能和变长分段，并利用这些技能构建分层世界模型</li><li>潜在技能作为语言指令和底层动作之间的中间表示，连接任务意图与视觉动态</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>潜在技能模型</strong>，通过自底向上的潜在动作编码器与自顶向下的语言条件策略对齐，在没有动作标签的情况下联合学习技能表示和变长分段</li><li>开发<strong>分层世界模型 WISH</strong>，将潜在技能模型与潜在动作世界模型 DiLA 结合，实现从语言指令到技能、潜在动作再到视频的层次生成</li><li>在人类和机器人操作数据集上系统评估技能条件生成、语言条件生成、跨实体技能迁移、技能分析和下游策略学习</li><li>通过消融实验验证联合自底向上/自顶向下学习以及基于潜在动作的技能学习的有效性</li><li>在 LIBERO 下游策略学习任务中，<strong>WISH</strong> 的技能表示显著优于 HiLAM、BooST、SkillDiffuser 等基线方法</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>潜在动作提取</strong>：使用冻结的 DiLA 模型从视频中提取 64 维潜在动作序列，表示局部视觉动态转换</li><li><strong>自底向上路径（oracle encoder q）</strong>：双向 Transformer 编码完整潜在动作序列，通过量化和连续残差形成技能表示</li><li><strong>自顶向下路径（high-level policy π_h）</strong>：使用 DINOv2 视觉编码器和 FLAN-T5 语言编码器，通过任务条件注意力池化，因果 Transformer 预测技能特征</li><li><strong>潜在技能表示</strong>：共享码本（K=10）结合 8 维连续残差，离散码捕捉行为类别，连续残差编码执行变体</li><li><strong>底层策略 π_l</strong>：共享的因果 Transformer 从技能和压缩观测特征重建潜在动作序列，使用门控瓶颈防止观测捷径</li><li><strong>联合训练目标</strong>：结合重建损失（MSE + 余弦距离）、码分布 KL 对齐、特征对齐、残差高斯 Wasserstein 距离对齐、先验正则和承诺损失</li><li>训练 25k 步，AdamW（lr=10⁻⁴），批次大小 192</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>训练数据集</strong>：RT-1、BridgeData V2、Human2Robot（覆盖机器人和人类操作）</li><li><strong>留出评估数据集</strong>：LIBERO（Goal、Spatial、Object、Long 四个套件，每个 10 个任务）</li><li><strong>模型规模</strong>：潜在技能模型包含共享码本（10 个码）、64 维潜在动作、8 维连续残差；使用冻结的 DINOv2 和 FLAN-T5 编码器</li><li><strong>训练资源</strong>：3 块 NVIDIA A100 GPU</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：LPIPS（帧级感知相似度）、ECS（I3D 特征余弦相似度）、FVD（分布级视频保真度）、成功率（下游策略学习）</li><li><strong>跨实体技能迁移</strong>（Human2Robot）：WISH 在 LPIPS（0.2159）、ECS（0.8920）、FVD（210.07）上均优于 only-q 消融、直接潜在动作迁移和 HiLAM</li><li><strong>任务条件分层生成</strong>（RT-1、BridgeData V2、Human2Robot 共 1,643 任务组）：使用 Best-Goal 和 OE-DTW 指标，WISH 在全部 4 个指标上取得最佳结果</li><li><strong>下游策略学习</strong>（LIBERO）：WISH 平均成功率 87.7%，显著优于 only-q（79.5%）、only-π（77.1%）、Action 消融（78.0%）、HiLAM（74.7%）、BooST（74.8%）和 SkillDiffuser（71.0%）</li><li><strong>技能分析</strong>：10 个潜在技能码展现出可解释的行为语义（如移动方向、抓取、放置），PCA 显示按码和数据集聚类的结构，WISH 产生更长的技能段、更少的单步技能</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.16256/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">GeoAlign-WAM: A 4D World Action Model for Generalizable and Robust Robot Manipulation Using Video Foundation Prior</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.16143/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Visual State-Attention Stagnation for Detecting and Escaping VLA Failures</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

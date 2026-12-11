@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 PyRUA-Coder 1.0，一个开放的 27B 参数机器人使用智能体，完全在仿真中训练，面向实时开放世界机器人操作。 核心问题：机器人使用智能体如何同时实现实时执行和开放世界泛化，避免传统 EEF-as-Action 方法中冗长的显式推理带来的高延迟和高 token 消耗。 论文发现，将动作表示为可执行代码而非孤立末端执行器目标，可以自然地编码空间关系、时序依赖和组合逻辑，从而使大量显式思维链变得冗余。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.17172">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.17172" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.17172" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 PyRUA-Coder 1.0，一个开放的 27B 参数机器人使用智能体，完全在仿真中训练，面向实时开放世界机器人操作。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.17172.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.17172.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.17172.webp" alt="PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京大学 DAGroup</p>
+        <ul class="article-facts"><li>arXiv 2612.17172</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京大学 DAGroup</strong></li><li><strong>NVIDIA</strong></li><li><strong>Magenta Labs, Impossible Inc.</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>PyRUA-Coder 1.0</strong>，一个开放的 27B 参数机器人使用智能体，完全在仿真中训练，面向实时开放世界机器人操作。</li><li>核心问题：机器人使用智能体如何同时实现<strong>实时执行</strong>和<strong>开放世界泛化</strong>，避免传统 EEF-as-Action 方法中冗长的显式推理带来的高延迟和高 token 消耗。</li><li>论文发现，将动作表示为<strong>可执行代码</strong>而非孤立末端执行器目标，可以自然地编码空间关系、时序依赖和组合逻辑，从而使大量显式思维链变得冗余。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>统一的机器人使用框架和动作空间</strong>：将 LIBERO、RoboDojo、RoboTwin 2.0、RoboLab-120 四个仿真平台和一个真实双机械臂 Franka Research 3 统一到一个共享系统提示、一个 12 个 Python 函数的 Robot API 和可替换的 Embodiment Card 下。</li><li>提出 <strong>残差上下文推理（RCR）</strong>：用代码内的行级语义注释替代独立的思维链，只保留代码本身无法表达的任务相关上下文；通过残差上下文蒸馏和强化学习在仿真中训练获得。</li><li>实现 <strong>实时零样本机器人使用</strong>：利用 MTP 投机解码和 FP8 部署，在单张 48GB RTX 4090 GPU 上实现约 1 秒/轮的推理速度，比 PEAR 快 14 倍；策略在无真实机器人数据的情况下迁移到未见的物理机器人。</li><li>在五个仿真基准上以 <strong>18–45 倍更少的 token</strong> 超过 PEAR，并在未见基准 RoboTwin 2.0 上达到 57.1% 成功率，是最强评估 VLA/WAM 的 3.8 倍。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>统一机器人使用框架</strong>：定义一个 12 个函数的 Robot API（observation、perception、actuation/termination 三类），机器人平台差异性通过 Embodiment Card 隔离；代码即动作，EEF as Action 是 Code as Action 的特例。</li><li><strong>残差上下文推理（RCR）</strong>：在代码单元内添加行级语义注释，仅携带代码未能表达的任务相关上下文；代码本身作为动作、推理和记忆的统一表示。</li><li><strong>两阶段后训练</strong>：</li></ul>
+<p> - <strong>阶段 1：残差上下文蒸馏（SFT）</strong>：使用 GPT-6 Astra 作为教师，从 LIBERO 和 RoboDojo 的 2048 条成功轨迹中蒸馏 RCR 和代码控制先验，学生模型关闭扩展推理。</p>
+<p> - <strong>阶段 2：多仿真强化学习（RL）</strong>：使用 GRPO 和 Score Centering，基于稀疏二元任务成功奖励进行在线 RL；模拟器不提前终止成功，由策略自己调用 <code>finish</code> 结束。</p>
+<ul><li><strong>实时服务优化</strong>：训练 MTP 草稿头提升代码解码的投机解码接受长度，配合无损块验证和 FP8 量化，实现低延迟推理。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练仿真环境：<strong>LIBERO</strong>（MuJoCo，单臂 Franka Panda）和 <strong>RoboDojo</strong>（Isaac Sim，双机械臂 ARX-X5）。</li><li>基础模型：<strong>Qwen3.8-27B</strong>（视觉编码器冻结）。</li><li>训练规模：约 <strong>12,000 H100 等效 GPU 小时</strong>。</li><li>推理硬件：单张 <strong>48GB RTX 4090 GPU</strong>（同时运行 SAM3 分割和 ZED-M 立体深度）。</li><li>真实机器人：未见的<strong>双机械臂 Franka Research 3</strong>，配备 Robotiq 2F-85 夹爪、ZED-M 和 RealSense D405 相机。</li><li>评估基准：LIBERO、LIBERO-PRO、RoboDojo（域内）；RoboTwin 2.0、RoboLab-120（零样本）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>域内仿真</strong>：LIBERO 88.5%，LIBERO-PRO 80.6%，RoboDojo 34.1%（270 集）；机器人成功检测在五基准上从 SFT 后 66.2% 提升至 RL 后 74.0%。</li><li><strong>零样本仿真</strong>：RoboTwin 2.0 57.1%（最佳 VLA/WAM 仅 15.0%，PEAR 为 12.2%），RoboLab-120 61.2%；RCR 在零样本基准上带来 +6.6 和 +12.1 个百分点的提升。</li><li><strong>Token 效率</strong>：相比 PEAR，每个回合生成 token 减少 <strong>18–45 倍</strong>；PyRUA-Coder 平均每回合约 154 个 token（LIBERO），而 PEAR 约 2850。</li><li><strong>推理延迟</strong>：单张 RTX 4090 上约 <strong>0.91 秒/轮</strong>，比 PEAR（12.9s）快 14 倍，比 GPT-6 Astra API（22.3s）快 24 倍；云部署（FlashRobo 配方）可达 0.15 秒/轮。</li><li><strong>真实机器人重复试验</strong>：目标图像堆叠 10 次成功 7 次（70%），杂物搜索 10 次成功 8 次（80%），均在未见双机械臂 Franka 上完成，无真实机器人训练数据。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.17206/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Warp Your View, Rethink Your Action: Geometry-Predictive VLA for Fine-Grained UAV Navigation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.17132/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Real-Time VLAs with World Model Foresight</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

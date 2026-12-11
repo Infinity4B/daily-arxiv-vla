@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Warp Your View, Rethink Your Action: Geometry-Predictive VLA for Fine-Grained UAV Navigation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 WarpGeo-VLA，将视觉-语言-动作模型（VLA）的指令理解与几何预测和动作细化相结合，用于细粒度无人机导航。 解决现有 VLA 和世界动作模型（WAM）空间结构隐式、几何基础模型（GFM）缺乏视觉-指令对齐先验的问题。 通过预测未来场景几何来显式支持动作细化，使无人机能精确执行接近/经过目标、平移、转向等动作。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.17206">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">Warp Your View, Rethink Your Action: Geometry-Predictive VLA for Fine-Grained UAV Navigation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.17206" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.17206" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 WarpGeo-VLA，将视觉-语言-动作模型（VLA）的指令理解与几何预测和动作细化相结合，用于细粒度无人机导航。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.17206.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.17206.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.17206.webp" alt="Warp Your View, Rethink Your Action: Geometry-Predictive VLA for Fine-Grained UAV Navigation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者来自 西北工业大学（Northwestern Polytechnical University）…</p>
+        <ul class="article-facts"><li>arXiv 2612.17206</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者来自 <strong>西北工业大学（Northwestern Polytechnical University）</strong> 和 <strong>华为技术有限公司（Huawei Technologies Ltd.）</strong> 两个机构。</li><li>西北工业大学作者包括 Le Liu、Yuhang Yang、Yiheng Zhang、Xueqiang Lv、Shizhou Zhang。</li><li>华为技术有限公司作者包括 Xuan Gao、Zefan Tian、Yuteng Ye、Di Xu。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>WarpGeo-VLA</strong>，将视觉-语言-动作模型（VLA）的指令理解与几何预测和动作细化相结合，用于细粒度无人机导航。</li><li>解决现有 VLA 和世界动作模型（WAM）空间结构隐式、几何基础模型（GFM）缺乏视觉-指令对齐先验的问题。</li><li>通过预测未来场景几何来显式支持动作细化，使无人机能精确执行接近/经过目标、平移、转向等动作。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出一种细粒度无人机导航中的几何预测与动作细化框架，使用 VLA 生成运动提议，并通过转移和更新带有指令上下文的动作 token 连接未来几何预测与指令条件动作生成。</li><li>开发一种基于位姿条件 RGB 变形的未来几何预测机制，利用当前深度和运动提议将可见场景内容投影到候选未来视角，显式考虑相机运动引起的图像变化。</li><li>在 <strong>UAV-Flow-Sim</strong> 上达到 83.88% 整体 SR 和 82.34% 平均 SR，在 <strong>IndoorUAV-VLA</strong> 上达到 61.13% SR 和 21.28% NDTW，分别超过此前最优方法 WorldVLN 5.86/8.96 和 19.37/7.80 个百分点。</li><li>通过消融和定性分析验证了几何预测和动作细化的有效性，并展示了更快的训练收敛。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>Qwen3.5-2B</strong> 作为多模态大语言模型（MLLM）分支，生成指令条件动作提议和动作 token；使用共享 <strong>DA3-Giant</strong> 几何骨干网络进行当前几何估计和未来几何预测。</li><li>当前深度估计将可见表面定位在 3D 中；动作条件视图变形利用当前深度和动作提议将当前 RGB 图像投影到候选未来视角（位姿条件 RGB 变形），并引入覆盖感知补丁特征以处理投影空洞。</li><li>未来流处理变形图像与转移的动作 token，联合预测未来深度并细化动作序列；通过停止梯度路由设计稳定联合训练，动作和深度损失联合优化模型。</li><li>使用 LoRA 适配器训练 MLLM 和几何骨干，DPT 深度头保持冻结，使用五动作块进行预测。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用数据集：<strong>UAV-Flow-Sim</strong>（室外细粒度飞行）和 <strong>IndoorUAV-VLA</strong>（室内组合指令跟随）。</li><li>模型规模：MLLM 分支为 Qwen3.5-2B（约 20 亿参数），几何骨干为 DA3-Giant，深度头为 DPT。</li><li>训练资源：论文未明确列出 GPU 类型；推理时单个 GPU 峰值内存 10.15 GiB，对比基线 WorldVLN 需要三个 GPU 总计 41.39 GiB。</li><li>训练配置：UAV-Flow-Sim 训练 15 个 epoch，IndoorUAV-VLA 训练 5 个 epoch，有效批量大小 24；不同模块学习率分别为 1e-5（MLLM 适配器）、5e-5（DA3 适配器）、5e-4（位姿编码器和动作头）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>UAV-Flow-Sim</strong> 和 <strong>IndoorUAV-VLA</strong>，对比基线包括 WorldVLN、VLA-only、VLA+Current、UAV-GAM 等。</li><li>主要指标：成功率（SR）和归一化动态时间规整（NDTW）。</li><li>关键结果：在 UAV-Flow-Sim 上，<strong>WarpGeo-VLA</strong> 实现 83.88% 整体 SR 和 82.34% 平均 SR，分别比 WorldVLN 提高 5.86 和 8.96 个百分点；在 Surround 和 Pass 任务上分别提升 58.33 和 35.00 个百分点。</li><li>在 IndoorUAV-VLA 上，实现 61.13% SR 和 21.28% NDTW，比 WorldVLN 提高 19.37 和 7.80 个百分点；Easy/Medium 任务提升显著，所有难度级别 NDTW 更高。</li><li>消融研究表明，完整模型显著优于仅 VLA、仅当前几何和 UAV-GAM 配置；训练曲线显示收敛更快（epoch 5 达到 79.1% SR vs 基线 62.6%/64.1%）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.17172/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

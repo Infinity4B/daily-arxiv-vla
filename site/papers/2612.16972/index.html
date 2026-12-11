@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Think Like Doctor Strange: Marginalizing over Imagined Futures in Latent World-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 MIRAI，一种潜在世界-动作模型（latent WAM），通过在多个想象未来上边缘化来预测动作，避免依赖单一未来预测。 在约 1,400 小时无动作标签的视频上进行自监督预训练，解决现有 WAM 依赖大量动作标注数据和易受单一未来错误影响的问题。 统一潜在动作学习与视频世界模型于共享 VAE 潜在空间，消除了伪标签生成和潜在空间对齐的需要。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.16972">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">Think Like Doctor Strange: Marginalizing over Imagined Futures in Latent World-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.16972" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.16972" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 MIRAI，一种潜在世界-动作模型（latent WAM），通过在多个想象未来上边缘化来预测动作，避免依赖单一未来预测。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.16972.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.16972.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.16972.webp" alt="Think Like Doctor Strange: Marginalizing over Imagined Futures in Latent World-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Jiayi Zhou、Zuntao Liu、Sifeng Shang、Chenyu Lin、Kaiya…</p>
+        <ul class="article-facts"><li>arXiv 2612.16972</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Jiayi Zhou</strong>、<strong>Zuntao Liu</strong>、<strong>Sifeng Shang</strong>、<strong>Chenyu Lin</strong>、<strong>Kaiyang Zhou</strong>（通讯作者）所属机构：<strong>香港浸会大学</strong></li><li><strong>Xiuying Wang</strong> 所属机构：<strong>北京邮电大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>MIRAI</strong>，一种潜在世界-动作模型（latent WAM），通过在多个想象未来上边缘化来预测动作，避免依赖单一未来预测。</li><li>在约 <strong>1,400 小时</strong>无动作标签的视频上进行自监督预训练，解决现有 WAM 依赖大量动作标注数据和易受单一未来错误影响的问题。</li><li>统一潜在动作学习与视频世界模型于共享 <strong>VAE 潜在空间</strong>，消除了伪标签生成和潜在空间对齐的需要。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>引入 <strong>MIRAI</strong>，将潜在动作学习与未来预测统一在视频世界模型的潜在空间中，简化训练流程，无需额外对齐或伪标签步骤。</li><li>提出<strong>测试时未来边缘化</strong>方法，基于<strong>最小贝叶斯风险（MBR）解码</strong>，通过多个潜在未来估计边缘潜在动作分布，提高动作生成准确性。</li><li>在仿真基准和真实世界任务上验证了 MIRAI 的强性能与数据效率，包括 <strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>CALVIN</strong> 和长时程操作任务。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>两阶段训练</strong>：阶段 1 联合预训练潜在动作模型（LAM）和视频世界模型，使用未来视频重建目标在 VAE 潜在空间中学习；阶段 2 冻结 LAM、VAE 和文本编码器，微调视频 DiT 并训练动作头。</li><li><strong>LAM 设计</strong>：包含逆动力学模型（IDM）和前向动力学模型（FDM），IDM 使用 spatio-temporal transformer 和向量量化（VQ）层产生 4 个连续动作 token，码本大小为 16；FDM 基于当前状态、潜在动作和指令重建未来潜在状态。</li><li><strong>视频世界模型</strong>：基于 <strong>Wan2.2-TI2V-5B</strong> 的 DiT，使用流匹配目标进行微调，将 17 帧视频压缩为 5 个潜在状态。</li><li><strong>测试时未来边缘化</strong>：采样 <strong>N=10</strong> 个想象未来，IDM 为每个未来预测潜在动作，通过 MBR 解码选择 medoid（最小平均 ℓ2 距离）作为最终潜在动作，用于条件动作头生成动作 chunk。</li><li><strong>动作头</strong>：采用与视频 backbone 同深度的 DiT，共享自注意力，交叉注意力到指令、本体感受和潜在动作 token。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>预训练数据</strong>：<strong>Open X-Embodiment</strong> 中 26 个机器人数据集和 <strong>Ego4D</strong> 中的以自我为中心的人类视频，总计约 <strong>1,400 小时</strong>，无动作标签。</li><li><strong>下游基准</strong>：<strong>LIBERO</strong>（四个套件）、<strong>LIBERO-Plus</strong>（零样本泛化）、<strong>CALVIN</strong>（ABC→D 设置）、以及六个真实世界操作任务。</li><li><strong>模型规模</strong>：视频世界模型使用 <strong>Wan2.2-TI2V-5B</strong>（约 5B 参数），冻结 VAE 和文本编码器，LAM 和动作头参数未明确给出。</li><li><strong>训练资源</strong>：预训练 100,000 步，batch size 256，学习率 <strong>1e-4</strong>；测试时边际化使用 N=10 个想象未来；具体 GPU/TPU 型号未在原文中提及。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：平均成功率达到 <strong>98.8%</strong>，超过 <strong>π0.5</strong>（96.9%）、<strong>LingBot-VA</strong>（98.5%）和 <strong>UniVLA</strong>（95.2%）等基线；在 Spatial 和 Goal 套件上表现最佳。</li><li><strong>LIBERO-Plus</strong>：零样本泛化成功率为 <strong>79.3%</strong>，在语言、噪声和布局扰动类别上领先，未来边缘化使整体成功率提升 1.6 个百分点，背景变化下提升 6.1 个百分点。</li><li><strong>CALVIN ABC→D</strong>：平均连续完成任务数从 <strong>3.73 增至 4.34</strong>，在完成 1-3 个连续任务的成功率上排名第一。</li><li><strong>真实世界操作</strong>：获得最高平均成功率 <strong>85.0%</strong>，展示出在长时程任务中的潜力。</li><li><strong>消融实验</strong>：分析了想象未来数量（N）的影响、边际化与随机选择的对比、微调数据效率以及想象未来错误对执行的影响。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.17024/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">DoS-VLA: Distilling Optimized Safety Policies into Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.16918/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">MiDiVLA: Pretraining Vision-Language-Action Models with Multi-Scale Decoupled Latent Actions from Internet Videos</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
