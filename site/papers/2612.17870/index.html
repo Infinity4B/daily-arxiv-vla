@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gesture-in-the-Loop: Continuous and Compositional Human-Robot Interaction with Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Gesture-in-the-Loop (GiL) 范式，让自然人类手势在机器人执行过程中提供持续视觉引导，从而支持 VLA 策略在语义动态和物理动态下的在线交互切换与动态交互匹配 解决现有 VLA 模型主要面向固定目标执行、难以在人类意图和物理条件实时变化时连续交互的问题 通过原子到组合学习、异步推理和前馈-PD 动作块拼接，实现无需显式手势分类器或符号技能路由的连续可组合交互" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.17870">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-11">2026-12-11</time></p>
+        <h1 class="article-title">Gesture-in-the-Loop: Continuous and Compositional Human-Robot Interaction with Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.17870" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.17870" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Gesture-in-the-Loop (GiL) 范式，让自然人类手势在机器人执行过程中提供持续视觉引导，从而支持 VLA 策略在语义动态和物理动态下的在线交互切换与动态交互匹配</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.17870.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.17870.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.17870.webp" alt="Gesture-in-the-Loop: Continuous and Compositional Human-Robot Interaction with Vision-Language-Action Policies 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">所有作者均来自 中国移动（杭州）信息技术有限公司（China Mobile (Hangzhou) In…</p>
+        <ul class="article-facts"><li>arXiv 2612.17870</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>所有作者均来自 <strong>中国移动（杭州）信息技术有限公司</strong>（China Mobile (Hangzhou) Information Technology Co., Ltd., Hangzhou 310023, China）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Gesture-in-the-Loop (GiL)</strong> 范式，让自然人类手势在机器人执行过程中提供持续视觉引导，从而支持 VLA 策略在语义动态和物理动态下的在线交互切换与动态交互匹配</li><li>解决现有 VLA 模型主要面向固定目标执行、难以在人类意图和物理条件实时变化时连续交互的问题</li><li>通过原子到组合学习、异步推理和前馈-PD 动作块拼接，实现无需显式手势分类器或符号技能路由的连续可组合交互</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Gesture-in-the-Loop 范式</strong>，统一在线交互切换（语义动态）和动态交互匹配（物理动态），通过连续视觉手势引导 VLA 策略</li><li>展示 <strong>原子到组合学习</strong>：仅用独立原子演示微调的 VLA 策略可泛化到无重置交互序列和未见过的中途切换，无需额外手势分类或技能路由</li><li>设计 <strong>交互响应异步执行</strong>：结合异步推理、时间对齐和带约束的 feedforward-PD 动作块拼接，实现响应式连续执行</li><li>构建 <strong>GiL-Bench</strong> 真实机器人基准：包含 4 个 VLA 骨干、3 个交互套件、2608 个评估单元和 3074 个演示</li><li>实证揭示 <strong>能力-适应性差距</strong>：固定目标成功率相同的骨干在中途重定向等交互适应性任务上差异显著</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>连续交互形式化</strong>：策略接收图像 \(I_t\)、本体状态 \(s_t\) 和持久任务指令 \(\ell\)，预测动作块；手势变化通过视觉流传递，驱动在线行为更新</li><li><strong>多粒度原子到组合学习</strong>：按套件设定阶段级、技能级和技能+侧级原子演示，训练集排除中途切换和完整多步轨迹</li><li><strong>异步执行与时间对齐</strong>：推理线程与执行线程重叠，丢弃过期样本，对齐有效未来参考到执行时间</li><li><strong>Feedforward-PD 动作块拼接</strong>：从当前命令位置和速度出发，使用参考速度/加速度前馈加 PD 反馈，并对命令加速度和速度进行限幅，半隐式积分生成替换轨迹</li><li><strong>对比基线</strong>：同步执行（Sync）与异步+平滑速度（Async+SV）；异步调度固定下比较平滑速度与 Min-Jerk 融合规则</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：自建 <strong>GiL-Bench</strong>，包含 3074 个真实机器人演示，共 1,153,261 帧原始数据，分布在三个套件 E1（AgiBot G1，16 维动作，1488 集，549,053 帧）、E2（Ti5 T170c，26 维动作，1186 集，402,447 帧）、E3（Ti5 T170c，29 维动作，400 集，201,761 帧）</li><li><strong>模型骨干</strong>：微调了 <strong>π0.5</strong> 和 <strong>GR00T N1.5、N1.6、N1.7</strong> 四种 VLA 模型，每个套件分别微调一个策略</li><li><strong>动作块</strong>：预测步长 \(H=50\)，记录频率 30 Hz，低层控制率和异步更新间隔独立于记录频率</li><li><strong>训练资源</strong>：论文未明确列出 GPU/TPU 等具体硬件资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：真实机器人平台 <strong>AgiBot G1</strong>（E1）和 <strong>Ti5 T170c</strong>（E2/E3），共 2608 个评估单元</li><li><strong>主要指标</strong>：任务成功率、重定向率、切换成功率、四步组合成功率、命令响应延迟、上升时间、跟踪残差等诊断指标</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 静态抓取成功率最高 87.0%（π0.5），但 N1.5 与 N1.6 静态抓取同为 82.3%，中途重定向率差距达 28.3 个百分点（56.7% vs 85.0%）</p>
+<p> - 中途手势切换平均成功率范围 <strong>81.3%–95.3%</strong>（N1.7 最高）</p>
+<p> - 无重置四手势组合成功率为 <strong>70.8%–87.5%</strong>（N1.7 最高 87.5%）</p>
+<p> - 异步执行相比同步执行显著提升：π0.5 四步完成率从 41.7% 升至 79.2%，N1.7 从 45.8% 升至 87.5%</p>
+<p> - 异步模式下命令响应延迟中位数由约 1.1 s 降至 154–306 ms，cue-to-90% 时间减少约 0.5 s</p>
+<p> - 接触类型切换存在方向依赖性：high-five→handshake 成功率高于 handshake→high-five（29/32 vs 20/32）</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.17896/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">MCL-VLA: Multiple Choice Driving with Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.17766/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Rethinking Exploration in Online RL with Diffusion-Based Robot Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

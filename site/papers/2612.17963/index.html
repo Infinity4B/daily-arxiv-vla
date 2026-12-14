@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Man in the Middle of the Robot: Action-in-Transit Attacks on Chunked Remote Vision-Language-Action Inference - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究远程视觉-语言-动作（VLA）推理中，动作分块（action chunk）在服务器到机器人下行链路上的“传输中攻击”（Action-in-Transit, AiT） 现有 VLA 攻击多针对模型输入、权重或训练数据，本文首次系统评估对已生成动作块的延迟、选择性保持、重放、有界修改和丢包五类攻击 核心问题：即使启用 TLS，攻击者仍可通过延迟攻击影响控制时序，且受损服务器可发送被认证的错误动作；机器人本地检查能发现哪些异常、存在哪些局限" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.17963">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-11">2026-12-11</time></p>
+        <h1 class="article-title">Man in the Middle of the Robot: Action-in-Transit Attacks on Chunked Remote Vision-Language-Action Inference</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.17963" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.17963" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究远程视觉-语言-动作（VLA）推理中，动作分块（action chunk）在服务器到机器人下行链路上的“传输中攻击”（Action-in-Transit, AiT）</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.17963.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.17963.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.17963.webp" alt="Man in the Middle of the Robot: Action-in-Transit Attacks on Chunked Remote Vision-Language-Action Inference 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Universiti Tunku Abdul Rahman (UTAR)：Aun Yichiet、Yu…</p>
+        <ul class="article-facts"><li>arXiv 2612.17963</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Universiti Tunku Abdul Rahman (UTAR)</strong>：Aun Yichiet、Yu Liang Lai（马来西亚）</li><li><strong>Guangxi Minzu University</strong>：Juan Meng（中国）</li><li><strong>Nanning Normal University / Guangxi–Malaysia Joint Laboratory for Embodied Sensory AI</strong>：Shengbang Zhou、Fan Li（中国）</li><li><strong>National University of Singapore</strong>：Jing Jie Tan（新加坡）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究远程视觉-语言-动作（VLA）推理中，动作分块（action chunk）在服务器到机器人下行链路上的“传输中攻击”（Action-in-Transit, AiT）</li><li>现有 VLA 攻击多针对模型输入、权重或训练数据，本文首次系统评估对已生成动作块的<strong>延迟、选择性保持、重放、有界修改和丢包</strong>五类攻击</li><li>核心问题：即使启用 TLS，攻击者仍可通过延迟攻击影响控制时序，且受损服务器可发送被认证的错误动作；机器人本地检查能发现哪些异常、存在哪些局限</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出远程 VLA 动作块的<strong>威胁模型</strong>，区分 TLS 下路径攻击者仅能发起的时序攻击与受损服务器可同时发起的时序+内容攻击</li><li>量化<strong>时序攻击</strong>影响：固定 280 步预算下，500 ms 每块延迟使 <strong>π0</strong> 成功率从 0.97 降至 0.20；将固定步数改为移动步数后成功率恢复至 0.90，说明延迟主要导致超时而非轨迹偏离</li><li>量化<strong>内容攻击</strong>影响：受每坐标训练动作范围约束的有界持久偏置使 <strong>SmolVLA</strong> 成功率从 0.87 降至 0.17；重放块使机械臂在 1 秒内偏离参考路径</li><li>评估<strong>机器人本地检查</strong>能力：SmolVLA 上重放检测 29/30、偏置检测 24/30，但延迟仅检测 11/30；π0 上重放 5/30、偏置 3/30；拒绝并重新请求未提升任务完成率，说明恢复需要独立于受攻击链路的路径</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>搭建由 <strong>LIBERO 机器人客户端、asyncio 攻击代理、策略服务器</strong>组成的测试床，代理仅修改下行动作块并记录完整日志</li><li>定义五类攻击：<strong>A1 延迟</strong>（每块延迟 d ms）、<strong>A2 延迟释放</strong>（对首个夹爪闭合块延迟）、<strong>A3 重放</strong>（用早前块替换并重写标识符）、<strong>A4 范围编辑</strong>（加入有界递增偏置并裁剪到训练动作 1–99 百分位）、<strong>A5 选择性丢包</strong>（以概率 p 丢弃特定阶段块）</li><li>提出四个仅依赖机器人自身时钟和数据的本地检查：<strong>T</strong> 时间新鲜度、<strong>C</strong> 重叠连续性、<strong>O</strong> 重叠一致性、<strong>P</strong> 合理性预测；并配置拒绝-重请求的恢复策略进行闭环测试</li><li>创新点在于将动作块长度 K 作为安全参数分析，并区分截止时间耗尽与轨迹偏离两类失败模式</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>LIBERO</strong> 的 <strong>libero_spatial</strong> 全部 10 个任务，20 Hz 控制，280 步预算</li><li>模型：<strong>SmolVLA</strong>（450M 参数，H=50，K=10，LeRobot 0.7.0，2 核 CPU 约 1.7 s/块）和 <strong>π0</strong>（openpi 的 pi0_libero 检查点，H=50，K=5，JAX 0.5.3，NVIDIA RTX 4080 16GB）</li><li>实验规模：核心实验执行 1,350 个闭环片段（保留 1,210），加上后续实验共执行 1,543 个、保留 1,400 个；另有 180 个 SmolVLA 离线回放和 2,245 个注入伪造块</li><li>图片输入：360×360（SmolVLA）或 256×256 填充至 224×224（π0）</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：同步执行模式，固定 280 步预算（另有移动步数预算对照），服务器计算时间从机器人时钟中排除</li><li>主要指标：任务成功率、配对成功率变化、路径距离、关节限位接近事件、5 cm 相对干净路径偏离阈值</li><li>关键结果：</li></ul>
+<p> - <strong>A4 有界偏置</strong>：SmolVLA 成功率 0.87→0.17；π0 成功率 0.97→0.57</p>
+<p> - <strong>A1 500 ms 延迟</strong>：π0 固定预算下成功率 0.97→0.20；给予 280 个移动步后 27/30 成功</p>
+<p> - <strong>K 的作用</strong>：π0 采用 K=10 时对延迟的容忍约为 K=5 时的两倍</p>
+<p> - <strong>机器人本地检查</strong>：SmolVLA 对重放 29/30、偏置 24/30 检测成功，但延迟仅 11/30；π0 上仅检测到 5/30 重放和 3/30 偏置，且都在偏离路径 5 cm 之后；拒绝并重请求未改善闭环任务完成</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.18007/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">σ-Shift: Rethinking Flow Initialization for One-Step Action Generation in World-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.17955/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Learning from Expert Takeovers: Adaptive Single-Stage Post-Training for Closed-Loop Autonomous Driving</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

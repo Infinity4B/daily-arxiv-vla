@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fast Inference, Better Generalization: Region-Aware Supervision for World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究世界动作模型（WAM）的推理效率与泛化性，重点关注上下文型 WAM（Context-based WAM，如 Fast-WAM）在更具挑战性的基准（如 LIBERO-Plus）上泛化性能较弱的问题。 通过受控的线性二次高斯（LQG）抽象研究发现，在共享表示瓶颈中，动作相关信息与干扰信息竞争容量，强调动作相关的未来目标可降低动作预测误差。 基于此提出区域感知监督世界动作模型（RAS-WAM），仅在训练阶段对视频预测损失进行区域加权，在不增加模型大小和推理计算的前提下提升泛化性能。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.18449">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-11">2026-12-11</time></p>
+        <h1 class="article-title">Fast Inference, Better Generalization: Region-Aware Supervision for World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.18449" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.18449" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究世界动作模型（WAM）的推理效率与泛化性，重点关注上下文型 WAM（Context-based WAM，如 Fast-WAM）在更具挑战性的基准（如 LIBERO-Plus）上泛化性能较弱的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.18449.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.18449.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.18449.webp" alt="Fast Inference, Better Generalization: Region-Aware Supervision for World Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">清华大学（Tsinghua University）</p>
+        <ul class="article-facts"><li>arXiv 2612.18449</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>清华大学</strong>（Tsinghua University）</li><li><strong>中国科学院大学</strong>（University of the Chinese Academy of Sciences）</li><li><strong>蚂蚁集团</strong>（Ant Group）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>世界动作模型（WAM）</strong>的推理效率与泛化性，重点关注<strong>上下文型 WAM（Context-based WAM，如 Fast-WAM）</strong>在更具挑战性的基准（如 LIBERO-Plus）上泛化性能较弱的问题。</li><li>通过受控的<strong>线性二次高斯（LQG）</strong>抽象研究发现，在共享表示瓶颈中，动作相关信息与干扰信息竞争容量，强调动作相关的未来目标可降低动作预测误差。</li><li>基于此提出<strong>区域感知监督世界动作模型（RAS-WAM）</strong>，仅在训练阶段对视频预测损失进行区域加权，在不增加模型大小和推理计算的前提下提升泛化性能。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>利用受控 LQG 实验证明，在固定表示瓶颈下，动作相关的未来目标能改善动作预测和特征空间对齐。</li><li>提出 <strong>RAS-WAM</strong>，通过任务掩码对区域归一化的视频速度损失重新加权，仅修改训练损失，保持 Fast-WAM 的模型结构和推理效率不变。</li><li>在 <strong>LIBERO-Plus</strong> 和 <strong>RoboTwin</strong> 基准上验证了方法的有效性：在 LIBERO-Plus 上成功率提升 <strong>8.42 个百分点</strong>，在 RoboTwin 上提升 <strong>4.40 个百分点</strong>，并展示了更好的控制性能不一定伴随更好的未来视频保真度。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>LQG 受控研究</strong>：构造线性二次高斯系统，包含动作相关状态 \(e_t\) 和独立干扰状态 \(u_t\)，通过调节未来目标 \(Z_\alpha = \sqrt{\alpha} E_f + \sqrt{1-\alpha} U_f\) 中相关信息的比例 \(\alpha\)，研究共享瓶颈下未来监督的相关性对动作学习的影响。</li><li><strong>RAS-WAM 训练策略</strong>：使用预训练分割模型和任务引导检测获取机器人及任务对象区域的掩码，将视频流匹配损失按区域（任务区域和背景区域）分别归一化，引入超参数 \(\alpha_{\mathrm{reg}}\) 控制两者的相对权重，最终视频损失 \(\mathcal{L}_{\mathrm{vid}}^{\mathrm{RAS}} = \alpha_{\mathrm{reg}}\mathcal{L}_{\mathrm{rel}} + (1-\alpha_{\mathrm{reg}})\mathcal{L}_{\mathrm{nui}}\)。</li><li><strong>关键性质</strong>：区域归一化防止区域面积主导损失贡献；掩码仅在训练时用于损失计算，不加入模型输入或推理过程，因此模型结构、参数量和推理计算量均保持不变。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO-Plus</strong>：包含七类扰动（初始化、相机、语言、噪声、背景、布局、光照）的机器人操作基准，覆盖 Spatial、Object、Goal 和 Long（LIBERO-10）任务。</li><li><strong>RoboTwin</strong>：选取五个任务（移动订书机、锤击积木、按铃、开微波炉、将瓶子放入垃圾桶），每个任务 500 条随机化训练演示和 100 条随机化测试回合。</li><li><strong>模型规模</strong>：与 Fast-WAM 原始模型相同，参数量未显式改变；推理计算量 <strong>3.74 TFLOPs/调用</strong>，单次调用延迟约 <strong>254.6 ms</strong>。</li><li><strong>训练资源</strong>：论文未明确列出 GPU 类型或数量，采用 Fast-WAM 官方训练配方，并使用与基线相同的训练配置。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：在 LIBERO-Plus 和 RoboTwin 两个基准上进行统一评估，使用成功率（Success Rate, SR）作为主要指标，同时报告推理 TFLOPs、延迟和每秒调用次数。</li><li><strong>主要结果</strong>：</li></ul>
+<p> - <strong>LIBERO-Plus</strong>：Fast-WAM 平均成功率 50.25%，RAS-WAM（\(\alpha_{\mathrm{reg}}=0.75\)）达到 <strong>58.67%</strong>（+8.42 pp），且推理计算量保持 3.74 TFLOPs、延迟 254.6 ms、频率 3.93 Hz。</p>
+<p> - <strong>RoboTwin</strong>：五任务平均成功率从 82.20% 提升至 <strong>86.60%</strong>（+4.40 pp），其中移动订书机任务提升最大（+10 pp）。</p>
+<p> - <strong>消融实验</strong>：\(\alpha_{\mathrm{reg}}=0.75\) 在 LIBERO-Plus 上取得最佳成功率；同时，区域监督下未来视频的 SSIM 和 LPIPS 指标表明更好的控制性能并不与更高的未来视频保真度严格相关。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.18668/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Thinker-RSI: A Self-Improving Agentic Harness for Humanoid Robot</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.18403/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">WorldMemory: Unifying Recall and Prediction in World Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LAXE: Learning a Unified Latent Action Space across Embodiments - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 LAXE，一种学习跨具身统一潜在动作空间的框架，解决不同机器人动作空间异构、人类视频无动作标签导致策略难以共享训练的问题。 核心思路是将 视觉语言模型（VLM）作为潜在动作编码器，将 世界动作模型（WAM）作为解码器，两者联合训练；编码器将任意具身的视频片段压缩为潜在动作，解码器根据当前帧、状态和具身类型将该潜在动作解码为视频和该具身可执行的动作。 通过学习统一的潜在动作空间，策略可以在多个机器人甚至人类手部视频上训练，并支持潜在策略、多具身预训练和跨具身迁移。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.17745">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-10">2026-12-10</time></p>
+        <h1 class="article-title">LAXE: Learning a Unified Latent Action Space across Embodiments</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.17745" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.17745" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 LAXE，一种学习跨具身统一潜在动作空间的框架，解决不同机器人动作空间异构、人类视频无动作标签导致策略难以共享训练的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.17745.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.17745.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.17745.webp" alt="LAXE: Learning a Unified Latent Action Space across Embodiments 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University of California, Irvine（作者：Xinxuan Lu、Char…</p>
+        <ul class="article-facts"><li>arXiv 2612.17745</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University of California, Irvine</strong>（作者：Xinxuan Lu、Charless Fowlkes）</li><li><strong>Meta</strong>（作者：Zhe Wang、Shanlin Sun、Yuanhao Zhai、Wenyi Wu、Mengmeng Xu、Wei Liu）</li><li>其中 Zhe Wang 和 Shanlin Sun 为共同项目负责人（Project lead）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>LAXE</strong>，一种学习跨具身统一潜在动作空间的框架，解决不同机器人动作空间异构、人类视频无动作标签导致策略难以共享训练的问题。</li><li>核心思路是将 <strong>视觉语言模型（VLM）作为潜在动作编码器</strong>，将 <strong>世界动作模型（WAM）作为解码器</strong>，两者联合训练；编码器将任意具身的视频片段压缩为潜在动作，解码器根据当前帧、状态和具身类型将该潜在动作解码为视频和该具身可执行的动作。</li><li>通过学习统一的潜在动作空间，策略可以在多个机器人甚至人类手部视频上训练，并支持潜在策略、多具身预训练和跨具身迁移。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>LAXE 框架</strong>：使用 VLM 编码器和 WAM 解码器，联合训练于来自 19 个机器人与人类数据集的视频和动作上，学习跨具身的统一潜在动作空间。</li><li>证明在潜在动作空间中训练机器人策略优于在每个具身独立动作空间中训练：潜在策略在 <strong>RoboLab-120</strong> 上超越开源最先进模型（包括 FLUX 3 Action、OASIS WAM 等），并将优势扩展到多具身预训练。</li><li>证明学习到的潜在动作比先前潜在动作模型能更好地表示动作：在 <strong>LARY</strong> 表示探针上相对动作回归误差最低，且泛化到训练未见的环境（如 CALVIN、VLABench）。</li><li>证明潜在动作可跨相机视角和具身迁移：从机器人到机器人、从人类到家用手部视频到机器人，无需手工重定向或跟踪。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>编码器</strong>：从 <strong>Qwen3-VL-8B</strong> VLM 初始化，使用 LoRA 适配；输入采样关键帧、时空位置和相机名称，不输入动作或本体感觉；输出单个潜在动作 token（K=1）作为连续潜在表示。</li><li><strong>解码器</strong>：从 <strong>Cosmos3-Nano WAM</strong> 初始化，将文本条件替换为潜在动作 token；使用流匹配（flow matching）联合生成视频帧和该具身的原生动作。</li><li><strong>训练目标</strong>：联合最小化视频损失和动作损失的流匹配目标；所有机器人动作对齐到统一的共享动作布局（48 个共享通道 + 原生动作通道，零填充至 80 维），人类视频仅通过视频损失训练，EgoDex 额外监督腕部姿态和夹爪通道。</li><li><strong>潜在策略</strong>：用编码器为机器人数据标注潜在动作，训练潜在 VLA 从指令和最近观测预测潜在动作，解码器将潜在动作解码为动作块执行。</li><li><strong>多具身预训练</strong>：使用单一共享潜在头替代每个具身的动作头，使所有机器人数据训练同一个潜在预测头。</li><li><strong>跨具身迁移</strong>：滑窗编码任意视频，将潜在动作解码到任意机器人（以该机器人当前帧和状态为条件），执行后再解下一个窗口。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练使用 <strong>19 个机器人和人类视频数据集</strong>（包括 DROID、AgiBot World、RoboCOIN、LIBERO、RoboCasa365、RoboTwin、EgoDex 等；具体见附录）。</li><li>编码器模型：<strong>Qwen3-VL-8B</strong>（VLM，潜在策略策略模型用 Qwen3-VL-4B 初始化，复用 Xiaomi-Robotics-1 权重）。</li><li>解码器模型：<strong>Cosmos3-Nano WAM</strong>（16B 参数；注意：在潜在策略中解码器不参与策略训练，策略本身约 5B 参数）。</li><li>训练资源：<strong>128 个 GPU</strong>，联合训练 <strong>200,000 步</strong>；推理评估在 <strong>A100</strong> 上，潜在策略一个控制步（16 个动作）约 1.11 秒，即每个动作约 69 毫秒。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RoboLab-120 潜在策略</strong>：成功率 <strong>49.7%</strong>，平均任务进度 <strong>64.7</strong>；优于 FLUX 3 Action（42.9%）、Xiaomi-Robotics-1（40.3%）、OASIS WAM（39.0%）、Cosmos3-Nano-Policy（36.8%）等基线；各难度层（简单/中等/复杂）均最优。</li><li><strong>多具身预训练</strong>：共享潜在头全面优于每具身动作头——RoboLab-120 提升 <strong>+13.2</strong>（29.3% vs 16.1%），RoboTwin 未见过任务提升 <strong>+17.2</strong>（24.3% vs 7.1%），RoboCasa365 未见过复合任务提升 <strong>+7.5</strong>（27.5% vs 20.0%）；仅用 DROID 训练时在 RoboLab-120 上共享潜在头仍比回归头和流匹配头分别高 <strong>+9.9</strong> 和 <strong>+10.5</strong>。</li><li><strong>潜在动作表示（LARY 探针）</strong>：相对动作回归归一化 MSE 在 AgiBot（seen 0.627 / unseen 0.556）、RoboCOIN（seen 0.686 / unseen 0.904）、CALVIN（0.320）、VLABench（0.253）上均最低，优于 V-JEPA 2、DINOv3、LAPA、UniSkill 等基线。</li><li><strong>跨具身迁移（视频到动作）</strong>：在同一机器人上，方向余弦相似度 0.89–1.00、朝向 0.60–0.99、夹爪一致率 87.2–99.8%，显著优于 UniSkill；在 LIBERO 训练演示上接近完美（方向 1.00），在未见机器人（RoboLab、RoboCasa、RoboTwin）上也保持较高一致性；人类手部视频到机器人演示在 LIBERO 上完成任务，另两个机器人跟随运动。</li><li><strong>推理速度</strong>：在 A100 上，潜在策略 1.11 秒生成 16 个动作（69 毫秒/动作），Cosmos3 策略需 2.68 秒生成 32 个动作（84 毫秒/动作）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.17748/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">NetVLA: Networked Vision-Language-Action Models for Coordinated Multi-Robot Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.17206/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Warp Your View, Rethink Your Action: Geometry-Predictive VLA for Fine-Grained UAV Navigation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

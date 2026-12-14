@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dash3R: Learning and Evaluating In-the-wild Dashcam Odometry - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Dash3R 模型与 Dash3R-Bench 基准，旨在将视觉里程计扩展到无标签的野外行车记录仪视频。 Dash3R 是一种前馈度量视觉里程计模型，联合使用有姿态标签的驾驶数据和 2400 万无标签行车记录仪片段进行训练，通过潜在动作世界模型在冻结 DINOv3 特征上进行自监督，使无标签视频塑造姿态表示。 Dash3R-Bench 是一个公开基准，包含 1000 个配有 RTK/INS 真值的车队场景和 1000 个在线行车记录仪视频，采用无标签的轨迹重投影误差（TRE）作为代理评估指标。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.18840">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-11">2026-12-11</time></p>
+        <h1 class="article-title">Dash3R: Learning and Evaluating In-the-wild Dashcam Odometry</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.18840" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.18840" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Dash3R 模型与 Dash3R-Bench 基准，旨在将视觉里程计扩展到无标签的野外行车记录仪视频。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.18840.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.18840.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.18840.webp" alt="Dash3R: Learning and Evaluating In-the-wild Dashcam Odometry 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Wayve</p>
+        <ul class="article-facts"><li>arXiv 2612.18840</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Wayve</strong></li><li><strong>Simon Fraser University</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Dash3R</strong> 模型与 <strong>Dash3R-Bench</strong> 基准，旨在将视觉里程计扩展到无标签的野外行车记录仪视频。</li><li><strong>Dash3R</strong> 是一种前馈度量视觉里程计模型，联合使用有姿态标签的驾驶数据和 2400 万无标签行车记录仪片段进行训练，通过潜在动作世界模型在冻结 DINOv3 特征上进行自监督，使无标签视频塑造姿态表示。</li><li><strong>Dash3R-Bench</strong> 是一个公开基准，包含 1000 个配有 RTK/INS 真值的车队场景和 1000 个在线行车记录仪视频，采用无标签的轨迹重投影误差（TRE）作为代理评估指标。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Dash3R</strong> 模型及训练配方，利用潜在动作世界建模将监督姿态表示与野外目标分布对齐，无需额外标签。</li><li>发布 <strong>Dash3R-Bench</strong> 基准，包含两个互补 split：1000 个有真值场景用于度量评估，1000 个无标签行车记录仪场景用于 TRE 评估，并公开轨迹、标定、预计算轨迹和评估代码。</li><li>引入 <strong>轨迹重投影误差（TRE）</strong> 作为无标签代理指标，并验证其与地面真值误差的强相关性（Pearson r=0.926）。</li><li>在 Dash3R-Bench 上，Dash3R 相比最强基线将 Sim(3) 对齐轨迹误差降低 6.9 倍，度量尺度误差低于 2%，并在 GT 和 dashcam split 上取得最低 TRE。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>模型采用 <strong>ViT-L/16</strong> 编码器和 24 层交替帧/全局注意力聚合器，输入 16 帧片段，预测相对旋转、尺度归一化平移、视场角和全局尺度。</li><li><strong>潜在动作世界模型</strong>：从姿态 token 读取低维潜在动作，通过 8 层时空 transformer 预测下一帧的冻结 <strong>DINOv3-S/16</strong> 特征，损失仅通过潜在动作传递，从而塑造姿态表示。</li><li>训练目标包括迭代姿态损失（对所有帧对监督）、尺度损失、逐 patch 深度损失和世界模型损失（余弦距离）。</li><li>三种缩小标注数据与野外数据差距的机制：对标注数据施加行车记录仪风格增强（相机旋转、裁剪、反射、模糊等）；将 2400 万无标签行车记录仪片段仅用于世界模型损失；添加合成数据（Mid-Air、TartanAir v2、TartanGround、ParallelDomain-4D、Virtual KITTI 2）扩大姿态分布。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练数据：57.7M 有标签车队片段、公开驾驶数据集（如 Zenseact Open Dataset 等）、24.0M 无标签行车记录仪片段、约 13% 合成数据（包含 Mid-Air、TartanAir v2、TartanGround、ParallelDomain-4D、Virtual KITTI 2）。</li><li>模型规模：总参数约 <strong>1.3B</strong>，推理时使用约 1.1B 参数。</li><li>训练资源：<strong>128 块 H100 GPU</strong>，训练 220k 步，每 GPU 一个 16 帧片段，使用 AdamW 优化器，学习率 1e-4 余弦衰减。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：KITTI Odometry（116 个 20 秒片段）、NVIDIA AV（200 个测试片段）、Dash3R-Bench GT（1000 个场景，30 秒片段）和 Dash3R-Bench Dashcam（1000 个片段）。</li><li>主要指标：Sim(3) 对齐 ATE (S-ATE)、单步平移误差 (RTE)、单步旋转误差 (RPE，度)、路径尺度误差 (%) 和无标签 TRE (%)。</li><li>在 NVIDIA AV 和 Dash3R-Bench GT 上，Dash3R 的 S-ATE 分别为 0.568 m 和 0.957 m，比最强基线低 9.2 倍和 6.9 倍，路径尺度误差低于 2%。</li><li>在 KITTI 零样本迁移中，Dash3R 的 S-ATE 为 1.171 m，为所有方法中最低，但路径尺度误差升至 8.99%。</li><li>TRE 结果：Dash3R 在 GT split 和 dashcam split 上分别取得 1.455% 和 1.146% 的最低 TRE，接近 GT 轨迹参考 1.441%。</li><li>离线适应：在基准视频上继续施加世界模型损失，TRE 进一步降至 1.437%（GT）和 1.142%（dashcam）。</li><li>消融实验验证了 dashcam 增强、DINOv3 世界模型目标、合成数据和 V-JEPA 2.1 初始化对最终性能的贡献。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.19032/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Visual Thought Action Model: Grounding Video Foundation Models for Generalizable Robot Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.18668/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Thinker-RSI: A Self-Improving Agentic Harness for Humanoid Robot</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

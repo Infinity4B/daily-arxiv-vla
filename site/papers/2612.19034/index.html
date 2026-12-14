@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PLAMI: Efficient Robot Agents for Long-Horizon Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 PLAMI，一个面向长时程机器人操作的智能体框架，结合冻结的视觉-语言-动作模型（VLA）与通用智能体的推理能力 解决 VLA 在长时程推理和故障恢复上的不足，以及智能体直接控制机器人所导致的推理开销过大问题 通过规划（Plan）、监控（Monitor）、干预（Intervene）三个模块实现闭环执行，且所有决策仅依赖机器人可访问信息，不使用特权环境状态或任务成功信号" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.19034">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-11">2026-12-11</time></p>
+        <h1 class="article-title">PLAMI: Efficient Robot Agents for Long-Horizon Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.19034" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.19034" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 PLAMI，一个面向长时程机器人操作的智能体框架，结合冻结的视觉-语言-动作模型（VLA）与通用智能体的推理能力</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.19034.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.19034.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.19034.webp" alt="PLAMI: Efficient Robot Agents for Long-Horizon Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Inria, École normale supérieure, CNRS, PSL Research…</p>
+        <ul class="article-facts"><li>arXiv 2612.19034</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Inria, École normale supérieure, CNRS, PSL Research University</strong>（法国巴黎）</li><li><strong>Czech Institute of Informatics, Robotics and Cybernetics, Czech Technical University in Prague</strong>（捷克布拉格）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>PLAMI</strong>，一个面向长时程机器人操作的智能体框架，结合冻结的视觉-语言-动作模型（<strong>VLA</strong>）与通用智能体的推理能力</li><li>解决 VLA 在长时程推理和故障恢复上的不足，以及智能体直接控制机器人所导致的推理开销过大问题</li><li>通过<strong>规划（Plan）、监控（Monitor）、干预（Intervene）</strong>三个模块实现闭环执行，且所有决策仅依赖机器人可访问信息，不使用特权环境状态或任务成功信号</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>PLAMI</strong> 闭环智能体框架，集成任务规划、执行监控和选择性干预，与冻结 <strong>VLA</strong> 协同完成长时程操作</li><li>设计统一工具接口，支持灵活的策略调用、结构化执行报告、紧凑视觉摘要以及基于传感器深度定位的直接控制干预</li><li>在 <strong>RoboCasa365</strong>、<strong>RoboVoLo</strong> 和真实 <strong>UR5</strong> 机器人上验证框架，显著提升任务成功率，并降低推理成本</li><li>通过大量消融实验证明执行反馈和选择性干预的关键作用，展示了策略执行与智能体直接控制的互补性</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>任务规划与策略执行</strong>：智能体将指令分解为子任务，并通过 <code>run_policy</code> 调用冻结 VLA，给定步骤预算和指令，执行子任务</li><li><strong>执行监控</strong>：构建结构化执行报告和紧凑视觉摘要（多相机关键帧网格），供智能体评估执行结果；支持按需获取高分辨率图像或 3D 度量深度</li><li><strong>干预与恢复</strong>：当策略执行失败时，智能体可重试策略（最多两次），或通过 <code>move_to</code>、<code>set_gripper</code>、<code>query_depth</code> 等工具进行直接控制干预；运动目标依据深度传感测量进行 3D 定位</li><li>所有决策（包括任务终止）完全基于机器人自身观测，不依赖仿真器成功信号或外部信息</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>RoboCasa365</strong>（50 个目标任务，18 个原子任务、16 个已见组合、16 个未见组合）、<strong>RoboVoLo</strong>（126 个桌面操作任务，分为四个套件）</li><li>VLA 策略：<strong>Xiaomi-Robotics-1</strong>、<strong>RLDX-1</strong>、<strong>GR00T N1.5</strong>、<strong>π₀.₅</strong>（论文未明确提供各模型参数量）</li><li>智能体模型：<strong>Claude Opus 5.5</strong>（默认）、<strong>Claude Opus 4.6</strong>、<strong>GPT-6.2 Astra</strong>、<strong>Qwen3.8-27B</strong> 等</li><li>真实机器人：<strong>UR5</strong> 机械臂，配备 <strong>Weiss WSG50</strong> 夹爪和 3 个 <strong>Orbbec Femto Mega</strong> RGB-D 相机；π₀.₅ 策略在 4 个任务上用 50 条遥操作演示微调</li><li>训练与评估资源：论文未明确披露 GPU/TPU 等具体硬件，推理主要依赖商业 API</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>在 <strong>RoboCasa365</strong> 的 50 个目标场景上，<strong>PLAMI</strong> 取得 <strong>71.4%</strong> 总体成功率，相较底层 VLA 提升 17.6 个百分点，比最优竞争方法（Harness VLA）高 14.2 个百分点</li><li>在 <strong>RoboVoLo</strong> 上总体成功率为 <strong>55.6%</strong>，比 π₀.₅ 策略（12.6%）提升 43.0 个百分点，比 VoLoAgent 高 13.8 个百分点</li><li>真实机器人实验取得 <strong>94.0%</strong> 成功率（VLA-only 仅 <strong>12.0%</strong>），未见任务上达到 <strong>80.0%</strong> 成功率；50 次试验平均耗时 6.5 分钟，平均推理成本 <strong>$1.16</strong></li><li>消融实验表明：去除直接控制导致成功率从 80.0% 降至 52.0%；视觉验证使组合任务成功率从 68.0% 提升至 78.0%；深度查询使总体成功率从 76.0% 提升至 80.0%</li><li>效率对比显示，PLAMI 相比纯智能体执行降低推理成本 35%，相比仅使用基础工具的智能体，在成功率提升 16.7 个百分点的同时，推理成本降低 <strong>3.6 倍</strong></li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.19038/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ArcheOne-3D: Grounding Any 3D Object in the Wild</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.19032/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Visual Thought Action Model: Grounding Video Foundation Models for Generalizable Robot Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

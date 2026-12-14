@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Visual Thought Action Model: Grounding Video Foundation Models for Generalizable Robot Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Visual Thought Action (VTA) 框架，通过 视觉思维（visual thought）将通用视频基础模型的先验知识落地到机器人操作。 核心问题：视觉指令跟随能力不能直接转化为高效的闭环机器人控制，且获取多样化操作技能通常依赖大量具身示范数据。 目标：仅用约 20 小时目标具身适配数据，利用大规模视频预训练获得可泛化操作知识，并实现高频闭环控制。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.19032">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-11">2026-12-11</time></p>
+        <h1 class="article-title">Visual Thought Action Model: Grounding Video Foundation Models for Generalizable Robot Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.19032" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.19032" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Visual Thought Action (VTA) 框架，通过 视觉思维（visual thought）将通用视频基础模型的先验知识落地到机器人操作。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.19032.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.19032.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.19032.webp" alt="Visual Thought Action Model: Grounding Video Foundation Models for Generalizable Robot Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">字节跳动 Seed（ByteDance Seed）</p>
+        <ul class="article-facts"><li>arXiv 2612.19032</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>字节跳动 Seed</strong>（ByteDance Seed）</li><li><strong>清华大学</strong></li><li><strong>北京大学</strong></li><li><strong>香港中文大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Visual Thought Action (VTA)</strong> 框架，通过 <strong>视觉思维</strong>（visual thought）将通用视频基础模型的先验知识落地到机器人操作。</li><li>核心问题：视觉指令跟随能力不能直接转化为高效的闭环机器人控制，且获取多样化操作技能通常依赖大量具身示范数据。</li><li>目标：仅用约 <strong>20 小时</strong>目标具身适配数据，利用大规模视频预训练获得可泛化操作知识，并实现高频闭环控制。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>证明通用视频基础模型（如 <strong>MiniMax H3</strong>）可作为可迁移操作知识来源，在约 20 小时适配数据下视觉指令跟随率达 <strong>88.13%</strong>，大幅优于大规模具身预训练模型 <strong>BAGEL</strong> 的 <strong>5.38%</strong>。</li><li>提出 <strong>VTA</strong> 框架，通过 <strong>事件完整视觉思维</strong> 和 <strong>动作接地规划记忆</strong> 将视觉规划与高频执行解耦，保留视频模型的事件级联合双向生成能力。</li><li>引入 <strong>逆动力学模型（IDM）</strong> 与 <strong>视觉-语言-动作（VLA）专家</strong> 联合训练，将密集视频表示编译为紧凑、动作接地的规划记忆，支持闭环反馈控制。</li><li>展示 <strong>视觉思维作为可复用接口</strong>：支持图像、视频、音频多模态上下文行为指定，无需 ICL 专用训练；提供稠密视频奖励用于强化学习；合成动作标注演示用于离线策略训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>智能体规划器将复杂指令分解为语义完整子任务，并为每个子任务分配执行时间预算。</li><li>视频专家 \(G_\theta\) 以自我视角、子任务指令和可选视觉历史为条件，生成完整语义子任务的视觉思维视频，保留双向联合去噪。</li><li>逆动力学模型 \(D_\phi\) 读取视频生成上下文，解码时间对齐的动作序列，并生成逐层键值形式的紧凑规划记忆 \(M_k\)。</li><li>反馈 VLA 专家 \(\mu_\psi\) 以规划记忆、当前多视角观测、机器人状态和执行历史为条件，进行高频动作块预测；执行前缀后重新观测并复用同一规划记忆。</li><li>两阶段训练：阶段一用条件流匹配和 LoRA 适配视频专家；阶段二冻结视频专家，联合优化 IDM 和 VLA，使动作损失梯度反向塑造规划记忆。</li><li>视觉思维支持多模态参考输入，无需额外的上下文学习训练；还可作为稠密视频相似度奖励（MSE）或生成合成演示的数据来源。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>RoboDojo-Open</strong>（8 个开放词汇任务，每任务 100 次评估）和 <strong>RoboTwin 2.0 Clean2Random</strong>（50 个任务中的 Clean-to-Random 设置，每任务 100 次测试）。</li><li>真实机器人：<strong>AgileX NERO</strong> 平台，5 个未见的真实世界任务。</li><li>模型：<strong>MiniMax H3</strong> 通用视频基础模型作为视频专家；对比模型包括 <strong>BAGEL</strong> 和 <strong>GPT-6 Astra</strong>。</li><li>训练数据规模：约 <strong>20 小时</strong>目标具身适配数据；BAGEL 持续预训练使用约 <strong>70,000 小时</strong>异构具身数据作为对比。</li><li>训练资源：论文正文未明确列出具体 GPU/TPU 型号与数量。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：RoboDojo-Open 开放词汇任务、RoboTwin 2.0 C2R 视觉泛化、真实机器人 AgileX NERO 测试。</li><li>主要指标：任务成功率、视觉指令跟随率、平均任务完成时间。</li><li>关键实验结果：</li></ul>
+<p> - <strong>MiniMax H3</strong> 在 RoboDojo-Open 上视觉指令跟随率达 <strong>88.13%</strong>；同等适配预算下 BAGEL 仅 <strong>5.38%</strong>。</p>
+<p> - VTA 在 <strong>RoboTwin Clean2Random</strong> 上任务成功率达 <strong>83.8%</strong>。</p>
+<p> - 真实世界 5 个未见过任务平均成功率 <strong>81%</strong>，无需任务专属微调。</p>
+<p> - 与 <strong>GPT-6 Astra 直接控制</strong>相比，VTA 成功率 81% vs 84%，平均完成时间从约 15 分钟降至 25 秒，约 <strong>36× 加速</strong>。</p>
+<p> - 消融实验验证了事件完整性、规划记忆联合训练以及稠密视频奖励在行为保持与闭环控制中的作用；合成演示可有效训练下游策略。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.19034/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PLAMI: Efficient Robot Agents for Long-Horizon Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.18840/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Dash3R: Learning and Evaluating In-the-wild Dashcam Odometry</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

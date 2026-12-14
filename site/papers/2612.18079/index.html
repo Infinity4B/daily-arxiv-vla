@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>A Generalist via Latent Actions for Real-World Robot Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 GLA（Generalist via Latent Actions），一种基于潜在动作监督的大规模视觉-语言-动作（VLA）模型，用于真实世界机器人操作 核心目标是解决通用机器人操作中动作标注数据稀缺的问题，通过利用大规模异构人类与机器人视频进行预训练，提升跨任务、跨环境和零样本泛化能力 为此开发了 MVP-LAM v2，一种无监督潜在动作学习框架，从异构视频中提取任务相关且视图一致的潜在动作，作为统一监督信号" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.18079">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-11">2026-12-11</time></p>
+        <h1 class="article-title">A Generalist via Latent Actions for Real-World Robot Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.18079" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.18079" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 GLA（Generalist via Latent Actions），一种基于潜在动作监督的大规模视觉-语言-动作（VLA）模型，用于真实世界机器人操作</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.18079.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.18079.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.18079.webp" alt="A Generalist via Latent Actions for Real-World Robot Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">首尔大学（Seoul National University）：Jung Min Lee、Jungwo…</p>
+        <ul class="article-facts"><li>arXiv 2612.18079</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>首尔大学（Seoul National University）</strong>：Jung Min Lee、Jungwoo Lee</li><li><strong>LG AI Research 物理智能实验室（Physical Intelligence Lab）</strong>：Kyuhwan Shim、Dowon Kim、Jisung Kim、Sihaeng Lee、Seung Hwan Kim、Jinhyung Kim 等</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>GLA</strong>（<strong>G</strong>eneralist via <strong>L</strong>atent <strong>A</strong>ctions），一种基于潜在动作监督的大规模视觉-语言-动作（VLA）模型，用于真实世界机器人操作</li><li>核心目标是解决通用机器人操作中<strong>动作标注数据稀缺</strong>的问题，通过利用大规模异构人类与机器人视频进行预训练，提升跨任务、跨环境和零样本泛化能力</li><li>为此开发了 <strong>MVP-LAM v2</strong>，一种无监督潜在动作学习框架，从异构视频中提取任务相关且视图一致的潜在动作，作为统一监督信号</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>MVP-LAM v2</strong>：扩展 MVP-LAM，通过两阶段训练学习任务无关和视图一致的潜在动作，支持从异构人类与机器人视频中提取可扩展的监督信号</li><li>提出 <strong>GLA</strong>：将潜在动作预测与连续机器人动作预测联合训练，使 VLM 和动作专家能够同时利用无标签人类视频和有标签机器人数据</li><li>在仿真与真实世界环境中系统评估三类通用操作能力：<strong>任务特定微调</strong>、<strong>分布外泛化</strong>、<strong>零样本泛化</strong>，GLA 在所有基准上总体表现最优</li><li>验证 GLA 与高层智能体（agentic control）结合时，在 <strong>LIBERO-Pro</strong> 上超越已有智能体操作方法，展现复杂任务中的技能编排能力</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>MVP-LAM v2 两阶段训练</strong>：</li></ul>
+<p> - 第 1 阶段：使用 VQ-VAE 学习每个视角下任务无关的潜在动作，结合语言嵌入和观察转移进行重建</p>
+<p> - 第 2 阶段：引入<strong>视图汇总层（View-Summarizing, VS）</strong>，通过自注意力聚合多视角表示，生成视图一致的潜在动作，并用于重建所有视角的下一帧</p>
+<ul><li><strong>GLA 模型架构</strong>：由 <strong>Qwen3.5-4B</strong> 视觉-语言模型（VLM）和基于流匹配的<strong>扩散 Transformer（DiT）动作专家</strong>组成</li><li><strong>双目标训练</strong>：</li></ul>
+<p> - VLM 预测 MVP-LAM v2 生成的离散潜在动作（自回归分类）</p>
+<p> - 动作专家以流匹配目标预测连续动作块（horizon H=16，动作维度 D=60）</p>
+<ul><li><strong>统一动作空间</strong>：通过实体特定的 URDF 和运动学模型，将不同机器人实体的状态和动作映射到共享维度，支持跨实体训练</li><li><strong>语言重标注</strong>：使用 <strong>Qwen3.8-27B</strong> 对机器人演示进行原子动作描述和指令生成，扩展语言多样性</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>预训练数据</strong>：约 <strong>14.1k 小时</strong>的异构人类与机器人视频，混合多个数据集（如 AgiBot World Colosseo、RoboAgent、RT-1、RH20T、EPIC-KITCHENS、Ego4D、Ego-Exo4D、Something-Something 等）</li><li><strong>仿真基准</strong>：<strong>LIBERO</strong>、<strong>RoboCasa-GR1</strong>、<strong>LIBERO-Plus</strong>、<strong>LIBERO-Para</strong>、<strong>RoboLab-120</strong>、<strong>MolmoSpaces</strong>、<strong>LIBERO-Pro</strong></li><li><strong>真实机器人平台</strong>：单臂 <strong>ROBOTIS OMY</strong> 和双臂 <strong>AI Worker</strong>（两者均未出现在预训练数据中）</li><li><strong>模型规模</strong>：VLM 为 <strong>Qwen3.5-4B</strong>；动作专家为 DiT；潜在动作码本大小 <strong>K=16</strong>，序列长度 <strong>N=4</strong>；动作块长度 <strong>H=16</strong>，动作维度 <strong>D=60</strong>，状态维度 <strong>66</strong></li><li><strong>训练资源</strong>：论文未明确披露具体 GPU/TPU 型号和数量</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>仿真任务特定微调</strong>：GLA 在 LIBERO 上成功率 <strong>99.2%</strong>，在 RoboCasa-GR1 上 <strong>58.0%</strong>，均优于所有基线（如 π0.5、GR00T-N1.7、MolmoAct2 等）</li><li><strong>仿真分布外泛化</strong>：GLA 在 LIBERO-Plus 上 <strong>92.9%</strong>，在 LIBERO-Para 上 <strong>85.0%</strong>，显著领先基线</li><li><strong>仿真零样本泛化</strong>：GLA 在 RoboLab-120 上 <strong>29.2%</strong>，在 MolmoSpaces 上 <strong>43.1%</strong>，无需目标基准微调</li><li><strong>真实世界任务特定微调</strong>：在 OMY 和 AI Worker 上平均任务进度 <strong>80%</strong>，为所有评估策略中最高</li><li><strong>真实世界分布外泛化</strong>：新视角下任务进度 <strong>80%</strong>，新环境下 <strong>59%</strong>，与基线差距进一步拉大</li><li><strong>真实世界零样本泛化</strong>：在多任务后训练后，对四个未见任务零样本评估平均任务进度 <strong>80%</strong></li><li><strong>消融实验</strong>：MVP-LAM v2 潜在动作监督和大规模人类视频预训练对零样本和分布外泛化至关重要；仅使用机器人动作预训练会降低零样本性能</li><li><strong>智能体控制</strong>：在 LIBERO-Pro 上，GLA 结合开放权重 VLM 智能体平均成功率 <strong>95%</strong>，在 6 个评估设置中的 5 个上取得最优</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.18169/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Beyond Task Success in Language-Conditioned Robotics</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.18007/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">σ-Shift: Rethinking Flow Initialization for One-Step Action Generation in World-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

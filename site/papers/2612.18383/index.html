@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Residual Velocity Steering: Adapting Frozen Flow VLAs Beyond Demonstrations - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究冻结的流匹配视觉-语言-动作（VLA）策略如何仅用少量狭窄演示，在宽分布漂移下纠正自身动作 提出 Residual Velocity Steering（RVS）：一种无需训练、无需反演的流策略自适应方法，通过检索演示中的“模型相对残差”修正解码过程 核心目标是让机器人既保留对当前场景的响应能力，又能利用少量演示中的局部纠正信息" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.18383">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-11">2026-12-11</time></p>
+        <h1 class="article-title">Residual Velocity Steering: Adapting Frozen Flow VLAs Beyond Demonstrations</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.18383" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.18383" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究冻结的流匹配视觉-语言-动作（VLA）策略如何仅用少量狭窄演示，在宽分布漂移下纠正自身动作</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.18383.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.18383.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.18383.webp" alt="Residual Velocity Steering: Adapting Frozen Flow VLAs Beyond Demonstrations 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者 Xinghua Guo、Tianxiao Bao、Xinrong Zheng、Mengyua…</p>
+        <ul class="article-facts"><li>arXiv 2612.18383</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者 <strong>Xinghua Guo、Tianxiao Bao、Xinrong Zheng、Mengyuan Zhang、Shibo He</strong> 来自 <strong>浙江大学</strong> 和 <strong>北京航空航天大学</strong></li><li><strong>Mengyuan Zhang</strong> 为通讯作者，标注单位包含浙江大学与北京航空航天大学</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究冻结的流匹配视觉-语言-动作（VLA）策略如何仅用少量狭窄演示，在宽分布漂移下纠正自身动作</li><li>提出 <strong>Residual Velocity Steering（RVS）</strong>：一种无需训练、无需反演的流策略自适应方法，通过检索演示中的“模型相对残差”修正解码过程</li><li>核心目标是让机器人既保留对当前场景的响应能力，又能利用少量演示中的局部纠正信息</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>RVS</strong>：在流策略每个去噪步中，用演示导出的速度残差修正冻结模型预测；同时提出 <strong>Res-Act</strong> 作为端点动作校正基线，两者共享演示窗口、检索权重、参考噪声和在线模型评估次数</li><li>从理论上分析残差何时比绝对专家动作更易迁移，给出 <strong>局部残差迁移判据</strong> 以及 RVS 与 Res-Act 在直桥速度场下等价、在一般场下存在路径耦合差异的条件</li><li>建立窄到宽评估协议：在 6 个 <strong>LIBERO-90</strong> 任务、9 类分布漂移、8 种方法上进行 <strong>4,320 个配对 rollout</strong> 对比</li><li>在 <strong>LIBERO</strong> 上取得冻结方法中最高的 <strong>52.4%</strong> 平均 OOD 成功率；在真实机器人 <strong>Franka FR3</strong> 上验证三演示自适应提升明显</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>为每条演示动作块构造从固定噪声 epsilon_* 到动作块的直线桥 b_i(t) = (1-t)a_i + t*epsilon_*，在 N=10 个去噪节点上计算路径速度与冻结模型预测速度的残差 delta v_{i,k}</li><li>离线残差库构建只需前向传播，不涉及 ODE 反演</li><li>在线时用冻结 VLM 第 14 层视觉语言前缀 token 的均值池化向量作为检索键，通过余弦相似度检索 K=5 个近邻，并用温度 tau=0.02 的 softmax 加权</li><li>解码时在每个 Euler 步将检索加权残差加到冻结模型对当前观测的预测速度上，使中间动作块发生改变，进而影响后续速度预测</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO-90</strong> 中的 6 个未见任务，并在 <strong>OOD-Plus</strong> 基准的 9 类分布漂移下评估（Goal、Clutter、View、Pose、Language、Lighting、Texture、Sensor、Composition）</li><li>基于开源冻结流模型 <strong>π0.5</strong>；动作块长度 H_a=10，维度 d_a=32，其中 7 个有效自由度，25 维零填充</li><li>每个任务仅使用 <strong>3 条演示</strong>，窗口步长为 5，在线去噪步数 N=10</li><li>模拟评估规模为 <strong>4,320 个配对 episode</strong>；真实机器人平台为 <strong>Franka FR3</strong> 拾放任务</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RVS</strong> 在 9 类漂移下平均 OOD 成功率为 <strong>52.4%</strong>，是保留权重方法中最高；<strong>Res-Act</strong> 为 <strong>49.3%</strong>，两者差异的配对置信区间包含 0</li><li>在基础先验较强的 <strong>In-Prior</strong> 任务上，RVS 达 <strong>69.3%</strong>，略高于 50M 参数 <strong>LoRA-Dual</strong> 的 <strong>65.9%</strong>；在基础先验较弱的 <strong>Out-of-Prior</strong> 任务上，RVS 为 <strong>35.6%</strong>，低于 LoRA-Dual 的 <strong>55.6%</strong></li><li>在传感器扰动（Sens）下，RVS <strong>60.0%</strong> 明显优于 LoRA-Dual <strong>51.7%</strong>；在多个漂移轴上 RVS 为最优或次优冻结方法</li><li>在 <strong>Franka FR3</strong> 真实机器人拾放任务中，为任务训练的基础策略加入三演示残差库后，成功率从 <strong>9/30</strong> 提升到 <strong>22/30</strong> 次试验</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.18403/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">WorldMemory: Unifying Recall and Prediction in World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.18169/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Beyond Task Success in Language-Conditioned Robotics</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
