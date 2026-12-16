@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Learning Where to Look: Privileged Observation-Goal Distillation for Active VLA Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对现有视觉-语言-动作（VLA）策略依赖被动观察、在目标被遮挡或视野外时缺乏操作所需视觉证据的问题，提出 特权观察-目标蒸馏（POGD） 框架。 POGD 通过训练时使用特权 RGB-D 和几何信息预测观察目标，让部署时仅使用腕部摄像头的学生策略学会主动调整视角，在操作前获取任务相关视觉信息。 论文在四个 RoboTwin 仿真场景中验证了方法，将平均任务成功率从 24.50% 提升至 42.25%，并在真实机器人上验证了有效性。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.19612">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-12">2026-12-12</time></p>
+        <h1 class="article-title">Learning Where to Look: Privileged Observation-Goal Distillation for Active VLA Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.19612" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.19612" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对现有视觉-语言-动作（VLA）策略依赖被动观察、在目标被遮挡或视野外时缺乏操作所需视觉证据的问题，提出 特权观察-目标蒸馏（POGD） 框架。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">Learning Where to Look: Privileged Observation-Goal Distillation for Active VLA Manipulation</p>
+</div></figure>
+        <p class="article-unit">西安交通大学（Xi’an Jiaotong University）</p>
+        <ul class="article-facts"><li>arXiv 2612.19612</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>西安交通大学</strong>（Xi’an Jiaotong University）</li><li><strong>深圳先进技术大学</strong>（Shenzhen University of Advanced Technology）</li><li><strong>Primotion</strong>（通讯作者单位）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对现有视觉-语言-动作（VLA）策略依赖被动观察、在目标被遮挡或视野外时缺乏操作所需视觉证据的问题，提出 <strong>特权观察-目标蒸馏（POGD）</strong> 框架。</li><li>POGD 通过训练时使用特权 RGB-D 和几何信息预测观察目标，让部署时仅使用腕部摄像头的学生策略学会主动调整视角，在操作前获取任务相关视觉信息。</li><li>论文在四个 RoboTwin 仿真场景中验证了方法，将平均任务成功率从 24.50% 提升至 42.25%，并在真实机器人上验证了有效性。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>POGD</strong> 框架，将特权观察-目标预测蒸馏到仅使用腕部摄像头的学生策略，使预训练 VLA 策略具备闭环视角调整能力，无需额外摄像头或特权输入。</li><li>构建了一个 <strong>基于 RoboTwin 的腕部主动观察基准</strong>，包含四个部分可观测的双臂操作场景和 1400 条演示，联合评估观察质量、观察时间和任务成功率。</li><li>在仿真和真实机器人上进行了系统评估，包括控制实验、消融实验、空间扰动测试和阶段转换分析，验证了特权信息和目标级蒸馏的贡献。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用预训练 <strong>π₀.₅</strong> 的 <strong>SigLIP–PaliGemma</strong> 视觉-语言主干作为共享编码器，并在训练中冻结其参数。</li><li>训练时使用特权教师（输入头部 RGB-D 图像、相机标定和物体/腕部摄像头位姿）预测观察目标；学生仅从腕部 RGB 图像、本体感觉和运动历史中推断相同目标。</li><li>学生通过目标级蒸馏和演示监督学习观察目标，同时使用 <strong>GRU</strong> 融合历史特征、本体感觉和运动反馈，实现短期视角调整动作预测。</li><li>部署时，学生策略根据预测的观察目标残差在 LOOK 阶段闭环调整腕部视角，达到阈值后切换到 TASK 阶段由 π₀.₅ 操作专家执行操作。</li><li>训练采用三阶段优化：监督初始化、渐进观察-目标蒸馏（可训练教师）、学生精炼（冻结教师）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：在 <strong>RoboTwin 2.0</strong> 中构建的四个仿真场景（<strong>Cabinet Retrieval、Behind-Barrier Grasping、Deep-Container Retrieval、Out-of-View Corner Grasping</strong>），共收集 <strong>1400 条演示</strong>（每个场景 350 条），部分 rollouts 由 <strong>GPT-6.1 Sol</strong> 控制生成。</li><li>模型基础：使用预训练 <strong>π₀.₅</strong> 的 SigLIP-PaliGemma 视觉-语言主干（冻结），学生观察分支和操作专家分别训练；观察历史窗口长度 H=4，视觉 token 为 4×4 空间网格共 32 个。</li><li>训练资源：论文未明确列出 GPU/TPU 具体型号，但使用预训练 VLA 模型作为主干，训练成本主要集中在学生观察分支和操作专家微调。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：四个 RoboTwin 仿真场景，每个场景多轮测试；真实世界实验在 <strong>Deep-Container Retrieval</strong> 和 <strong>Out-of-View Corner Grasping</strong> 上各进行 40 次试验。</li><li>评估指标：<strong>任务成功率（SR）</strong>、<strong>搜索得分（SS）</strong>（衡量观察质量，0-100）和 <strong>观察时间（OT）</strong>（成功稳定观察所需时间，越低越好）。</li><li>主要结果：POGD 平均 SR 为 <strong>42.25%</strong>，对比微调 π₀.₅ 的 24.50% 和 TAVIS-Hands 的 3.75%；平均 SS 达 <strong>99.83%</strong>，平均 OT 降至 <strong>2.16 秒</strong>。</li><li>空间泛化实验中，在未见空间布局下 POGD 平均 SR 为 16.00%（π₀.₅ 为 6.25%），SS 为 86.92，OT 为 2.14 秒。</li><li>消融实验表明：移除历史建模、特权教师信息、蒸馏损失或显式观察目标均会导致性能下降，验证了各组件的重要性。</li><li>真实世界实验中，POGD 将 Deep-Container Retrieval 成功率从 25.0% 提升至 <strong>55.0%</strong>，Out-of-View 从 27.5% 提升至 <strong>50.0%</strong>，并缩短了观察时间。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.19715/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">EASE: Guiding Vision-Language-Action Model Quantization with Execution-Aware Sensitivity</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.19314/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Robotic Reward-R1: RL-Based Reward Model Training for World-Model-Driven VLA Policy</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

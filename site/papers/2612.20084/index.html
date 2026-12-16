@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>IndoorUAV-v2: Benchmarking Indoor Vision-Language UAV Navigation at Larger Scale and Higher Fidelity - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="本文提出 IndoorUAV-v2，一个大规模室内视觉-语言无人机导航基准，解决现有基准在场景多样性、数据规模、物理真实性方面的不足。 重建 10,000 个多样化室内环境，集成 UE5 + ProjectAirSim 实现连续六自由度飞行动力学与刚体碰撞检测。 自动生成 270 万长时程跨区域 VLN 任务和 310 万细粒度 VLA 任务，并引入区域感知指标 RoomSR。 提出分层基线 NavMaster，结合高层多模态路线规划器与动作级审查策略，验证了精确指令跟随和无碰撞飞行仍具挑战性。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.20084">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-12">2026-12-12</time></p>
+        <h1 class="article-title">IndoorUAV-v2: Benchmarking Indoor Vision-Language UAV Navigation at Larger Scale and Higher Fidelity</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.20084" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.20084" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">本文提出 IndoorUAV-v2，一个大规模室内视觉-语言无人机导航基准，解决现有基准在场景多样性、数据规模、物理真实性方面的不足。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">IndoorUAV-v2: Benchmarking Indoor Vision-Language UAV Navigation at Larger Scale and Higher Fidelity</p>
+</div></figure>
+        <p class="article-unit">北京大学王选计算机研究所（Wangxuan Institute of Computer Technol…</p>
+        <ul class="article-facts"><li>arXiv 2612.20084</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京大学王选计算机研究所</strong>（Wangxuan Institute of Computer Technology, Peking University）</li><li><strong>华中科技大学电子信息与通信学院</strong>（School of Electronic Information and Communications, Huazhong University of Science and Technology）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>本文提出 <strong>IndoorUAV-v2</strong>，一个大规模室内视觉-语言无人机导航基准，解决现有基准在场景多样性、数据规模、物理真实性方面的不足。</li><li>重建 10,000 个多样化室内环境，集成 <strong>UE5 + ProjectAirSim</strong> 实现连续六自由度飞行动力学与刚体碰撞检测。</li><li>自动生成 <strong>270 万</strong>长时程跨区域 VLN 任务和 <strong>310 万</strong>细粒度 VLA 任务，并引入区域感知指标 <strong>RoomSR</strong>。</li><li>提出分层基线 <strong>NavMaster</strong>，结合高层多模态路线规划器与动作级审查策略，验证了精确指令跟随和无碰撞飞行仍具挑战性。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>构建 <strong>IndoorUAV-v2</strong> 统一可扩展框架，融合高保真仿真、自动化物理数据生成与基准评估。</li><li>重建 10k 个室内场景，通过 <strong>2D Gaussian Splatting</strong> 和 <strong>Poisson 表面重建</strong>生成空间对齐的视觉资产与碰撞网格，支持 6-DoF 飞行动力学。</li><li>生产大规模数据集：<strong>691,120</strong> 条物理执行轨迹、<strong>2,697,915</strong> 个 VLN 任务、<strong>3,078,444</strong> 个 VLA 任务，并附带分层指令注释。</li><li>提出区域感知指标 <strong>RoomSR</strong> 与分层基线 <strong>NavMaster</strong>，系统评估代表性方法，揭示安全室内飞行的核心瓶颈。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>场景重建</strong>：基于 Realsee3D 的 10,000 个室内场景，利用深度监督的 2DGS 提取视觉外观，Screened Poisson 重建碰撞网格，确保视觉与物理空间对齐。</li><li><strong>自动轨迹采集</strong>：通过 <strong>4D A\</strong>* 规划跨区域路径，在 ProjectAirSim 中执行闭环物理 rollout，获得具有真实姿态变化的 6-DoF 连续轨迹。</li><li><strong>分层指令注释</strong>：将轨迹分割为语义段，利用 <strong>Gemma 4 31B</strong> 提取空间关键帧描述，<strong>GLM-5.3-Flash</strong> 生成多风格 VLN 指令和 VLA 任务。</li><li><strong>NavMaster</strong>：由 <strong>Route Planner (RP)</strong>（GPT-6 Astra）生成高层子任务，<strong>Execution Supervisor (ES)</strong>（GPT-6.1 Sol）对 fine-tuned <strong>π0.5</strong> 策略的提案执行接受/拒绝/缩放/停止审查，实现增量规划与动作级仲裁。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：IndoorUAV-v2，包含 VLN 和 VLA 子集，覆盖 10,000 个室内场景（1,000 真实扫描 + 9,000 合成）。</li><li><strong>任务规模</strong>：VLN 任务 <strong>2,697,915</strong> 个；VLA 任务 <strong>3,078,444</strong> 个；辅助 Spatial VQA 数据。</li><li><strong>模型与参数量</strong>：使用 <strong>Gemma 4 31B</strong>（31B 参数）进行空间描述提取；<strong>GPT-6 Astra</strong> 和 <strong>GPT-6.1 Sol</strong> 作为 NavMaster 的规划与监督模块；策略模型 <strong>π0.5</strong> 通过 LoRA 微调；具体参数量未完全披露。</li><li><strong>训练资源</strong>：策略训练使用 <strong>4× NVIDIA A100 (80GB)</strong> 和 <strong>8× RTX 4090 (48GB)</strong> GPU。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：IndoorUAV-v2 测试集；VLN 测试集从超过 10m 的轨迹中采样 8k 轨迹；VLA 测试集约 40,000 段，分为 Easy/Hard 子集。</li><li><strong>评估指标</strong>：VLN 采用 SR (1.5m/1.0m)、OSR、RoomSR、NE、nDTW、CR、CSR；VLA 采用 SR、nDTW、CR。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - <strong>NavMaster</strong> 在 VLN 上取得 <strong>SR₁.₅m = 58.09%</strong>、<strong>RoomSR = 67.21%</strong>、<strong>CR = 63.81%</strong>，优于 GPT-6 Astra（SR 52.93%、RoomSR 62.57%、CR 72.86%）。</p>
+<p> - <strong>π0.5</strong> 在 VLA 任务上 <strong>SR = 53.94%</strong>，显著高于其他基线（AeroVLA 31.02%、StreamVLN 25.39%）。</p>
+<p> - 碰撞率在 VLA 任务中普遍低于 10%，但 VLN 任务碰撞率较高，表明长时程无碰撞飞行仍具挑战。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.20272/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Hierarchical Reinforcement Learning with Temporally-extended Latent Action World Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.19947/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Knowing When to Stop: Risk-Controlled Internal Stopping for Vision-Language-Action Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

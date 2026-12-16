@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Turning Actions Against Policies: Adversarial 3D Objects for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究在机器人工作空间放置固定 3D 载体，仅优化其表面纹理即可扰乱 视觉-语言-动作（VLA）模型 的闭环操作。 解决两个核心问题：如何显式指定应被对抗的控制决策，以及如何在原生渲染不可微的情况下可靠优化 3D 纹理。 提出 控制感知动作反转（Control-Aware Action Reversal） 与 原生前向纹理优化（Native-Forward Texture Optimization），并验证其对 OpenVLA 和 OpenVLA-OFT 的严重破坏。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.21649">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-14">2026-12-14</time></p>
+        <h1 class="article-title">Turning Actions Against Policies: Adversarial 3D Objects for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.21649" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.21649" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究在机器人工作空间放置固定 3D 载体，仅优化其表面纹理即可扰乱 视觉-语言-动作（VLA）模型 的闭环操作。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Turning Actions Against Policies: Adversarial 3D Objects for Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">论文全部作者均来自 西北工业大学（Northwestern Polytechnical Univers…</p>
+        <ul class="article-facts"><li>arXiv 2612.21649</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文全部作者均来自 <strong>西北工业大学</strong>（Northwestern Polytechnical University），位于中国西安。</li><li>主要作者包括 <strong>Wenxuan Wang</strong>、<strong>Wenhao He</strong>、<strong>Congqi Cao</strong>、<strong>Xuelin Qian</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究在机器人工作空间放置固定 3D 载体，仅优化其表面纹理即可扰乱 <strong>视觉-语言-动作（VLA）模型</strong> 的闭环操作。</li><li>解决两个核心问题：如何显式指定应被对抗的控制决策，以及如何在原生渲染不可微的情况下可靠优化 3D 纹理。</li><li>提出 <strong>控制感知动作反转（Control-Aware Action Reversal）</strong> 与 <strong>原生前向纹理优化（Native-Forward Texture Optimization）</strong>，并验证其对 <strong>OpenVLA</strong> 和 <strong>OpenVLA-OFT</strong> 的严重破坏。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>定义基于同状态干净预测的显式反动作目标，分别处理平移、旋转和夹爪分量，避免仅使用输出距离带来的歧义。</li><li>提出 <strong>原生前向梯度传输</strong>：在原生仿真器观测上评估策略损失与图像梯度，通过几何和外观对齐的代理渲染近似渲染雅可比。</li><li>在 <strong>LIBERO</strong> 四个套件上开展任务级 3D 纹理攻击，实现白盒破坏与跨模型迁移，且无需目标策略梯度或纹理更新。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>总体框架</strong>：离线采集干净轨迹并缓存干净预测，定义反动作目标；在线利用冻结策略和原生观测计算损失，通过代理桥接反向传播更新纹理 logits。</li><li><strong>控制感知动作反转</strong>：对每个动作 chunk，目标为等幅反向平移、逆旋转（SO(3) 转置）和相反夹爪二进制决策；分别使用 Smooth-L1、旋转矩阵 Frobenius 距离和 BCELogits 损失。</li><li><strong>轨迹条件分量平衡</strong>：利用干净轨迹中的末端平移、旋转和夹爪切换活动计算 softmax 权重；再用训练参考误差对各分量进行尺度校准，避免数值尺度与活动权重混淆。</li><li><strong>原生前向纹理优化</strong>：前向传播使用原生图像并停止梯度，反向传播通过可微代理 mipmap 采样和 RGB 响应映射近似纹理梯度，从而不直接对原生渲染器求导。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准数据：<strong>LIBERO-Spatial、LIBERO-Object、LIBERO-Goal、LIBERO-Long（LIBERO-10）</strong>，每套件 10 个任务，每个任务和条件 50 次闭环评估。</li><li>模型：主实验使用 <strong>OpenVLA</strong> 和 <strong>OpenVLA-OFT</strong>，补充材料中评估 <strong>π0.5</strong>。</li><li>攻击载体：固定棱柱，两个可训练面，标称边长 9 cm；每面使用 64×64 RGB logit 图，导出为 256×256 纹理。</li><li>优化配置：Adam 优化器，2500 次迭代，学习率 0.02，batch size 4；策略参数冻结，附录 F 提供计算与渲染成本分析。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>白盒攻击：<strong>OpenVLA</strong> 平均成功率从 76.40% 降至 17.05%（Δclean=59.35）；<strong>OpenVLA-OFT</strong> 从 97.05% 降至 32.70%（Δclean=64.35）。</li><li>相比动作差异最大化基准，动作反转在两个模型上均进一步降低成功率：OpenVLA 从 22.15% 降至 17.05%，OpenVLA-OFT 从 36.50% 降至 32.70%。</li><li>跨模型迁移：<strong>OpenVLA-OFT→OpenVLA</strong> 平均成功率降至 28.50%，相对 Gray 下降 32.35 个百分点；反向 <strong>OpenVLA→OpenVLA-OFT</strong> 仅下降 9.35 个百分点，呈现明显不对称。</li><li>消融与诊断：原生前向（NF）相比代理前向（SF）在 Adam 更新下具有更高的原生损失下降频率和更低的平均损失变化；RGB 增强映射优于仅几何映射。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.21654/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">WAMU: Understanding How World Action Models Use Video Representations to Generalize</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.21448/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Reasoning, Planning, Action: Physical-structured reasoning and dynamic planning for Articulated Object Manipulation Policy Learning</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

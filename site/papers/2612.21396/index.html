@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Beyond Force History: Coupled Force-Displacement Encoding and Active Probing for Contact-Rich VLAs - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对接触密集型视觉-语言-动作（VLA）策略中仅依赖力历史无法区分接触状态的问题：初始阻力积累与末端机械卡死产生的短期力轨迹几乎同构，但需采取相反动作（继续按压 vs. 安全卸载） 提出从接触起始时刻起联合编码腕部力/力矩与末端位移，并引入主动探测与持久响应记忆机制，以解决被动观测模糊时的接触状态判别 在五个 MuJoCo/robosuite 仿真任务和 70 条 Flexiv 机器人真实轨迹上验证方法；仿真擦拭任务中力带内时间占比提升超 41 个百分点，Flexiv 位移预测 MSE 降低 48.7%" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.21396">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-14">2026-12-14</time></p>
+        <h1 class="article-title">Beyond Force History: Coupled Force-Displacement Encoding and Active Probing for Contact-Rich VLAs</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.21396" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.21396" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对接触密集型视觉-语言-动作（VLA）策略中仅依赖力历史无法区分接触状态的问题：初始阻力积累与末端机械卡死产生的短期力轨迹几乎同构，但需采取相反动作（继续按压 vs. 安全卸载）</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #ef6c3f; --cover-to: #f6b13d; --cover-spot: #ffd59c; --cover-ink: #fff8ef" aria-hidden="true">
+  <p class="note-cover-title">Beyond Force History: Coupled Force-Displacement Encoding and Active Probing for Contact-Rich VLAs</p>
+</div></figure>
+        <p class="article-unit">论文 HTML 原文中未明确列出作者所属机构（可能因匿名投稿或摘要页面未显示）</p>
+        <ul class="article-facts"><li>arXiv 2612.21396</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文 HTML 原文中未明确列出作者所属机构（可能因匿名投稿或摘要页面未显示）</li><li>作者包括 <strong>Xuyu Fan</strong>、<strong>Jiaqi Fan</strong>、<strong>Jiarui Zhang</strong>、<strong>Xu Li</strong>、<strong>Yili Fu</strong></li><li>论文涉及使用 <strong>Flexiv 机器人</strong>采集的大规模示教轨迹，代码将发布于 <strong>GitHub</strong>（https://github.com/fanxuyu02/CoFD）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对接触密集型视觉-语言-动作（VLA）策略中仅依赖力历史无法区分接触状态的问题：初始阻力积累与末端机械卡死产生的短期力轨迹几乎同构，但需采取相反动作（继续按压 vs. 安全卸载）</li><li>提出从接触起始时刻起联合编码腕部力/力矩与末端位移，并引入主动探测与持久响应记忆机制，以解决被动观测模糊时的接触状态判别</li><li>在五个 MuJoCo/robosuite 仿真任务和 70 条 Flexiv 机器人真实轨迹上验证方法；仿真擦拭任务中力带内时间占比提升超 41 个百分点，Flexiv 位移预测 MSE 降低 48.7%</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>首个接触起始锚定的力-位移耦合编码</strong>：在时序第一层联合编码腕部六轴力/力矩与步进/接触-相对位移，保留载荷与运动协同演化信息，优于分离编码器</li><li><strong>主动探测与持久响应记忆</strong>：设计轴向卸载、横向微动、位置保持三类物理探测基元，由可观测接触规则触发；响应存储于带有效性标志的记忆槽，在探测离开局部窗口后仍可被策略读取</li><li><strong>接触门控动作调制</strong>：通过 adaRMS 将当前步力传感调制与物理特征调制求和，有效性标志确保卸载后探测响应持续作用于动作生成</li><li><strong>多形态迁移与审计分析</strong>：使用群组各向同性缩放实现跨机器人形态迁移，通过擦除/替换存储响应等反事实干预审计记忆读出机制</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>基础模型</strong>：基于 <strong>π₀.₅</strong> 流匹配动作专家和 <strong>PaliGemma</strong> 视觉-语言编码器，将图像、指令和离散化状态编码为共享前缀</li><li><strong>力-位移联合编码</strong>：采用双分支时序卷积网络（TCN）处理 16 步控制历史；每个分支中逐点卷积在同一时刻耦合力与运动，随后因果膨胀卷积（dilation=1,2）追踪动态演化；两分支特征拼接投影为接触嵌入，用于动作专家的自适应归一化</li><li><strong>接触-相对运动表示</strong>：21 维输入向量包含腕部力/力矩、步进位移、接触-相对位移、前一步动作命令及峰值归一化通道；对缩放采用群组各向同性缩放以保持力与运动方向夹角不变</li><li><strong>主动探测机制</strong>：Button 任务在达到力阈值后轴向卸载并保持；Peg 任务触发横向摆动；Pump 任务位置保持测力松弛；Lock 任务切向斜坡拉伸；探测后外控制器锁存响应轨迹并标记有效</li><li><strong>动力学监督</strong>：训练时附加五步预测头，预测未来力与位置变化（\(\mathcal{L}_{\text{dyn}}\)），与流匹配损失加权组合</li><li><strong>接触门控调制</strong>：调制系数 \(\gamma_t = c_t \gamma_{\text{cur},t} + \max(v_t, \max_{j=t-15}^{t} c_j) \gamma_{\text{phys},t}\)，其中 \(c_t\) 为力阈值检测，\(v_t\) 为探测槽有效性标志</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>仿真任务</strong>（MuJoCo/robosuite）：<strong>Button</strong>（180 轮三种子单次击发评分，包含正常/棘爪/可恢复/硬卡死四类工况）、<strong>Pump</strong>（36 可行 + 18 锁定）、<strong>Wipe-Hard</strong>（40 轮 ID 和 OOD 力带调节）、<strong>Peg</strong>（40 ID + 30 OOD 插入）、<strong>Lock</strong>（40 轮安全门销测试）</li><li><strong>真实数据</strong>：来自 <strong>ForceVLA</strong> 的 70 条 Flexiv 机器人轨迹，30 Hz 采样，57 条训练 + 13 条验证，用于真实到仿真的擦拭任务迁移</li><li><strong>训练预算</strong>：所有方法匹配 <strong>72k</strong> 训练窗口；ForceFlow* 使用 44.4 倍预算</li><li><strong>模型规模</strong>：以 π₀.₅ 动作专家为基础，结合两分支 TCN 接触编码器和专用探测编码器，参数规模未在原文中明确给出</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>Button 任务</strong>：主动探测+记忆（Active+Mem）综合合格率 <strong>51.1%</strong>，远优于 FACT（22.8%）和分离编码（24.4%）；硬卡死工况安全退出率 <strong>73.3%</strong> vs. 被动 Coupled+Dyn 的 35.6%；正常工况合格率 <strong>93.3%</strong></li><li><strong>Wipe 任务</strong>：首层耦合编码在目标力带内时间占比 <strong>63.7% (ID) / 57.1% (OOD)</strong>，相比 Sep-Tower 的 10.9/15.2 提升超 40 个百分点；Coupled+Dyn 相比反事实 FACT 峰值力超过 15N 的回合数显著降低（3/20 vs 12/20, p=0.0117）</li><li><strong>Lock 任务</strong>：Coupled 实现 <strong>82.5% 成功率 / 0 损伤</strong>，优于 FACT（65.0% / 2 损伤）；Active+Mem 达 <strong>85.0% / 1 损伤</strong>；切向探测 AUROC = <strong>1.000</strong>，远高于亚阈值轴向卸载的近随机判别</li><li><strong>真实到仿真迁移</strong>：各向同性耦合预训练相比仅力预训练，Flexiv 五步位移预测 MSE 降低 <strong>48.7%</strong>；微调后 ID 力带内时间占比提升 <strong>+13.6 个百分点</strong>（95% CI [+1.06, +28.57]），接近从头训练水平</li><li><strong>记忆读审计</strong>：Erase-All（清除有效性标志与内容）使锁定工况的中止概率从 0.9998 降至 0.4007；Erase-Content 和 Swap 仅产生弱变化（0.9981 和 0.9998），表明策略对记忆槽有效性标志最敏感</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.21441/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Cross-Terrain VLA: Vision-Language-Action Learning for Coordinated Quadrupedal Mobile Manipulation across Terrains</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.21380/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DriveDistill: A Unified Distillation Framework for Real-Time Autonomous Driving with Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

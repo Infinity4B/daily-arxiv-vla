@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DriveRSI: Recursive Self-Improvement of World Action Models for End-to-end Autonomous Driving - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 DriveRSI，首个面向驾驶世界行动模型（WAM）的递归自改进（RSI）框架 解决现有 WAM 仅将想象力用于动作生成、且后训练依赖外部固定奖励的问题 统一策略、模拟器和评估器于单一 混合 Transformer（MoT）架构中，实现自驱式迭代改进" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.22613">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-14">2026-12-14</time></p>
+        <h1 class="article-title">DriveRSI: Recursive Self-Improvement of World Action Models for End-to-end Autonomous Driving</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.22613" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.22613" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 DriveRSI，首个面向驾驶世界行动模型（WAM）的递归自改进（RSI）框架</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.22613.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.22613.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.22613.webp" alt="DriveRSI: Recursive Self-Improvement of World Action Models for End-to-end Autonomous Driving 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">香港大学（The University of Hong Kong）</p>
+        <ul class="article-facts"><li>arXiv 2612.22613</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>香港大学</strong>（The University of Hong Kong）</li><li><strong>中国科学技术大学</strong>（University of Science and Technology of China）</li><li><strong>复旦大学</strong>（Fudan University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>DriveRSI</strong>，首个面向驾驶世界行动模型（WAM）的<strong>递归自改进（RSI）</strong>框架</li><li>解决现有 WAM 仅将想象力用于动作生成、且后训练依赖外部固定奖励的问题</li><li>统一策略、模拟器和评估器于单一 <strong>混合 Transformer（MoT）架构</strong>中，实现自驱式迭代改进</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>DriveRSI</strong> 框架，将策略、模拟器和评估器统一到单个 MoT 模型中</li><li>设计<strong>失败集驱动</strong>的 RSI 循环，包含 <strong>Failure Mining</strong> 和 <strong>Joint Post-Training</strong> 两个步骤</li><li>引入 <strong>Consensus Advantage</strong> 机制，防止评估器被策略利用，同时支持联合训练</li><li>实现端到端自动驾驶<strong>四个基准上的 SOTA</strong> 性能（NAVSIM navtest/navhard、HUGSIM）</li><li>证明通过合成数据（<strong>SimScale</strong>）扩展训练集，能进一步提升性能</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>统一模型架构</strong>：采用 MoT，策略（1.76B）、模拟器（7.18B）、评估器（0.82B）各自拥有 Transformer 权重，共享 VAE 编码器</li><li><strong>因果注意力掩码</strong>：动作不关注未来；未来关注动作；价值 token 关注所有 token，实现推理时单轨迹不生成视频</li><li><strong>失败集挖掘</strong>：探测训练场景，收集策略失败（混合安全/不安全候选）、评估器失败（选择劣于确定性输出）、模拟器失败（人类轨迹明显优于策略）的场景</li><li><strong>联合后训练</strong>：采样 N 个候选并想象未来，策略用 <strong>Flow-GRPO</strong> 优化，评估器在相同候选上以 BCE 损失学习驾驶指标</li><li><strong>共识优势</strong>：仅当评估器预测值与场景基础奖励一致为正时保留优势，限制评估器误差的利用</li><li><strong>递归循环</strong>：每轮重新挖掘失败集，逐步提高探索强度 η，同时保持 βη 固定</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>NAVSIM</strong>：navtrain（103,288 场景）训练，navtest（12,146 场景）测试，navhard 用于两阶段评估</li><li><strong>HUGSIM</strong>：prechallenge345 场景，零样本闭环评估</li><li><strong>SimScale</strong>：基于 navtrain 日志生成的合成场景，扩展训练数据</li><li><strong>模型规模</strong>：策略 1.76B，模拟器 7.18B，评估器 0.82B；模拟器初始化自 Wan2.2-TI2V-5B</li><li><strong>训练资源</strong>：未明确提及具体 GPU/TPU 配置，仅描述使用 Euler 步、Flow-GRPO 等算法</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>NAVSIM navtest v1（PDMS）</strong>：DriveRSI-Scale 达到 <strong>92.1 PDMS</strong>，DriveRSI 为 92.0，超过所有对比方法</li><li><strong>NAVSIM navtest v2（EPDMS）</strong>：DriveRSI 达到 <strong>91.8 EPDMS</strong>，为 SOTA</li><li><strong>NAVSIM navhard</strong>：两阶段 EPDMS 达到 <strong>40.1</strong></li><li><strong>HUGSIM 闭环</strong>：零样本 HD-Score 达到 <strong>45.1</strong>，显著优于其他方法（如 DrivoR 40.0 等）</li><li><strong>Best-of-N 推理</strong>：使用 best-of-8 时，PDMS 可进一步提升至 92.1（Scale）或 92.2</li><li>消融实验表明，丢弃共识优势、单独使用评估器奖励或固定评估器均会导致性能下降</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.22644/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Collective Robot Learning through Shared Motor Experience</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.22363/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CP-VLA: Coding Prior-Guided Visual Token Pruning for Efficient Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

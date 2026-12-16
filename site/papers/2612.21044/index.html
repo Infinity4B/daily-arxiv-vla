@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SemAct-VLA: Causal Mask-to-Action Tuning for Online Target Rebinding - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究在线目标重绑定（online target rebinding）问题：机器人在执行过程中更换目标物体，要求策略替换正在进行的对象承诺并重定向后续动作。 指出现有视觉-语言-动作（VLA）策略将目标隐式编码在语言条件动作中，指令更新未必能修改已激活的目标对象；现有空间引导方法也未评估可变干预下目标承诺的覆盖能力。 提出 SemAct-VLA，将活动目标外化为可变的开放词汇掩码绑定，并通过因果微调使 VLA 动作专家服从该绑定；同时构建 SemRef-Target 基准来隔离并评估这一能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.21044">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-13">2026-12-13</time></p>
+        <h1 class="article-title">SemAct-VLA: Causal Mask-to-Action Tuning for Online Target Rebinding</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.21044" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.21044" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究在线目标重绑定（online target rebinding）问题：机器人在执行过程中更换目标物体，要求策略替换正在进行的对象承诺并重定向后续动作。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">SemAct-VLA: Causal Mask-to-Action Tuning for Online Target Rebinding</p>
+</div></figure>
+        <p class="article-unit">华南师范大学 数据科学与工程学院行知学院（作者：Haozhe Wang、Xiaoyu Tang）</p>
+        <ul class="article-facts"><li>arXiv 2612.21044</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>华南师范大学</strong> 数据科学与工程学院行知学院（作者：Haozhe Wang、Xiaoyu Tang）</li><li><strong>香港科技大学</strong>（作者：Jintao Cheng、Yipu Zhang）</li><li><strong>马德里卡洛斯三世大学</strong>（作者：Shiyang Chen）</li><li><strong>马来亚大学</strong>（作者：Bohan Guo）</li><li><strong>达科他州立大学</strong>（作者：Jianyuan Ni）</li><li>通讯作者：<strong>Xiaoyu Tang</strong>（tangxy@scnu.edu.cn）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究<strong>在线目标重绑定</strong>（online target rebinding）问题：机器人在执行过程中更换目标物体，要求策略替换正在进行的对象承诺并重定向后续动作。</li><li>指出现有视觉-语言-动作（VLA）策略将目标隐式编码在语言条件动作中，指令更新未必能修改已激活的目标对象；现有空间引导方法也未评估可变干预下目标承诺的覆盖能力。</li><li>提出 <strong>SemAct-VLA</strong>，将活动目标外化为可变的开放词汇掩码绑定，并通过因果微调使 VLA 动作专家服从该绑定；同时构建 <strong>SemRef-Target</strong> 基准来隔离并评估这一能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>将<strong>在线目标重绑定</strong>定义为执行开始后替换活动对象目标的能力，与固定指令跟随和静态 grounding 明确区分。</li><li>提出 <strong>SemAct-VLA</strong> 框架：冻结的开放词汇语义分割（OVSS）grounder 与因果调整的掩码条件 VLA actor 通过可变 mask-to-action 接口耦合。</li><li>建立 <strong>SemRef-Target</strong> 基准：基于 RoboCasa 的精确状态分支协议，独立衡量 grounding、mask-to-action 合规性与下游任务完成。</li><li>实验证明 SemAct-VLA 在目标重绑定上显著优于 RoboGround、ControlVLA 和 vanilla π₀.₅ SFT 基线，同时保持原生操作技能。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>问题建模</strong>：在时间 t 接收多视图图像、本体感觉和当前指令，冻结 OVSS grounder 将指令解析为多视图目标掩码绑定 b_t，VLA 策略生成 H 步动作块；指令变化时丢弃未执行后缀并从当前状态重规划。</li><li><strong>可变 Mask-to-Action 接口</strong>：Mask Geometry Encoder 提取掩码几何特征，结合可学习的相机嵌入，经 Mask-to-Action Adapter 映射为语义键值，注入 Action Expert 的交叉注意力（零初始化以保证从预训练策略起步）。</li><li><strong>两阶段技能保持因果微调</strong>：Stage 1 在完整成功轨迹上锚定操作技能；Stage 2 构造 <strong>Hold（保持原目标）、ReBind（对象特定描述更新目标）、ReMask（掩码更新 + 目标无关指令“拿起被遮罩的物体”）</strong> 三种精确状态后切换分支，同时回放完整技能轨迹；最后进行短技能保持精调。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：基于 <strong>RoboCasa</strong> 构建的 <strong>SemRef-Target</strong> 基准，包含 32 个事件状态、19 个布局和 4 个对象泛化层级（Seen, Weakly seen, Category-OOD A, Category-OOD B）；原生操作评估使用 <strong>100 个冻结的 PickPlaceCounterToSink</strong> 场景。</li><li><strong>模型骨干</strong>：所有方法使用相同的 <strong>π₀.₅</strong> vision-language-action flow model 初始化；SemAct-VLA 额外使用 <strong>GroundingDINO + SAM</strong> 作为冻结 OVSS grounder，动作专家与掩码接口可训练。</li><li><strong>训练资源</strong>：4 块 <strong>40-GB NVIDIA A100 GPU</strong>，AdamW 优化器，全局 batch size 8；Stage 1 训练 10k 步，Stage 2 训练 20k 在线轨迹步 + 5k 精确状态锚步，最终精调 12k 步。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估协议</strong>：SemRef-Target 精确状态匹配分支（Hold/ReBind/ReMask），使用 5 个固定种子（160 个场景-噪声单元），报告更新目标首次抓取准确率（Int.）和严格成功率（Suc.），并单独报告 Triplet 准确率。</li><li><strong>主要指标</strong>：SemAct-VLA 在 SemRef-Target 上达到 <strong>51.9% 更新目标首次抓取准确率</strong>和 <strong>31.2% 严格成功率</strong>，显著超越 RoboGround（41.2%/6.9%）、ControlVLA（25.0%/6.9%）和 Vanilla π₀.₅ SFT（25.0%/0.0%）。</li><li><strong>因果掩码控制</strong>：ReMask 分支下 SemAct-VLA 的意图准确率为 GT 掩码 <strong>59.4%</strong>、OVSS 掩码 <strong>53.1%</strong>，Triplet 准确率 <strong>40.6%/37.5%</strong>，证明掩码能因果地重定向 actor。</li><li><strong>原生技能保持</strong>：在原生 RoboCasa 操作上达到 <strong>93.0% 首次抓取准确率</strong>和 <strong>66.0% 严格成功率</strong>，优于 RoboGround 的 78.0%/49.0%。</li><li><strong>消融实验</strong>：Stage 1 仅得 10.0% 严格成功率，加入在线目标变换轨迹后提升至 24.4%，加入精确状态锚达到 26.2%，最终技能保持精调达到 31.2%，验证课程设计各阶段的互补作用。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.21161/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Which VLAs Learn a Grasp That Transfers to New Object Positions?</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.21026/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">One Set, Every Step: Horizon-Resolved Token Pruning for Vision-Language-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

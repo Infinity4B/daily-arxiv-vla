@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ActAlign: Action-Aware Representation Alignment for Generalizable Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ActAlign，一种面向可泛化视觉-语言-动作（VLA）模型的行动感知表示对齐方法。 针对 VLM 以物体/语义为中心的表示与 VLA 任务所需的行动感知表示之间存在差距，导致机器人初始状态、相机视角等行动相关分布偏移下泛化性能较差的问题。 方法利用动作嵌入作为稠密监督，通过重建目标显式对齐 VLM 表示，并共享动作解码器，将表示对齐与动作生成结合在同一行动感知潜在空间中。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.21677">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-14">2026-12-14</time></p>
+        <h1 class="article-title">ActAlign: Action-Aware Representation Alignment for Generalizable Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.21677" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.21677" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ActAlign，一种面向可泛化视觉-语言-动作（VLA）模型的行动感知表示对齐方法。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.21677.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.21677.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.21677.webp" alt="ActAlign: Action-Aware Representation Alignment for Generalizable Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University of Technology Sydney（Yiyuan Yang、Guodong…</p>
+        <ul class="article-facts"><li>arXiv 2612.21677</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University of Technology Sydney</strong>（Yiyuan Yang、Guodong Long、Xiangpeng Yang、Dikai Liu、Jing Jiang）</li><li><strong>CSIRO</strong>（Qinghua Lu）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ActAlign</strong>，一种面向可泛化视觉-语言-动作（VLA）模型的行动感知表示对齐方法。</li><li>针对 VLM 以物体/语义为中心的表示与 VLA 任务所需的行动感知表示之间存在差距，导致机器人初始状态、相机视角等行动相关分布偏移下泛化性能较差的问题。</li><li>方法利用动作嵌入作为稠密监督，通过重建目标显式对齐 VLM 表示，并共享动作解码器，将表示对齐与动作生成结合在同一行动感知潜在空间中。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>从表示学习角度系统分析 VLM 语义表示与 VLA 行动感知需求之间的差距，指出行动相关泛化是当前 VLA 的关键短板。</li><li>提出 <strong>ActAlign</strong>：无需额外数据或人工标注，通过基于重建的动作嵌入对齐实现行动感知表示学习。</li><li>设计共享动作解码器，将表示对齐模块与扩散动作头结合，在统一行动感知潜在空间中提升动作生成质量。</li><li>在 LIBERO、LIBERO-Plus、SimplerEnv、RoboTwin 2.0 和真实机器人等多种基准上验证有效性，尤其在行动相关 OOD 场景显著提升。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>动作预测：在 VLM 骨干上添加扩散动作头，采用 flow-matching 训练生成连续动作轨迹，动作头以 VLM 编码的观测-指令表示 \( \bm{h}_t \) 为条件。</li><li>行动感知对齐：将 CLS token 重复并线性投影至行动感知潜在空间，通过共享动作解码器重建真实动作轨迹，计算对齐损失 \( \mathcal{L}_{align} \)；动作轨迹本身提供稠密监督，无需额外标注。</li><li>共享解码器：对齐模块和扩散动作头共享同一动作解码器，使表示对齐与动作生成在相同行动感知潜在空间联合优化。</li><li>总体训练目标 \( \mathcal{L} = \mathcal{L}_{vla} + \lambda \mathcal{L}_{align} \)，默认 \( \lambda=0.1 \)；对齐模块仅在训练时使用，推理时丢弃，几乎不增加推理成本。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准：<strong>LIBERO</strong>（域内）、<strong>LIBERO-Plus</strong>（OOD 泛化）、<strong>SimplerEnv</strong>（Google Robot 基准）、<strong>RoboTwin 2.0</strong>（双机械臂）、真实 <strong>6-DoF UR 臂</strong> 抓取放置任务。</li><li>骨干模型：主要使用 <strong>Qwen3-VL-4B-Instruct</strong>（约 4B 参数）作为 VLM 编码器，扩散动作头 + 两层 MLP 动作解码器；RoboTwin 实验使用 <strong>VLAct</strong> 骨干。</li><li>训练数据：LIBERO/LIBERO-Plus 的机器人数据，SimplerEnv 使用 <strong>Bridge-v2</strong> 和 <strong>Fractal</strong> 数据，RoboTwin 每任务约 550 条轨迹，真实机器人每物体 20 条演示。</li><li>代码：https://github.com/Lydia-yang/ActAlign；具体 GPU 型号/训练时长在提供的 HTML 片段中未列出。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>LIBERO-Plus OOD 平均成功率：<strong>ActAlign 78.4</strong>，优于 QwenGR00T 的 74.1；在 Robot 初始状态、Language、Light、Noise、Layout 等子项上取得最佳。</li><li>LIBERO 域内平均成功率：ActAlign <strong>96.8</strong>，在 Object（99.4）、Goal（98.0）、Long（95.2）上最佳，显示无需大规模机器人预训练即可获得有竞争力性能。</li><li>SimplerEnv：<strong>Pick Coke Can 93.2</strong> 为最佳；整体平均 59.4，Open Drawer 下降主要因抽屉开启距离不足 15cm 成功标准所致。</li><li>RoboTwin 2.0：ActAlign <strong>Clean 90.7 / Random 91.6 / Avg 91.2</strong>，随机泛化比 VLAct-GR00T 提升 4.2 个百分点。</li><li>真实机器人：域内 <strong>29/30</strong>，OOD 泛化物体 8/10、机器人初始状态 6/10、相机视角 9/10，大幅优于同骨干 QwenGR00T（对应 3/10 和 5/10）。</li><li>消融实验：同时引入对齐损失和共享解码器后，OOD 性能提升 4.3 个百分点；损失权重 \( \lambda=0.1 \) 表现最优。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.21728/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">AuxGeoWAM: Auxiliary Geometry Denoising for World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.21666/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CAPE-VLA: Correntropy-Based Progressive Robust Learning for Continuous-Action VLA Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

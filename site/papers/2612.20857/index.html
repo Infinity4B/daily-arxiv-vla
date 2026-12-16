@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AVATAR: Accelerating Flow-Based Action Policies via Adaptive Velocity Allocation across Trajectory and Refinement - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对基于流的动作策略在机器人操作中因密集迭代推理导致的高延迟问题，提出 AVATAR 框架来加速推理 现有加速方法主要关注整合时间冗余，但存在依赖任务/模型特定训练数据、缺乏显式自适应、忽略动作时间冗余等局限；本文旨在联合利用整合时间和动作时间两个维度的冗余，实现无需训练的自适应加速" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.20857">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-13">2026-12-13</time></p>
+        <h1 class="article-title">AVATAR: Accelerating Flow-Based Action Policies via Adaptive Velocity Allocation across Trajectory and Refinement</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.20857" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.20857" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对基于流的动作策略在机器人操作中因密集迭代推理导致的高延迟问题，提出 AVATAR 框架来加速推理</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">AVATAR: Accelerating Flow-Based Action Policies via Adaptive Velocity Allocation across Trajectory and Refinement</p>
+</div></figure>
+        <p class="article-unit">南京大学计算机科学与技术系（第一单位）</p>
+        <ul class="article-facts"><li>arXiv 2612.20857</li><li>6 节精读</li><li>约 5 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>南京大学计算机科学与技术系</strong>（第一单位）</li><li><strong>Horizon Robotics</strong>（第二单位）</li><li>作者包括 Xikang Guan、Yanqi Bao、Peiyang Wang、Zhengqing Chen、Jing Huo，分别隶属于上述两个机构</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>基于流的动作策略</strong>在机器人操作中因密集迭代推理导致的高延迟问题，提出 <strong>AVATAR</strong> 框架来加速推理</li><li>现有加速方法主要关注整合时间冗余，但存在依赖任务/模型特定训练数据、缺乏显式自适应、忽略动作时间冗余等局限；本文旨在联合利用整合时间和动作时间两个维度的冗余，实现<strong>无需训练</strong>的自适应加速</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>揭示了基于流的动作推理中沿<strong>整合时间</strong>和<strong>动作时间</strong>的结构化非均匀冗余，特别是<strong>第一步夹爪速度探针</strong>作为有效的在线信号，以及 token 级时间相似性</li><li>提出 <strong>AVATAR</strong>，一个即插即用、无需训练的自适应缓存框架，结合<strong>动作感知去噪分配</strong>和<strong>块内/跨块 token 级缓存重用</strong></li><li>在 <strong>RoboTwin 2.0</strong> 和 <strong>LIBERO</strong> 两个基准上，对 <strong>π0.5</strong>、<strong>FastWAM</strong>、<strong>ImageWAM</strong> 三个代表性基于流的 VLA/WAM 策略进行评估，实现 <strong>4.93–5.67×</strong> 动作生成加速和 <strong>2.05–2.18×</strong> 端到端加速，同时保持竞争性任务成功率，优于现有加速方法</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>整合时间缓存</strong>：分析去噪轨迹呈“回旋镖”结构（早期近线性、后期细化），利用<strong>第一步夹爪速度的标准差</strong>作为在线探针，自适应分配后期细化步骤的预算，早期步骤重用最近向量场</li><li><strong>动作时间缓存</strong>：</li></ul>
+<p> - <strong>块内重用</strong>：在每个选定的整合步骤，基于前一步潜在动作 token 的相似性将相邻位置分组，只对锚点进行新鲜评估，非锚点重用锚点输出</p>
+<p> - <strong>跨块重用</strong>：利用连续滑动窗口的时间重叠，通过<strong>重叠一致噪声初始化</strong>对齐潜在起点，并使用第一步向量场相似性作为兼容性门控，对后续步骤缓存重用</p>
+<ul><li>使用<strong>兼容性测试</strong>（余弦相似度和相对 L2 范数）来判断缓存源是否可用于目标位置</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>评估环境：<strong>RoboTwin 2.0</strong> 和 <strong>LIBERO</strong> 两个机器人操作基准</li><li>评估模型：<strong>π0.5</strong>、<strong>FastWAM</strong>、<strong>ImageWAM</strong> 三个代表性基于流的 VLA/WAM 策略</li><li>真实世界验证：<strong>AgileX Piper</strong> 机械臂，配备外部场景相机和腕部相机</li><li>方法为免训练，仅需在无标签校准集上设定阈值，无需额外训练数据或模型修改</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>主要指标：平均任务成功率（%）、动作生成延迟（ms）、加速比</li><li>在 <strong>RoboTwin 2.0</strong> 和 <strong>LIBERO</strong> 上，AVATAR 将动作生成延迟降低至 <strong>29.0–65.8 ms</strong>，加速 <strong>4.93–5.67×</strong>；端到端加速 <strong>2.05–2.18×</strong></li><li>与密集推理相比，AVATAR 在保持相近成功率（如 π0.5 在 RoboTwin 上 78.9% vs 79.7%）的同时显著降低延迟；优于 EfficientVLA 和 BAC 等基线</li><li>真实机器人实验中，AVATAR 在保持高成功率（如 π0.5 66.7% vs 68.3%）的同时实现 <strong>5.02–5.38×</strong> 加速</li><li>消融研究表明自适应整合和块内/跨块重用均对性能有贡献</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.20948/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">$R^2$-WAM: Functional Reuse and Refinement of Historical Adaptations for WAMs</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.20826/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DuplexWAM: Memory Deserves Its Own Expert in World Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

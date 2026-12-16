@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Knowing When to Stop: Risk-Controlled Internal Stopping for Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文揭示视觉-语言-动作（VLA）策略在成功完成任务后可能继续运动并破坏已完成的成果（称为 post-success regression），而标准基准因模拟器在成功瞬间终止而掩盖了此问题。 论文提出一种风险控制的内部停止机制：通过读取冻结 VLA 的既有隐藏状态，训练轻量级停止头预测“现在停止是否能在 30 步物理保持后仍保持成功”，从而在正确时机终止执行。 核心思想是机器人应预测停止的后果（停止后是否保持成功），而非当前是否看起来成功。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.19947">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-12">2026-12-12</time></p>
+        <h1 class="article-title">Knowing When to Stop: Risk-Controlled Internal Stopping for Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.19947" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.19947" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文揭示视觉-语言-动作（VLA）策略在成功完成任务后可能继续运动并破坏已完成的成果（称为 post-success regression），而标准基准因模拟器在成功瞬间终止而掩盖了此问题。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">Knowing When to Stop: Risk-Controlled Internal Stopping for Vision-Language-Action Policies</p>
+</div></figure>
+        <p class="article-unit">作者均来自 华为技术有限公司 理论实验室。</p>
+        <ul class="article-facts"><li>arXiv 2612.19947</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者均来自 <strong>华为技术有限公司 理论实验室</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文揭示<strong>视觉-语言-动作（VLA）策略</strong>在成功完成任务后可能继续运动并破坏已完成的成果（称为 <strong>post-success regression</strong>），而标准基准因模拟器在成功瞬间终止而掩盖了此问题。</li><li>论文提出一种<strong>风险控制的内部停止机制</strong>：通过读取冻结 VLA 的既有隐藏状态，训练轻量级停止头预测“现在停止是否能在 30 步物理保持后仍保持成功”，从而在正确时机终止执行。</li><li>核心思想是机器人应预测<strong>停止的后果</strong>（停止后是否保持成功），而非当前是否看起来成功。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>在 <strong>90 个任务、4 个预训练 VLA 模型</strong>中首次系统量化 post-success regression，证明移除 oracle 停止后所有模型均显著退化。</li><li>提出<strong>风险控制内部停止框架</strong>：冻结 VLA 骨干、零额外 Transformer FLOPs、轻量级停止头（T_con）预测 30 步物理保持结果。</li><li>设计 <strong>Learn-then-Test（LTT）</strong> 校准流程，提供有限样本风险保证（α=0.05），支持保守失败和反事实伤害两种风险定义。</li><li>证明<strong>物理保持监督</strong>优于剩余时间估计和瞬时成功分类器，并能过滤不稳定接触状态。</li><li>与 <strong>LoRA 停止微调</strong>等基线对比，验证冻结头在统计上匹敌微调，且可零样本迁移到未见任务并组合使用。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>从冻结 VLA 的 Transformer 隐藏状态中提取特征（零额外 Transformer FLOPs，CPU 推理 &lt;0.1 ms）。</li><li>训练轻量级停止头 <strong>T_con</strong>，监督信号为 <strong>h(t)</strong>：在 t 时刻执行 30 步 freeze-and-hold（零位移、保持夹爪动作）后目标是否仍满足。</li><li>使用 <strong>LTT</strong> 在验证集上选择停止阈值，控制提前停止的风险不超过 5%；两种风险定义：<strong>L_con</strong>（任何失败停止）、<strong>L_harm</strong>（仅惩罚本可继续成功的提前停止）。</li><li>推理时每 Δ 步（与策略 chunk 对齐）检查停止头分数，超过阈值则触发停止并执行 30 步物理保持。</li><li>对比多种监督信号（剩余时间 T、瞬时成功 T_inst、BCE 分类 P_hold）和训练范式（LoRA 微调）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：</li></ul>
+<p> - <strong>LIBERO</strong>：40 个任务，7-DoF Franka 机械臂（robosuite 仿真），含 spatial/object/goal/libero_10 四个子集。</p>
+<p> - <strong>Meta-World MT50</strong>：50 个任务，4-DoF Sawyer 机械臂，涵盖 easy/medium/hard/very hard 难度。</p>
+<ul><li><strong>VLA 模型</strong>：</li></ul>
+<p> - <strong>π0.5</strong> 和 <strong>π0</strong>（基于 PaliGemma 的流匹配策略，5 步/调用）。</p>
+<p> - <strong>OpenVLA-OFT</strong>（基于 Llama-2 7B 的确定性并行解码策略，8 步/调用）。</p>
+<p> - <strong>SmolVLA</strong>（450M SmolVLM2 流匹配策略，50 步/调用，H=500）。</p>
+<ul><li><strong>训练与评估规模</strong>：LIBERO 训练池 1920 个场景，Primary 与 Confirmation 各 800 个场景；Meta-World 训练池 1600 个场景，Primary/Confirmation 各 1000 个场景。</li><li><strong>训练资源</strong>：未明确提及训练硬件；推理时停止头在 CPU 上耗时 &lt;0.1 ms，不增加额外 Transformer FLOPs。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准与指标</strong>：</li></ul>
+<p> - 定义 <strong>Attainment (A_T)</strong>、<strong>Retention (F_T)</strong>、<strong>Regression (D_T)</strong> 及 <strong>post-hold success h(t)</strong>。</p>
+<p> - 在 LIBERO 和 Meta-World 的标准 1H、扩展 2H/3H 时间预算下进行 live closed-loop 和离线审计。</p>
+<ul><li><strong>关键实验结果</strong>：</li></ul>
+<p> - 无停止时所有模型均出现 post-success regression：LIBERO 2H 下损失 12.0–15.1 pp；Meta-World 1H 下 SmolVLA 损失 25.8 pp（52.6% → 26.8%）。</p>
+<p> - 使用 <strong>T_con</strong> 后，Meta-World 保守校准下 post-hold success 提升 +9.1 pp（解救 92 集、仅 1 次伤害、wall-clock −20.3%）；反事实校准下 +13.3 pp（wall-clock −32.2%，2H 下 +15.3 pp）。</p>
+<p> - LIBERO 上 T_con 使 wall-clock 减少 29.9%–35.8%，retention 提升 +0.9～+3.5 pp，并在 2H–3H 下保持 retention 平稳。</p>
+<p> - 30 步 hold 监督比剩余时间估计高 +10.8～+12.7 pp，比瞬时成功分类器高 +2.9～+4.9 pp（Meta-World 保守校准）。</p>
+<p> - 在<strong>未见任务</strong>上冻结头仍保持 +3.9～+5.1 pp 的增益。</p>
+<p> - 与 LoRA 微调相比：在 LIBERO seen splits 上 28 组配对测试中无显著差距，且基础停止头可零样本附加到微调权重上获得额外 +3～+15 pp 长程任务增益。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.20084/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">IndoorUAV-v2: Benchmarking Indoor Vision-Language UAV Navigation at Larger Scale and Higher Fidelity</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.19892/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Ego-MINT: Learning Generalist Manipulation Policies from Ego-Centric Human and Robot Data</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

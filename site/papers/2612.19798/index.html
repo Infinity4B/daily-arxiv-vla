@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reshaping Action Flow: Behavior Correction for Flow-Matching Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出一种针对 flow-matching 视觉-语言-动作（VLA）策略 的局部行为修正框架，在部署后利用少量演示学习新的期望行为，同时保留原有任务能力 解决预训练策略遇到训练中未见过的执行条件（如避让障碍物）时需要改变行为、但直接微调会破坏原有能力的问题 核心思想是通过引导速度目标学习修正方向，并利用自适应保留子空间投影限制对原有能力的干扰" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.19798">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-12">2026-12-12</time></p>
+        <h1 class="article-title">Reshaping Action Flow: Behavior Correction for Flow-Matching Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.19798" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.19798" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出一种针对 flow-matching 视觉-语言-动作（VLA）策略 的局部行为修正框架，在部署后利用少量演示学习新的期望行为，同时保留原有任务能力</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Reshaping Action Flow: Behavior Correction for Flow-Matching Vision-Language-Action Policies</p>
+</div></figure>
+        <p class="article-unit">作者分别来自 National Taiwan University（NTU）和 NVIDIA</p>
+        <ul class="article-facts"><li>arXiv 2612.19798</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者分别来自 <strong>National Taiwan University</strong>（NTU）和 <strong>NVIDIA</strong></li><li><strong>Yu-Jung Lin</strong>、<strong>Yi-Lun Lin</strong> 隶属于 <strong>National Taiwan University</strong></li><li><strong>Chi-Pin Huang</strong>、<strong>Yu-Chiang Frank Wang</strong> 隶属于 <strong>NVIDIA</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出一种针对 <strong>flow-matching 视觉-语言-动作（VLA）策略</strong> 的<strong>局部行为修正框架</strong>，在部署后利用少量演示学习新的期望行为，同时保留原有任务能力</li><li>解决预训练策略遇到训练中未见过的执行条件（如避让障碍物）时需要改变行为、但直接微调会破坏原有能力的问题</li><li>核心思想是通过引导速度目标学习修正方向，并利用自适应保留子空间投影限制对原有能力的干扰</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>形式化了 flow-matching VLA 策略的<strong>局部行为修正</strong>问题，要求学习演示中的行为变化并保留原有能力</li><li>提出<strong>引导速度目标</strong>（guided velocity target），从冻结基础策略的预测外推到演示速度之外，放大修正方向</li><li>引入<strong>自适应保留子空间投影</strong>（adaptive retain-subspace projection），保护保留特征的主方向，并按帧的需求自适应调整保护强度</li><li>方法在 <strong>SafeLIBERO</strong> 和 <strong>LIBERO</strong> 上验证，仅在少量线性层上微调即可实现修正与保留的平衡</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用<strong>引导速度目标</strong>：训练策略预测速度接近 <code>v_CFG = v_0 + η(v* - v_0)</code>，其中 <code>v_0</code> 是冻结基础策略的速度预测，<code>v*</code> 是演示速度，η&gt;1 放大修正方向</li><li>使用<strong>保留子空间投影</strong>：基于原始训练数据（<code>D_retain</code>）的输入二阶矩矩阵构建正交基，将权重更新约束在保留特征子空间之外；通过权重分解 <code>W = W0 + C U^T</code> 并屏蔽 <code>C</code> 中对应保留方向的列梯度，确保在 AdamW 下也精确保持</li><li>引入<strong>局部性门控</strong>（locality gating）：根据帧的修正量（演示动作与冻结策略预测动作的差异）计算百分位权重，为需要更大修正的帧分配更高的保护阈值 <code>ε_i</code>，保持平均阈值 <code>ε0</code> 不变</li><li>只微调动作模块中少量线性层：<strong>QwenGR00T</strong> 的 DiT 交叉注意力 key/value 投影，<strong>π0.5</strong> 的动作专家输出投影；其余参数保持冻结，推理时无额外开销</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>评估数据集：<strong>SafeLIBERO</strong>（Level I）用于行为修正评估，原始 <strong>LIBERO</strong>（spatial, object, goal, long）用于保留能力评估</li><li>编辑演示数据：<strong>669 条无碰撞演示</strong>，通过 <strong>AEGIS</strong> 滚动收集自 <strong>QwenGR00T</strong> 和 <strong>π0.5</strong></li><li>保留参考数据：原始 <strong>LIBERO</strong> 训练数据</li><li>模型与参数量：<strong>QwenGR00T</strong>（基于 Qwen3-VL 2B 骨干，编辑 25.2M 参数，占模型 1.1%）；<strong>π0.5</strong>（基于 PaliGemma，编辑 37.7M 参数，占模型 0.9%）</li><li>训练资源：单块 <strong>NVIDIA H200 GPU</strong>，2000 步，AdamW 优化器，batch size 64（QwenGR00T）/24（π0.5）</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>SafeLIBERO Level I</strong> 三个任务套件（goal, object, spatial）用于修正效果；<strong>LIBERO</strong> 四个套件（spatial, object, goal, long）用于保留效果</li><li>主要指标：SR（成功率）、Safe（无碰撞率）、S∧S（成功且无碰撞）、Retain（保留成功率）、H（Retain 与 S∧S 的调和平均）</li><li>关键实验结果：</li></ul>
+<p> - 在 <strong>QwenGR00T</strong> 上，本方法达到 S∧S 46.3，Retain 85.3，H 60.0（微调方法中第二高）</p>
+<p> - 在 <strong>π0.5</strong> 上，本方法达到 S∧S 45.2，Retain 94.8，H 61.2（微调方法中最高）</p>
+<p> - 相比 SFT 和 ConSFT，本方法保持更高的 Retain（+10.4 和 +5.7 点），同时 S∧S 接近或达到最高</p>
+<p> - 在 π0.5 上，本方法 S∧S 与 AEGIS 相当（45.2 vs 45.8），但无需部署时的障碍物识别或安全层</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.19892/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Ego-MINT: Learning Generalist Manipulation Policies from Ego-Centric Human and Robot Data</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.19715/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">EASE: Guiding Vision-Language-Action Model Quantization with Execution-Aware Sensitivity</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>KA-VLA: A Kinematics-Aware Vision-Language-Action Model for Cross-Embodiment Transfer - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 KA-VLA（Kinematics-Aware Vision-Language-Action），一种运动学感知的视觉-语言-动作模型，用于机器人跨实体迁移 核心思想是通过显式建模机器人形态学（关节结构、运动学参数），使策略能够适应不同构型的机器人，而无需目标机器人的微调数据 解决跨实体迁移中运动学差异导致的性能下降问题，在 X-RoboTwin 基准上验证有效性" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.22208">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-14">2026-12-14</time></p>
+        <h1 class="article-title">KA-VLA: A Kinematics-Aware Vision-Language-Action Model for Cross-Embodiment Transfer</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.22208" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.22208" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 KA-VLA（Kinematics-Aware Vision-Language-Action），一种运动学感知的视觉-语言-动作模型，用于机器人跨实体迁移</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.22208.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.22208.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.22208.webp" alt="KA-VLA: A Kinematics-Aware Vision-Language-Action Model for Cross-Embodiment Transfer 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者均来自 BYD Company Limited（比亚迪汽车新技术研究院）</p>
+        <ul class="article-facts"><li>arXiv 2612.22208</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者均来自 <strong>BYD Company Limited（比亚迪汽车新技术研究院）</strong></li><li>第一作者：<strong>Bing Huang、Xin Deng、Liulong Ma、Yunfan Fu、Bo Li、Yu Zhu、Yusheng Mu</strong></li><li>通讯作者：<strong>Liulong Ma</strong>（ma.liulong@byd.com）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>KA-VLA（Kinematics-Aware Vision-Language-Action）</strong>，一种运动学感知的视觉-语言-动作模型，用于机器人跨实体迁移</li><li>核心思想是通过显式建模机器人形态学（关节结构、运动学参数），使策略能够适应不同构型的机器人，而无需目标机器人的微调数据</li><li>解决跨实体迁移中运动学差异导致的性能下降问题，在 <strong>X-RoboTwin</strong> 基准上验证有效性</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>运动学监督的实体表示学习</strong>：利用合成机器人实体，通过前向运动学（FK）、雅可比矩阵重构和微分逆运动学（IK）监督，学习共享的机器人结构表示，无需任务演示数据</li><li><strong>形态学条件 VLA 策略</strong>：将预训练的运动学 token 作为输入前缀的一部分，与视觉和语言特征融合，使策略能够利用目标机器人的运动学信息，无需目标策略微调</li><li><strong>显著的零样本跨实体迁移提升</strong>：在 X-RoboTwin 上，使用 4 个源机器人训练，KA-VLA 在 held-out 目标机器人 Aloha-AgileX 上达到 <strong>64.3%</strong> 成功率，超过基线（54.3%）及包含目标演示的五机器人基线（60.0%）</li><li><strong>多实体中间训练进一步增效</strong>：引入多实体中间训练后，成功率提升至 <strong>68.6%</strong>，证明了共享 EEF 动作接口和形态学条件能有效利用异构机器人数据</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>两阶段训练框架</strong>：</li></ul>
+<p> - <strong>Stage 1（运动学表示学习）</strong>：使用 <strong>Product-of-Exponentials (POE)</strong> 公式描述机器人串联链，设计结构编码器（StructureEncoder）和关节状态投影，通过 FK、雅可比和微分 IK 多任务重构损失进行合成数据预训练</p>
+<p> - <strong>Stage 2（形态学条件 VLA）</strong>：冻结结构编码器，将关节级运动学 token 与基座姿态、臂展等几何上下文结合，通过适配器映射到 VLM 嵌入空间，与视觉、语言 token 一起构成多模态前缀，动作专家基于流匹配生成末端执行器目标</p>
+<ul><li><strong>关键技术</strong>：</li></ul>
+<p> - 输入规范化：将机器人几何描述转换到臂相对坐标系，标准化关节零位、轴符号和尺度，提升跨实体可比性</p>
+<p> - 关节级 token 接口：每个关节生成独立的运动学 token，使用 padding 掩码处理变长关节数</p>
+<p> - EEF 动作空间：预测绝对世界坐标系下的末端执行器位姿（位置 + RPY）和夹爪开度，解耦实体特定关节运动</p>
+<p> - 流匹配动作专家：采用与 <strong>π0.5</strong> 相同的 VLM + 动作专家架构，动作块长度 50，10 步流匹配</p></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>合成臂池</strong>：用于 Stage 1 预训练，包含多样化合成机器人臂，覆盖不同关节数、构型和几何参数（具体细节见附录）</li><li><strong>X-RoboTwin</strong>：下游策略评估基准，包含 14 个操作任务，每个任务每个机器人配置 300 条演示；4 源机器人（ARX-X5、Franka、Piper、UR5）用于训练，Aloha-AgileX 作为 held-out 目标</li><li><strong>多实体中间训练数据</strong>：混合 <strong>AgiBotWorld G2A、Galaxea R1Lite、EBench Lift2、DROID、RoboMIND Franka</strong> 等异构真实机器人数据集</li><li><strong>模型基础</strong>：基于 <strong>π0.5</strong> VLA 模型初始化，VLM 嵌入维度 2048，动作专家独立 Transformer 权重</li><li><strong>训练资源</strong>：论文未明确报告 GPU/TPU 硬件配置；Stage 2 后训练 15000 步，学习率从 2e-4 衰减到 5e-6，批大小 384</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>运动学泛化评估</strong>：在 5 个 X-RoboTwin 实体（Aloha-AgileX、ARX-X5、Franka、Piper、UR5）上，无权重更新测试 FK 和 IK 精度</li></ul>
+<p> - 整体 FK 平均误差：位置 <strong>4.12 mm</strong>，旋转 <strong>0.51°</strong></p>
+<p> - 单步微分 IK 后残差：位置 <strong>22.13 mm</strong>，旋转 <strong>3.40°</strong>（初始扰动 197.46 mm / 43.55°）</p>
+<ul><li><strong>下游策略评估</strong>：在 X-RoboTwin 上，10 次试验/任务，共 140 次试验，成功率指标</li></ul>
+<p> - <strong>π0.5 基线（4 源机器人）</strong>：54.3%</p>
+<p> - <strong>KA-VLA（无中间训练，4 源机器人）</strong>：64.3%</p>
+<p> - <strong>KA-VLA（有中间训练，4 源机器人）</strong>：68.6%</p>
+<p> - <strong>π0.5 基线（5 机器人，含目标）</strong>：60.0%</p>
+<p> - <strong>KA-VLA（无中间训练，5 机器人）</strong>：65.0%</p>
+<ul><li><strong>消融实验</strong>：Raw POE 条件化（无预训练编码器）52.9%，随机初始化编码器 57.1%，验证了运动学预训练表示的有效性</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.22290/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Progress-aware Visual Token Pruning for Efficient Vision-Language-Action Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.22199/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Emerge-ICL: A Unified Interaction Context for Robot Use Agent System</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

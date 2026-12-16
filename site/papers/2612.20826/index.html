@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DuplexWAM: Memory Deserves Its Own Expert in World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 DuplexWAM，一种面向世界动作模型（WAM）的时序双工架构，用于解决长时程操作中的记忆依赖问题 现有记忆增强 WAM 将历史信息强行塞入视频骨干网络，导致表征冲突和冗余迭代计算；DuplexWAM 主张“记忆应由独立的专家处理” 通过将动态的当前流（VideoDiT）与静态的历史流（MemoryDiT）解耦，使记忆编码只需一次前向传播并跨去噪步骤复用键值缓存，实现高效且精确的长时程记忆" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.20826">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-13">2026-12-13</time></p>
+        <h1 class="article-title">DuplexWAM: Memory Deserves Its Own Expert in World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.20826" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.20826" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 DuplexWAM，一种面向世界动作模型（WAM）的时序双工架构，用于解决长时程操作中的记忆依赖问题</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">DuplexWAM: Memory Deserves Its Own Expert in World Action Models</p>
+</div></figure>
+        <p class="article-unit">Xinyu Wang, Yuzhuo Chen, Huafeng Shi, Yucheng Wang…</p>
+        <ul class="article-facts"><li>arXiv 2612.20826</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Xinyu Wang, Yuzhuo Chen, Huafeng Shi, Yucheng Wang, Yinhan Zhang, Yikun Miao</strong> 等作者来自 <strong>香港科技大学（The Hong Kong University of Science and Technology）</strong></li><li><strong>Ruicheng Zhang</strong> 来自 <strong>清华大学深圳国际研究生院（Shenzhen International Graduate School, Tsinghua University）</strong></li><li><strong>Zexuan Yan</strong> 来自 <strong>上海交通大学（Shanghai Jiao Tong University）</strong></li><li><strong>Jiahang Tu</strong> 来自 <strong>浙江大学（Zhejiang University）</strong></li><li><strong>Songlin Tang, Yulong Xu, Teng Xi, Guoxin Zhang, Pengfei Wan</strong> 来自 <strong>KlingAI Research</strong></li><li>部分作者工作是在 <strong>KlingAI</strong> 实习期间完成</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>DuplexWAM</strong>，一种面向世界动作模型（WAM）的时序双工架构，用于解决长时程操作中的记忆依赖问题</li><li>现有记忆增强 WAM 将历史信息强行塞入视频骨干网络，导致表征冲突和冗余迭代计算；DuplexWAM 主张“记忆应由独立的专家处理”</li><li>通过将动态的当前流（VideoDiT）与静态的历史流（MemoryDiT）解耦，使记忆编码只需一次前向传播并跨去噪步骤复用键值缓存，实现高效且精确的长时程记忆</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>分析历史异构性与时序双工 WAM</strong>：识别出全分辨率锚帧与压缩关键帧、语义文本混合带来的表征冲突，以及历史信息在每次去噪中被重复计算的效率问题，提出用视频初始化、权重独立的 MemoryDiT 路由历史信息</li><li><strong>有界多模态记忆与槽索引 3D RoPE</strong>：在恒定 token 预算下，将全分辨率首帧与最近参考帧、区域池化视觉关键帧和 VLM 语义描述符组织在有界时间线上，使用槽索引 3D RoPE 保证位置索引不随 episode 增长</li><li><strong>仿真与真实世界 SOTA 及受控归因</strong>：在 RMBench 上单策略九任务协同训练达到 72.6% Avg-9，真实双臂机器人成功率达 85.0%，并通过消融实验分离专家解耦、多模态关键帧和空间锚点的贡献</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>视频-记忆双专家架构</strong>：在 Fast-WAM-J 的 MoT 基础上引入第三专家 <strong>MemoryDiT</strong>，其初始化自 VideoDiT 但拥有独立的投影、前馈和交叉注意力权重，扩散时间步固定为 τ=0</li><li><strong>有界多模态记忆表示</strong>：保留全分辨率首帧（120 个 patch token）和最近参考帧，中间历史选择最近 K 个重规划时刻，每个关键帧压缩为 48 个区域池化视觉 token 和 16 个 T5 编码的 VLM 描述 token，总预算 ≤ 240 + 64K</li><li><strong>联合注意力与可复用记忆缓存</strong>：MemoryDiT、VideoDiT、ActionDiT 在三路掩码共享注意力中交互；记忆序列不关注视频/动作噪声 token，因此其 K/V 可每步重规划只计算一次并复用所有 10 次去噪步骤</li><li><strong>训练与推理</strong>：使用流匹配联合训练视频和动作预测，所有专家端到端微调；在线执行时 VLM 描述异步生成，记忆根据资格规则（t_j ≤ t-H）逐步加入</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RMBench</strong>：基于 RoboTwin 2.0 的记忆依赖操作基准，包含 9 个任务（5 个单物品 M(1)、4 个多物品 M(n)），每个任务 50 条演示，双臂 ALOHA-AgileX 机器人，三视角 RGB 相机</li><li><strong>模型规模</strong>：VideoDiT 基于 <strong>Wan2.2-5B</strong> 扩散 Transformer，ActionDiT 为 1B Transformer，MemoryDiT 从 VideoDiT 复制架构与权重</li><li><strong>训练资源</strong>：8 块 GPU，AdamW 优化器，5% 线性预热 + 余弦衰减，20 个 epoch</li><li><strong>真实机器人平台</strong>：14-DoF 双臂 <strong>AgileX Piper</strong>，头部相机加两个腕部相机，每个任务 21 条遥操作演示</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RMBench 仿真</strong>：单策略九任务共训练 <strong>DuplexWAM</strong> 达到 <strong>72.6% Avg-9</strong>，在九个任务中八项排名第一，相比无记忆 Fast-WAM-J 提升 64.6 个百分点，相比 Mem-0 提升 30.6 个百分点，相比共训练 LingBot-VA 提升 47.7 个百分点</li><li><strong>主要消融</strong>：异构记忆经 MemoryDiT 路由达到 72.6% Avg-9，而在主干内拼接同样记忆降至 43.0%；去除关键帧（K=0）Avg-9 降至 61.0%；移除首帧测试时 Avg-9 降至 26.2%；用模板描述符替代 VLM 描述降至 64.0%</li><li><strong>效率</strong>：DuplexWAM 每步重规划延迟 <strong>1.18 s</strong>，相比主干内异构拼接 1.68 s 快 1.42 倍，记忆 token 数恒定 1,264（K=16），计算不随 episode 长度增长</li><li><strong>真实机器人</strong>：在 <strong>Put-Back-Block</strong> 上 90.0%（18/20），<strong>Swap-Blocks</strong> 上 80.0%（16/20），总计 <strong>85.0%</strong>（34/40），显著优于 Fast-WAM-J（15.0%）和 π0.5（10.0%）</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.20857/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">AVATAR: Accelerating Flow-Based Action Policies via Adaptive Velocity Allocation across Trajectory and Refinement</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.20788/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">APXInf-RACE: An Efficient Robot-Use Agent System via Cloud-Edge Collaboration from Routing Policy Search to Execution</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Collective Robot Learning through Shared Motor Experience - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出一种联邦协同训练方法，使多个异构机器人客户端能够在不共享相机图像的前提下，通过共享轻量级“运动经验”（指令嵌入、状态、动作块）进行有效的联邦学习。 解决的问题：异构机器人场景下，传统 FedAvg 参数平均会导致策略在各自任务上过度特化、在聚合时产生跨客户端干扰，而原始视觉数据往往涉及隐私或传输成本高。 核心思路：用无图像的运动记录监督缺失任务，并缓解聚合时的干扰，同时保留本地视觉接地能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.22644">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-14">2026-12-14</time></p>
+        <h1 class="article-title">Collective Robot Learning through Shared Motor Experience</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.22644" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.22644" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出一种联邦协同训练方法，使多个异构机器人客户端能够在不共享相机图像的前提下，通过共享轻量级“运动经验”（指令嵌入、状态、动作块）进行有效的联邦学习。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.22644.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.22644.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.22644.webp" alt="Collective Robot Learning through Shared Motor Experience 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University College London（作者：Zhekai Duan、Kevin Ziya…</p>
+        <ul class="article-facts"><li>arXiv 2612.22644</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University College London</strong>（作者：Zhekai Duan、Kevin Ziyang Xie、Xiangyu Wen、Shikai Geng、Chris Xiaoxuan Lu）</li><li><strong>NVIDIA</strong>（作者：Ziyue Xu）</li><li><strong>Cisco Research</strong>（作者：Ramana Rao Kompella、Gaowen Liu）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出一种<strong>联邦协同训练方法</strong>，使多个异构机器人客户端能够在不共享相机图像的前提下，通过共享轻量级“运动经验”（指令嵌入、状态、动作块）进行有效的联邦学习。</li><li>解决的问题：异构机器人场景下，传统 <strong>FedAvg</strong> 参数平均会导致策略在各自任务上过度特化、在聚合时产生跨客户端干扰，而原始视觉数据往往涉及隐私或传输成本高。</li><li>核心思路：用<strong>无图像的运动记录</strong>监督缺失任务，并缓解聚合时的干扰，同时保留本地视觉接地能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>通过受控的模态消融实验证明：<strong>语言 + 本体感觉状态</strong>可以捕获粗粒度的闭环轨迹结构，而无需相机图像。</li><li>提出 <strong>共享运动经验</strong> 表示：仅传输冻结文本编码器得到的指令嵌入、本体感觉状态和动作块，不共享原始图像或文本。</li><li>设计 <strong>联邦协同训练</strong> 策略：本地完整数据更新全部参数，对共享的无图像运动记录仅更新动作模块，以保持视觉接地。</li><li>提出基于<strong>路径签名轨迹一致性</strong>的发送方加权机制，自动为视觉依赖性较弱的客户端分配更高权重。</li><li>在 <strong>LIBERO</strong>、<strong>RoboCasa365</strong> 和真实机器人 <strong>SO-101</strong> 上验证方法，使用 <strong>π0.5</strong> 和 <strong>GR00T N1.7</strong> 均显著优于 FedAvg 及常见 FL 漂移缓解算法。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基于条件流匹配策略（conditional flow matching），使用完整观测 <code>(o, ℓ, s)</code> 训练，目标为最小化速度场预测误差。</li><li><strong>共享运动记录</strong>：每个客户端将指令 ℓ 编码为冻结文本嵌入 <code>e_ℓ</code>，并与状态 <code>s</code>、动作块 <code>a</code> 组成 <code>(e_ℓ, s, a)</code>，上传一次到服务器，分发为对等记录集。</li><li><strong>联邦协同训练</strong>：本地训练同时采样本地完整演示 <code>(o, ℓ, s, a)</code> 和对等运动记录 <code>(∅, e_ℓ, s, a)</code>；对共享分支仅更新动作模块，防止骨干网络因缺少图像而退化。</li><li><strong>发送方加权</strong>：利用路径签名 <code>Φ(X)</code> 计算同一客户端不同演示轨迹的成对余弦相似度，自适应得到权重 <code>λp</code>。<code>λp</code> 接近 1 表示轨迹一致，适合提供无图像监督；接近 0 表示视觉依赖性高，自动降低权重。</li><li>训练与 FedAvg 保持兼容，服务器仍使用标准参数平均。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：<strong>LIBERO</strong>（8 个 SigMMD 选择的任务，每个客户端 1 个任务）、<strong>RoboCasa365</strong>（8 个厨房场景任务，每个客户端 55 条演示）、<strong>SO-101</strong>（3 个真实机器人站点，每个站点 50 条演示，共 6 项任务 300 条演示）。</li><li><strong>模型</strong>：<strong>π0.5</strong> 和 <strong>GR00T N1.7</strong>（GR00T N1.7-3B 模型）。</li><li><strong>训练规模</strong>：LIBERO 和 RoboCasa365 训练 100 轮，SO-101 训练 60 轮；每轮 250 个本地步；批量大小在 GR00T LIBERO 上为 16/8，其余为 32/16。</li><li><strong>计算资源</strong>：论文未明确列出 GPU/TPU 型号；实验包含 3 个随机种子，部分消融与真实机器人实验使用单一随机种子。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：LIBERO 与 RoboCasa365 在训练厨房含杂物场景下，用 50 次 rollout × 8 任务（共 400 次），报告三个种子下成功率；SO-101 在真实机器人 Site C、模拟 Isaac Sim 和真实到仿真环境中评估。</li><li><strong>主要评估指标</strong>：成功率（%）；模态消融实验还使用 <strong>SigMMD</strong> 衡量 rollout 与演示轨迹的签名最大均值差异。</li><li><strong>关键实验结果</strong>：</li></ul>
+<p> - <strong>LIBERO</strong>：本方法在 π0.5 上达到 <strong>90.92%</strong>，比 FedAvg 提升 <strong>24.6</strong> 个百分点；GR00T 上达到 <strong>94.75%</strong>，比 FedAvg 提升 <strong>31.1</strong> 个百分点，接近或超过中心化训练。</p>
+<p> - <strong>RoboCasa365</strong>：本方法在 π0.5 上达到 <strong>59.33%</strong>，GR00T 上达到 <strong>63.75%</strong>，分别超过 FedAvg <strong>2.75</strong> 和 <strong>9.25</strong> 个百分点。</p>
+<p> - <strong>真实机器人 SO-101</strong>：本方法总成功率为 <strong>40.0%</strong>，优于 FedAvg 的 <strong>23.3%</strong>，接近中心化训练的 <strong>50.0%</strong>；模拟环境中的堆叠成功率为 <strong>9.0%</strong>，是 FedAvg（4.5%）的两倍。</p>
+<p> - <strong>消融实验</strong>：仅更新动作模块 + 轨迹一致性加权（完整方法）在 LIBERO、RoboCasa365 上取得最佳或接近最佳结果，证明各组件必要性。</p>
+<p> - <strong>对比基线</strong>：FedProx（44.50%）、FedAdam（55.75%）和样本匹配 FedAvg（65.25%）均显著低于本方法（92.25%），表明共享运动经验能提供缺失任务监督，而单纯优化器改进或增加本地样本无法替代。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.22658/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ScaleMore: Scaling Object Motion Representations for Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.22613/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DriveRSI: Recursive Self-Improvement of World Action Models for End-to-end Autonomous Driving</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
