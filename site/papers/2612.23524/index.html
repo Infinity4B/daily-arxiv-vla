@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>A Few Minutes of Robot Motion Make Location Words Usable for a VLA - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="揭示 LIBERO-Object 上微调的 VLA 策略存在严重 位置捷径（location shortcut）：目标物品在演示中起始坐标几乎固定，模型只记住“物品名称→固定轨迹”的映射，到达目标训练位置即为成功，而非真正进行视觉定位与语义理解 当物品位置互换时，公开的 SimVLA 和 VLA-Adapter-Pro 在 400 个交换测试回合中成功率从约 99% 骤降至 0.0%，其中 SimVLA 在 90.8% 的试验中直接驶向目标原始训练点（路线重放 route replay） 本文提出无需新增人类演示的低成本修复方案：位置输入（Location Inputs, L） 与 无抓取运动数据（Grasp-Free Motion Data, +M） 的组合，两者单独使用均无效，联合后显著恢复泛化能力" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.23524">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">A Few Minutes of Robot Motion Make Location Words Usable for a VLA</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.23524" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.23524" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">揭示 LIBERO-Object 上微调的 VLA 策略存在严重 位置捷径（location shortcut）：目标物品在演示中起始坐标几乎固定，模型只记住“物品名称→固定轨迹”的映射，到达目标训练位置即为成功，而非真正进行视觉定位与语义理解</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">A Few Minutes of Robot Motion Make Location Words Usable for a VLA</p>
+</div></figure>
+        <p class="article-unit">论文作者包括 Zhengcheng Shen、Florian Fleckner、Volodymyr S…</p>
+        <ul class="article-facts"><li>arXiv 2612.23524</li><li>4 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者包括 <strong>Zhengcheng Shen</strong>、<strong>Florian Fleckner</strong>、<strong>Volodymyr Shcherbyna</strong>、<strong>Jens Lambrecht</strong> 和 <strong>Linh Kästner</strong> 等</li><li>提供的 HTML 中未明确列出完整机构名称，作者列表与参考文献显示研究涉及机器人学习、视觉语言动作模型领域</li><li>论文工作围绕 <strong>VLA（Vision-Language-Action）</strong> 策略的泛化缺陷展开，属于机器人操作与模仿学习方向</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>揭示 <strong>LIBERO-Object</strong> 上微调的 VLA 策略存在严重 <strong>位置捷径（location shortcut）</strong>：目标物品在演示中起始坐标几乎固定，模型只记住“物品名称→固定轨迹”的映射，到达目标训练位置即为成功，而非真正进行视觉定位与语义理解</li><li>当物品位置互换时，公开的 <strong>SimVLA</strong> 和 <strong>VLA-Adapter-Pro</strong> 在 400 个交换测试回合中成功率从约 99% 骤降至 <strong>0.0%</strong>，其中 SimVLA 在 90.8% 的试验中直接驶向目标原始训练点（<strong>路线重放 route replay</strong>）</li><li>本文提出无需新增人类演示的低成本修复方案：<strong>位置输入（Location Inputs, L）</strong> 与 <strong>无抓取运动数据（Grasp-Free Motion Data, +M）</strong> 的组合，两者单独使用均无效，联合后显著恢复泛化能力</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>量化了 <strong>SimVLA</strong>、<strong>VLA-Adapter-Pro</strong> 和 <strong>π0.5</strong> 在 LIBERO-Object 与 RoboTwin 2.0 上的位置捷径缺陷，以 <strong>路线重放</strong> 作为主要签名</li><li>在 SimVLA 上设计了 <strong>2×2 多种子对照研究</strong>，证明位置输入（12.0%）和 18 分钟无抓取运动数据（0.4%）单独失败，联合使用达到 <strong>67.8%</strong> 的交换成功率</li><li>通过 <strong>分阶段失败分析</strong>、<strong>反事实错误词测试</strong>（81.2% 重定向率）和 <strong>移动帧分析</strong> 建立了因果关系，验证文本方向词对机器人手的因果引导作用</li><li>基于 <strong>可达规划器评测框架</strong> 证明瓶颈主要在“到达目标”而非“抓取”，并在三种 VLA 架构上验证了组合方案对近目标抓取率的提升</li><li>将方法端到端迁移至 <strong>VLA-Adapter-Pro</strong>（48.5%）和 <strong>π0.5</strong>（83.2%），并在 <strong>Franka Panda</strong> 物理机器人上验证了位置输入将悬浮抓取成功率从 0.0% 提升至 40.0%</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>位置输入（L）</strong>：在任务开始时刻，操作员对目标物体和篮子各画一个标记，<strong>SAM 2</strong> 与校准深度将标记转换为固定 3D 包围盒 B₀；随后每一步向策略提供 <strong>夹爪相对方向词</strong>（如 “far left front down from the gripper”），并将视觉输入替换为 <strong>随夹爪移动的 30 cm 相机裁剪</strong>，隐藏全局桌面坐标；同时屏蔽远距离腕部视图，仅在进入目标 10 cm 范围内时恢复视觉</li><li><strong>无抓取运动数据（+M）</strong>：脚本化控制器在随机布局上自主记录 <strong>无接触接近与搬运轨迹</strong>，不保存任何抓取、释放动作；共记录 414 次接近、220 次搬运，总计 <strong>18.3 分钟</strong> 有效运动数据（81 分钟墙钟时间含未记录的复位），放置在距离测试位置至少 7 cm 处避免重叠</li><li><strong>联合微调</strong>：以 70% 人类演示 + 30% 无抓取运动数据（α=0.30）混合微调 VLA 检查点；训练 11,430 步，batch size 32，多种子独立运行，评估最终检查点</li><li>创新点在于用 <strong>语言方向词代替全局坐标捷径</strong>，并通过 <strong>自我中心移动帧</strong> 阻断绝对位置线索，同时引入 <strong>零抓取的自主运动数据</strong> 扩</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.23701/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">$Σ_0$: From Human Interaction and Motion to Humanoid Loco-Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.23479/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">GazeSafe: A Multi-Arm Simulation Benchmark for Gaze-Guided Heavy-Load Assistance</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

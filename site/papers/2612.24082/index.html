@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>From Visual Priors to Actions: Vision-First Language-Conditioned Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究一种视觉优先、语言条件化的机器人操作策略：视觉 Transformer 作为主要策略工作空间，语言仅提供任务级条件化 解决细粒度操作中视觉表征与空间关系保持不足的问题，探索预训练视觉表示能否承担从观察到动作的主要计算 在不使用大规模机器人动作或具身预训练的情况下，验证视觉基础模型作为策略核心工作空间的有效性" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.24082">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">From Visual Priors to Actions: Vision-First Language-Conditioned Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.24082" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.24082" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究一种视觉优先、语言条件化的机器人操作策略：视觉 Transformer 作为主要策略工作空间，语言仅提供任务级条件化</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.24082.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.24082.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.24082.webp" alt="From Visual Priors to Actions: Vision-First Language-Conditioned Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Sun Yat-sen University（中山大学）</p>
+        <ul class="article-facts"><li>arXiv 2612.24082</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Sun Yat-sen University</strong>（中山大学）</li><li><strong>X-Era AI Lab</strong>（X-Era AI 实验室）</li><li><strong>Kuaishou</strong>（快手）</li><li><strong>Guangdong Key Laboratory of Big Data Analysis and Processing</strong>（广东省大数据分析与处理重点实验室）</li><li><strong>Institute of Computing Technology, Chinese Academy of Sciences</strong>（中国科学院计算技术研究所）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究一种<strong>视觉优先、语言条件化的机器人操作策略</strong>：视觉 Transformer 作为主要策略工作空间，语言仅提供任务级条件化</li><li>解决细粒度操作中视觉表征与空间关系保持不足的问题，探索预训练视觉表示能否承担从观察到动作的主要计算</li><li>在不使用大规模机器人动作或具身预训练的情况下，验证视觉基础模型作为策略核心工作空间的有效性</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>视觉优先策略</strong>：预训练视觉表示作为策略主工作空间，语言作为任务级条件化</li><li>实例化设计：<strong>DINO-v3</strong> 提供稠密对应，<strong>PE-Spatial</strong> 提供空间结构化特征，通过标准 <strong>Mixture-of-Transformers (MoT)</strong> 机制交换信息，并通过层次化动作读出生成连续动作块</li><li>在 <strong>RoboTwin</strong>、<strong>LIBERO</strong>、<strong>LIBERO-Plus</strong> 及 <strong>Franka</strong> 真机平台上获得跨基准验证</li><li>通过受控的骨干网络和初始化消融研究，识别出支持物理执行的视觉策略工作空间的关键组成部分</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>DINO-v3</strong> 和 <strong>PE-Spatial</strong> 双视觉骨干，分别提供稠密局部对应和空间组织特征，保留各自原生图像分词方式和旋转位置编码</li><li>通过 <strong>24 个全局注意力阶段的 Mixture-of-Transformers (MoT)</strong> 层实现两分支之间的深度信息交换，DINO-v3 块 8-31 与 PE-Spatial 块 3,5,...,49 配对</li><li>语言条件化：使用冻结的 <strong>Qwen-GTE</strong> 编码器生成指令表示，经可训练投影映射到各骨干空间，语言令牌与观察和查询令牌拼接</li><li><strong>层次化动作读出</strong>：24 层 Transformer 头，包含自注意力、查询与本体感知交叉注意力、门控上下文交叉注意力（tanh 门控），最终线性投影输出连续动作块</li><li>训练时使用 <strong>LoRA</strong> 适配视觉骨干，训练任务特定模块，评估 EMA 策略；模型约 <strong>5 亿参数</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboTwin 2.0</strong>：前 12 项任务，每任务 50 条干净演示，100 次评估试验（干净/随机条件各 100 次）</li><li><strong>LIBERO</strong>：四个标准 10 任务套件（Spatial、Object、Goal、Long），每套件 50 次演示/任务，50 次试验/任务</li><li><strong>LIBERO-Plus</strong>：10,030 个生成实例，7 个扰动维度，直接使用 LIBERO 训练的 MoT 检查点零样本评估</li><li><strong>Franka 真机平台</strong>：5 个任务，演示数分别为 50、79、60、50、21，每条件 20 次试验</li><li>模型规模约 <strong>5 亿参数</strong>，未使用大规模机器人动作或具身预训练（包括 Open X-Embodiment）</li><li>论文未明确列出具体 GPU/TPU 训练资源信息</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>主要评估指标</strong>：成功率（success rate）</li><li><strong>RoboTwin</strong>：前 12 任务单任务训练达到 <strong>69.25% 干净场景</strong>和 <strong>26.75% 随机场景</strong>成功率，组合平均 48.00%；在无预训练组中达到最高随机平均和组合平均</li><li><strong>LIBERO</strong>：平均成功率 <strong>96.95%</strong>，略高于 π0.5（96.9%）和 UniVLA（95.2%），超过 Diffusion Policy 24.55 个点、DiT Policy 14.55 个点、MDT 20.85 个点</li><li><strong>LIBERO-Plus</strong>：聚合成功率 <strong>68.3%</strong>，在相机、光照、背景、布局偏移等扰动下领先所列基线</li><li><strong>Franka 真机</strong>：5 项任务平均成功率 <strong>73.64%</strong>，在布局、干扰物、光照变化下超过 OpenVLA 和 π0.5 基线，基准用相同演示微调</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.24127/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Realtime-VLA TURBO: Unlocking Faster-than-Demonstration Execution Without Retraining</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.23995/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">STAR: Stratified Invariance and Action Refinement Empower Tiny Policies to Rival Billion-Parameter VLAs</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 PHASE（Perception with History-Aware State Encoding），将记忆作为感知的上下文而非决策者的额外输入，解决记忆依赖的机器人操作中当前观察具有歧义的问题 受人类一次性感知学习启发，PHASE 通过历史条件视觉调制，使相同观察在不同历史背景下编码为不同的视觉表征 目标是为各类具身策略（视觉运动策略、VLA、世界动作模型）提供一种无需额外监督、轻量、通用的记忆机制" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.24579">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.24579" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.24579" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 PHASE（Perception with History-Aware State Encoding），将记忆作为感知的上下文而非决策者的额外输入，解决记忆依赖的机器人操作中当前观察具有歧义的问题</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.24579.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.24579.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.24579.webp" alt="PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者主要来自 复旦大学、上海交通大学、上海创新研究院、Tars Robotics、西湖大学、北京航空航…</p>
+        <ul class="article-facts"><li>arXiv 2612.24579</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>复旦大学</strong>、<strong>上海交通大学</strong>、<strong>上海创新研究院</strong>、<strong>Tars Robotics</strong>、<strong>西湖大学</strong>、<strong>北京航空航天大学</strong></li><li>多个作者同时隶属于高校与企业研究所，如 <strong>复旦大学</strong> 与 <strong>Tars Robotics</strong> 联合团队</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>PHASE</strong>（Perception with History-Aware State Encoding），将记忆作为感知的上下文而非决策者的额外输入，解决记忆依赖的机器人操作中当前观察具有歧义的问题</li><li>受人类一次性感知学习启发，PHASE 通过历史条件视觉调制，使相同观察在不同历史背景下编码为不同的视觉表征</li><li>目标是为各类具身策略（视觉运动策略、VLA、世界动作模型）提供一种无需额外监督、轻量、通用的记忆机制</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>记忆作为感知的上下文</strong>：每次视觉编码都受到历史信息调制，无需修改规划器、骨干网络或动作头，使记忆成为视觉政策的即插即用组件</li><li><strong>低成本的记忆机制</strong>：使用冻结的辅助编码器将过去帧压缩为紧凑缓存，读取头以残差形式调制原生视觉 token；原生编码器可自由微调或冻结，训练仅需宿主原始目标，无注释或辅助损失</li><li><strong>跨模型与任务的通用性</strong>：在同一接口下成功应用于五种宿主模型（PHASE-VM、PHASE-TurboVLA、PHASE-X-VLA、PHASE-QwenOFT、PHASE-OpenWAM），并在多个基准和真实机器人上取得显著提升</li><li><strong>支持上下文模仿学习</strong>：通过读取单一 RGB 演示代替历史，使 VLA 在未见任务上的成功率大幅提高，展示了 PHASE 在少样本模仿中的潜力</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>历史标记</strong>：冻结的记忆编码器（如 DINO CLS token）将每帧压缩为一个全局 token，历史按固定步长采样并始终包含当前帧，通过旋转位置编码携带时间信息</li><li><strong>残差读出头</strong>：当前帧查询历史，读取结果作为残差添加到原生视觉 token 上；提供广播形式和交叉注意力形式，前者将单一状态码广播到所有 token，后者允许每个 token 独立检索上下文</li><li><strong>记忆与感知解耦</strong>：记忆编码器冻结且写入一次，原生编码器只处理当前帧，可独立选择微调或冻结；训练为单阶段，使用宿主原始目标（如 L1 回归、ACT、流匹配等），无额外监督</li><li><strong>统一接口支持上下文模仿</strong>：同一读出头可读取 RGB 演示（仅视觉，不含动作），实现与历史联合或顺序的融合</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>RMBench</strong>（9 个记忆依赖的双臂操作任务）和 <strong>RoboTwin 2.0</strong>（50 个标准操作任务，含干净与随机场景）</li><li>模型规模：覆盖从 0.14B 到 6.1B 的多种宿主模型，例如 <strong>PHASE-VM</strong>（0.14B）、<strong>PHASE-TurboVLA</strong>（0.4B）、<strong>PHASE-X-VLA</strong>（1.0B）、<strong>PHASE-QwenOFT</strong>（4.1B）、<strong>PHASE-OpenWAM</strong>（6.1B）</li><li>训练资源：RMBench 数据特征提取约需 15 分钟单 GPU（0.85GB）；PHASE-X-VLA 在 RMBench 上训练 50k 步、batch 64，在 RoboTwin 2.0 上使用三摄像头训练 60k 步、batch 128（具体 GPU 型号和数量未详细说明）</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>RMBench</strong> 和 <strong>RoboTwin 2.0</strong> 的成功率（100 次 rollout/任务）；真实机器人 <strong>xArm7</strong> 上的四个记忆依赖任务试验</li><li><strong>RMBench</strong>：PHASE 提升所有五个宿主，例如 PHASE-QwenOFT 达到 77.1% 平均成功率（无注释 VLA 最优），PHASE-X-VLA 从 12.8% 提升至 58.2%（仅增加 0.3% 可训练参数），PHASE-OpenWAM 从 26.0% 提升至 61.6%</li><li><strong>与现有记忆机制组合</strong>：PHASE 与视觉锚点（VA）协同，PHASE-X-VLA + VA 达到 69.3%，冻结视觉塔后达到 73.4%</li><li><strong>RoboTwin 2.0</strong>：PHASE-X-VLA 在干净场景从 68.0% 提升至 82.8%，随机场景从 21.0% 提升至 21.0%（但原文中随机场景数值疑为保持或未提升，此处仅列出干净场景提升）</li><li><strong>真实机器人</strong>：PHASE-X-VLA 在四个记忆依赖任务上的成功率从 20.0% 提升至 72.5%</li><li><strong>上下文模仿学习</strong>：仅给定一个 RGB 演示，VLA 在未见任务上的成功率从 15.3% 提升至 66.9%</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.24612/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CHIMERA: Compact Hybrid Intelligence for Precise Long-Horizon Robotic Assembly</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.24470/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Knowing Where to Go: Generalizing Mobile Manipulation to Unseen Environments from a Single Video</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

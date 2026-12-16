@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Hierarchical Policy Learning for Dexterous Manipulation: Status and Future - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="综述多指灵巧手操作的层次化策略学习方法，系统梳理解析建模、仿真强化学习、模仿学习、基础模型等研究路线 提出将灵巧操作系统划分为 System 2（任务语义层）、System 1（运动策略层）、System 0（接触执行层） 指出当前研究在不同系统层级上分别推进，但缺乏统一视角，导致同一术语含义不一致、结果难以归因 核心观点：灵巧操作的能力瓶颈正从上层任务理解下移到最底层的接触执行，接触数据将成为关键资源" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.24999">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">Hierarchical Policy Learning for Dexterous Manipulation: Status and Future</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.24999" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.24999" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">综述多指灵巧手操作的层次化策略学习方法，系统梳理解析建模、仿真强化学习、模仿学习、基础模型等研究路线</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.24999.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.24999.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.24999.webp" alt="Hierarchical Policy Learning for Dexterous Manipulation: Status and Future 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">主要研究机构为 上海人工智能实验室</p>
+        <ul class="article-facts"><li>arXiv 2612.24999</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>主要研究机构为 <strong>上海人工智能实验室</strong></li><li>合作单位包括 <strong>复旦大学</strong>、<strong>香港大学</strong>、<strong>上海交通大学</strong>、<strong>中国科学院自动化研究所</strong>、<strong>西北工业大学</strong></li><li>参与企业/研究机构包括 <strong>Sharpa</strong>、<strong>Wuji Technology</strong>、<strong>RobotEra</strong>、<strong>BrainCo</strong></li><li>标注 * 为共同第一作者，† 为通讯作者（<strong>Bin Zhao</strong>、<strong>Weinan Zhang</strong>）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>综述多指灵巧手操作的层次化策略学习方法，系统梳理解析建模、仿真强化学习、模仿学习、基础模型等研究路线</li><li>提出将灵巧操作系统划分为 <strong>System 2（任务语义层）</strong>、<strong>System 1（运动策略层）</strong>、<strong>System 0（接触执行层）</strong></li><li>指出当前研究在不同系统层级上分别推进，但缺乏统一视角，导致同一术语含义不一致、结果难以归因</li><li>核心观点：灵巧操作的能力瓶颈正从上层任务理解下移到最底层的接触执行，<strong>接触数据</strong>将成为关键资源</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出基于<strong>责任与反馈回路</strong>的三层框架，并定义相邻层接口：子任务、运动意图、接触状态、执行进度</li><li>按层综述代表性方法，分析 <strong>System 0</strong> 的接触执行、<strong>System 1</strong> 的运动生成、<strong>System 2</strong> 的任务决策</li><li>系统比较 VLA 模型、世界动作模型（WAM）、双系统模型、专用策略等在灵巧操作中的定位</li><li>按层分析灵巧操作数据集，说明不同数据（任务标注、运动轨迹、接触数据）可训练哪些层</li><li>提出分层评估方案，例如固定运动策略、替换接触控制器来评估滑移恢复能力</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>从<strong>手-物动力学</strong>推导分层依据：手指关节力矩通过接触影响物体运动，接触力受摩擦锥约束，接触状态变化快且难以从视觉观察</li><li><strong>System 2</strong> 负责任务决策与技能编排，输出子任务、物体目标或未来帧，反馈为场景变化/任务进度</li><li><strong>System 1</strong> 负责单一技能的运动生成，输入视觉与本体感觉，输出腕部和手指动作块，反馈为视觉+本体感觉</li><li><strong>System 0</strong> 在两次上层更新之间，根据关节状态、力矩、触觉、物体状态等快速调整手指指令，输出关节力矩或高频关节目标</li><li>层间运行频率：System 2 通常事件驱动或 1–10 Hz；System 1 动作块 10–200 Hz，重规划 1–10 Hz；System 0 策略 20 Hz–1 kHz，伺服 0.5–1 kHz</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>论文为综述，未训练单一模型，但系统梳理了灵巧操作数据集与硬件平台</li><li>代表性数据集：<strong>ARCTIC</strong>、<strong>DexGraspNet</strong>、<strong>DexMimicGen</strong>、<strong>EgoDex</strong>、<strong>EgoScale</strong>、<strong>EgoExplorer</strong>、<strong>SharpaDex</strong>、<strong>DexCap</strong></li><li>代表性灵巧手平台：<strong>Shadow Hand</strong>、<strong>Allegro</strong>、<strong>LEAP Hand</strong>、<strong>Dex3-1</strong>、<strong>XHAND1</strong>、<strong>Wave</strong>、<strong>Wuji Hand</strong>、<strong>Revo 3</strong> 等</li><li>数据来源包括互联网规模预训练、机器人演示、人类视频、仿真合成数据；接触数据主要来自仿真与真实机器人</li><li>论文未报告具体 GPU/TPU 训练规模</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>现有评估多采用任务成功率，但成功率难以定位哪一层出错：选错物体、抓取失败、滑移均可导致任务失败</li><li>提出按层评估和接口级评估：例如固定运动策略、更换接触控制器，考察滑移恢复能力</li><li>指出当前真实机器人上的 VLA/WAM 评估多覆盖抓取、工具使用、双臂协调，较少涉及在手指内操作</li><li>建议建立报告清单（reporting checklist），记录各层能力与接口指标</li><li>综述未给出单一实验数值，重点在于框架构建、方向性结论与未来研究建议</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.24998/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Grounding Dexterous World Action Models in Physical Representations</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.24864/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Camera is All You Need: Teaching VLA Contact-rich Manipulation without Force Sensors</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Knowing Where to Go: Generalizing Mobile Manipulation to Unseen Environments from a Single Video - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对移动操作中的关键瓶颈：现有视觉-语言-动作模型（VLA）在熟悉环境中表现良好，但泛化到未见过的多房间布局时性能大幅下降 通过动机实验发现：即使是最先进的 VLA 也常因缺乏全局空间知识而漫无目的地探索；提供oracle 空间引导（真实距离和方向）可显著恢复性能 提出一种分层方法：高层 VLM 从单条视频导览中推断空间引导，驱动冻结的低层 VLA 在新环境中复用已有导航和操作技能" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.24470">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">Knowing Where to Go: Generalizing Mobile Manipulation to Unseen Environments from a Single Video</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.24470" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.24470" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对移动操作中的关键瓶颈：现有视觉-语言-动作模型（VLA）在熟悉环境中表现良好，但泛化到未见过的多房间布局时性能大幅下降</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.24470.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.24470.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.24470.webp" alt="Knowing Where to Go: Generalizing Mobile Manipulation to Unseen Environments from a Single Video 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者所属机构：Georgia Institute of Technology（佐治亚理工学院）、ETH…</p>
+        <ul class="article-facts"><li>arXiv 2612.24470</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>作者所属机构</strong>：<strong>Georgia Institute of Technology</strong>（佐治亚理工学院）、<strong>ETH Zurich</strong>（苏黎世联邦理工学院）、<strong>Microsoft</strong>（微软）</li><li>主要作者：<strong>Albert Wilcox</strong>、<strong>Carl Brander</strong>、<strong>Isar Meijer</strong>、<strong>Animesh Garg</strong>、<strong>Marc Pollefeys</strong>、<strong>Oier Mees</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对<strong>移动操作</strong>中的关键瓶颈：现有<strong>视觉-语言-动作模型（VLA）</strong>在熟悉环境中表现良好，但泛化到未见过的多房间布局时性能大幅下降</li><li>通过动机实验发现：即使是最先进的 VLA 也常因缺乏全局空间知识而漫无目的地探索；提供<strong>oracle 空间引导</strong>（真实距离和方向）可显著恢复性能</li><li>提出一种<strong>分层方法</strong>：高层 VLM 从单条视频导览中推断空间引导，驱动冻结的低层 VLA 在新环境中复用已有导航和操作技能</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>空间感知的分层 VLA</strong>，通过高层规划器预测子任务和导航提示（距离与方位角），使低层策略无需直接处理视频导览</li><li>对多种空间表示方法进行系统研究（Cambrian-S、Cambrian-P、VLM-3R、Qwen-3D 等），发现<strong>显式 3D 表示（Qwen-3D）</strong>在跨域泛化上表现最佳，尽管分布内准确率较低</li><li>扩展 <strong>RoboCasa365</strong> 基准，引入 <strong>Seen</strong>、<strong>Unseen-Easy</strong>、<strong>Unseen-Hard</strong> 三种布局设置，评测未见多房间环境下移动操作性能</li><li>在最具挑战性的 <strong>Unseen-Hard</strong> 设置下，将 <strong>XR-1</strong> 的任务成功率从 <strong>4.0%</strong> 提升至 <strong>18.5%</strong>，放置率从 <strong>19.5%</strong> 提升至 <strong>49.6%</strong>，性能超过零样本 <strong>GPT-6 Astra</strong> 规划器的两倍以上</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用<strong>分层架构</strong>：高层 VLM（基于 <strong>Qwen3-VL-4B</strong>）接收任务指令、机器人当前观察和视频导览表示，预测下一个子任务；对于导航子任务，额外预测目标的距离和方位角作为导航提示</li><li>低层 VLA（<strong>π₀.₅</strong> 或 <strong>XR-1</strong>）保持不变，仅接收高层生成的子任务指令和导航提示，执行动作块</li><li>系统比较了多种空间表示方法：<strong>No tour (NT)</strong>、<strong>Polar head (PH)</strong>、<strong>Cambrian-S style (CS)</strong>、<strong>Cambrian-P style (CP)</strong>、<strong>VLM-3R style (V3R)</strong>、<strong>Qwen-3D style (Q3D)</strong></li><li><strong>Qwen-3D</strong> 将场景反投影为点云，用 3D RoPE 替换位置编码，并通过 <strong>LoRA</strong> 微调；深度和位姿可来自模拟器真值（GT）或 <strong>Depth Anything 3</strong> 估计（DA3）</li><li>空间训练数据来自 <strong>ProcTHOR</strong> 和 <strong>VSI-590K</strong>，通过预测目标方位角和距离来训练空间推理能力</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>空间表示训练数据：<strong>ProcTHOR</strong> 生成 <strong>9,120</strong> 条导览视频、<strong>4,205</strong> 个房屋、<strong>63,798</strong> 个查询位姿、<strong>750,324</strong> 个极坐标问题；混合 <strong>VSI-590K</strong> 空间问答数据集</li><li>移动操作训练数据：<strong>RoboCasa365</strong> 预训练数据集（<strong>300</strong> 个任务，每个任务 <strong>100</strong> 条演示）+ <strong>MolmoSpaces</strong> 导航演示（20% 混合比例）</li><li>高层 VLM：<strong>Qwen3-VL-4B</strong>（4B 参数）；同时 LoRA 微调了开源的 <strong>Cambrian-S</strong> 和 <strong>Cambrian-P</strong>（7B 参数）</li><li>低层 VLA：<strong>π₀.₅</strong> 和 <strong>XR-1</strong>（Xiaomi Robotics 1）</li><li>评估数据集：自建的 <strong>RoboCasa365 扩展基准</strong>，包含 <strong>Seen</strong>、<strong>Unseen-Easy</strong>、<strong>Unseen-Hard</strong> 三种布局，共 10 个导航密集型任务</li><li>训练资源：论文未明确披露 GPU/TPU 型号及数量</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>RoboCasa365 模拟环境</strong>，每个设置 <strong>200</strong> 个回合（10 任务 × 20 回合）</li><li>主要指标：<strong>放置率（placement rate）</strong>、任务成功率、导航提示方位角精度、首次进入正确房间比例、进入 decoy 房间比例</li><li>在 <strong>Unseen-Hard</strong> 设置下，<strong>Q3D（估计几何）</strong> 搭配 <strong>XR-1</strong> 达到 <strong>49.6%</strong> 放置率，相比基线 <strong>Flat XR-1</strong>（19.5%）提升 30 个百分点以上；任务成功率从 4.0% 提升至 18.5%</li><li><strong>Q3D</strong> 规划器在 <strong>Unseen-Hard</strong> 中正确首选房间率提升至 <strong>74%</strong>（π₀.₅）和 <strong>89%</strong>（XR-1），并显著减少进入 decoy 房间的比例</li><li>导航提示方位角精度与放置率高度相关，Pearson 相关系数分别为 <strong>0.89</strong>（π₀.₅）和 <strong>0.85</strong>（XR-1）</li><li>显式 3D 表示（Q3D）在跨域泛化上优于其他空间表示，尽管在分布内（MolmoSpaces）准确率较低；全量微调会提高分布内准确率但损害跨域泛化</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.24579/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PHASE: History-Aware Perception for Memory-Dependent Robot Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.24283/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Orderbench: A Unified Benchmark for Temporal and Causal Reasoning Across Multimodal, World-Model, and Embodied AI Systems</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

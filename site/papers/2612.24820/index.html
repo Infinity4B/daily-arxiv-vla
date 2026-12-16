@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Smoke Before Fire: Sequential VLA Failure Detection for Timely Robot-Use Agent Intervention - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ReSET（Resetting Sequential Evidence Testing），一种轻量级因果监测器，用于在冻结的 VLA（视觉-语言-动作） 策略执行过程中尽早检测失败。 针对现有监测器要么随时间漂移（单调累积类）、要么无法累积持续异常（瞬时评分类）、以及时变 conformal bands 在未见任务上不稳定等问题，ReSET 采用序列变化点检测思路，利用自重置 Shiryaev-Roberts 递归在持续异常时快速报警，在瞬态误报后自动衰减。 目标是仅用二值 episode 级标签训练监测器，在未见任务上及时触发上层 RUA（Robot-Use Agent） 接管，避免不可逆失败。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.24820">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">Smoke Before Fire: Sequential VLA Failure Detection for Timely Robot-Use Agent Intervention</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.24820" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.24820" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ReSET（Resetting Sequential Evidence Testing），一种轻量级因果监测器，用于在冻结的 VLA（视觉-语言-动作） 策略执行过程中尽早检测失败。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.24820.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.24820.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.24820.webp" alt="Smoke Before Fire: Sequential VLA Failure Detection for Timely Robot-Use Agent Intervention 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Guiyi Wu：浙江大学</p>
+        <ul class="article-facts"><li>arXiv 2612.24820</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Guiyi Wu</strong>：浙江大学</li><li><strong>Zhuzi Cheng</strong>：香港中文大学（深圳）</li><li><strong>Siyuan Xu</strong>：香港中文大学（深圳）（通讯作者，邮箱 xsy786912649@outlook.com）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ReSET</strong>（<strong>Re</strong>setting <strong>S</strong>equential <strong>E</strong>vidence <strong>T</strong>esting），一种轻量级因果监测器，用于在冻结的 <strong>VLA（视觉-语言-动作）</strong> 策略执行过程中尽早检测失败。</li><li>针对现有监测器要么随时间漂移（单调累积类）、要么无法累积持续异常（瞬时评分类）、以及时变 conformal bands 在未见任务上不稳定等问题，<strong>ReSET</strong> 采用<strong>序列变化点检测</strong>思路，利用<strong>自重置 Shiryaev-Roberts 递归</strong>在持续异常时快速报警，在瞬态误报后自动衰减。</li><li>目标是仅用<strong>二值 episode 级标签</strong>训练监测器，在未见任务上及时触发上层 <strong>RUA（Robot-Use Agent）</strong> 接管，避免不可逆失败。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>ReSET</strong>：一种轻量级（约 <strong>1.1M 参数</strong>）序列变化点监测器，只用二值 episode 标签训练，即可在冻结 VLA 上触发及时 RUA 接管。</li><li>设计<strong>有序三支相对动作块编码器</strong>：保留最终去噪步骤的所有有序 token，结合当前块、相对初始偏移、相对上一步差分三个分支，捕捉动作块内未来轨迹和跨步计划漂移。</li><li>提出<strong>训练-部署解耦的 Shiryaev-Roberts 监测器</strong>：训练时用长度归一化终端分类损失 + 超鞅质量正则 + 成功前缀抑制；部署时用自重置 SR 对数空间递归和常数阈值。</li><li>提出<strong>内层留一任务组（LOTO）校准与中性证据下限</strong>：用常数阈值替代时变 conformal bands，加入 \(h\ge 0\) 地板，减少未见任务上的误报，无需逐基准调参。</li><li>在 <strong>7 个基准-策略队列、20,500 条 rollout</strong> 上验证，<strong>ReSET-RUA</strong> 闭环接管显著提升报警 episode 的恢复成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>问题建模为弱监督序列变化点检测：每步从冻结 VLA 获得 pending action chunk \(a_t\) 及最终去噪 latent \(Z_t\in\mathbb{R}^{H\times 1024}\)，因果监测器输出风险分数 \(S_t\)，当 \(S_t&gt;h\) 时报警。</li><li>编码：先做前缀归一化（仅用前 12 步训练统计量），共享线性层压缩每个 token 到 8 维并按时序展平；然后形成三支特征 \(x_t=[h_t, h_t-h_1, h_t-h_{t-1}]\)，输入单层因果 LSTM 输出 \(u_t\)，映射为有界增量 \(\ell_t=2\tanh(u_t)\)。</li><li>训练：使用长度归一化 \(q_t=\log(R_t/t)=S_t-\log t\) 消除时长捷径；损失包含终端 BCE、成功样本超鞅质量正则 \(\mathcal{L}_{\mathrm{mass}}\)、成功前缀抑制 \(\mathcal{L}_{\mathrm{prefix}}\)；采用类别平衡 mini-batch。</li><li>部署：用自重置 Shiryaev-Roberts 递归 \(S_t=\operatorname{logaddexp}(0,S_{t-1})+\ell_t\)，报警阈值由内层 8-fold LOTO 交叉拟合得到，并取最大值与 0 的较大者（neutral floor）。</li><li>接管：首次报警时丢弃当前 action chunk，将场景上下文交给上层 RUA 进行 triage 或执行 3D 接地恢复，成功后或 RUA 决策继续 VLA 执行。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准数据：<strong>LIBERO-10</strong>、<strong>LIBERO-Plus</strong>、<strong>RoboTwin 2.0</strong>（50 个任务）、<strong>VLABench-10</strong>。</li><li>冻结 VLA 策略：<strong>π0.5</strong>、<strong>Fast-WAM</strong>、<strong>Faster-WAM</strong>。</li><li>共 <strong>20,500 条 rollout</strong>，覆盖 <strong>150 个任务-策略对</strong>；每队列严格使用 <strong>5 折外层 × 8 折内层留一任务组（LOTO）</strong> 协议，任务零重叠。</li><li>模型规模：<strong>ReSET</strong> 约 <strong>1.1M 参数</strong>；动作 chunk latent 维度 \(H\in\{10,32\}\)，token 维度 1024，共享投影层 \(W\in\mathbb{R}^{8\times 1024}\)，LSTM 宽度为 \(8H\)。</li><li>训练资源：论文未明确列出 GPU/TPU 型号与数量；因模型轻量，推理时可缓存 LSTM 隐藏状态，在线开销较低。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：未见任务在线失败检测，七队列宏平均；指标包括 <strong>FPR</strong>、<strong>wACC</strong>、<strong>bACC</strong>、<strong>TWA</strong>、<strong>ER</strong>、<strong>Eq-12</strong>、<strong>Eq-min</strong>。</li><li>默认 <strong>ReSET</strong>（floor0）：<strong>FPR 12.7%</strong>，<strong>wACC 89.5%</strong>，<strong>bACC 89.3%</strong>，<strong>TWA 69.6%</strong>，<strong>ER 90.8%</strong>，<strong>Eq-12 69.5%</strong>，<strong>Eq-min 77.0%</strong>。</li><li>相比 <strong>Hide-and-Seek</strong>，默认 <strong>ReSET</strong> 在七个队列上平均 TWA 提升 <strong>+9.18 pp</strong>，bACC 提升 <strong>+11.35 pp</strong>，FPR 降低 <strong>24.58 pp</strong>；在 matched FCP 下仍领先 <strong>+7.39 pp</strong>。</li><li>低 FPR 校准（np20+youden）：<strong>FPR 5.9%</strong>，<strong>wACC 92.5%</strong>，<strong>bACC 90.4%</strong>，TWA 67.6%，ER 86.2%。</li><li>闭环接管：在 LIBERO-10 报警 rollouts 上，<strong>ReSET-RUA</strong> 将成功率从 20.0% 提升至 46.0%（<strong>+26.0 pp</strong>，MiniMax-M4），从 21.2% 提升至 39.4%（<strong>+18.2 pp</strong>，DeepSeek）。</li><li>统计显著性：在 100,000 次任务层聚类 bootstrap 下，TWA 的 p ≤ 0.0046，FPR 的 p ≤ 0.0057。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.24836/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Mind the Cache: Agentic KV Memory Control for World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.24777/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Predicting Semantic Latents for Robust and Efficient World-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

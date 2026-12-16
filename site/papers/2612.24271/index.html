@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>From States to Transitions: Revisiting Representation Alignment in World-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对 World-Action Models (WAMs) 在视觉分布偏移下控制鲁棒性差的问题，提出 DRAWAM 框架，通过动态表示对齐（Dynamic Representation Alignment）替代传统的静态表示对齐（如语义或几何特征对齐）。 DRAWAM 的核心思想是学习动作序列中的可学习查询，将其输出与由预训练的 UniLAM 模型提取的观测转移的潜在动作目标对齐，从而解耦物理动态与视觉外观，提高在光照、背景、噪声等视觉变化下的泛化能力。 论文同时提出 UniLAM，一个统一潜在动作模型，通过重建未来语义和几何特征，将互补的语义和几何转移融合到单一潜在动作空间中，为策略提供统一的动态监督信号。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.24271">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">From States to Transitions: Revisiting Representation Alignment in World-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.24271" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.24271" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对 World-Action Models (WAMs) 在视觉分布偏移下控制鲁棒性差的问题，提出 DRAWAM 框架，通过动态表示对齐（Dynamic Representation Alignment）替代传统的静态表示对齐（如语义或几何特征对齐）。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.24271.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.24271.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.24271.webp" alt="From States to Transitions: Revisiting Representation Alignment in World-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Zhihao Xie：香港中文大学（深圳），华中科技大学</p>
+        <ul class="article-facts"><li>arXiv 2612.24271</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Zhihao Xie</strong>：<strong>香港中文大学（深圳）</strong>，<strong>华中科技大学</strong></li><li><strong>Yuanhao Wang</strong>：<strong>华中科技大学</strong></li><li><strong>Jingxin Wang</strong>：<strong>中国科学技术大学</strong></li><li><strong>Yuxin Cheng</strong>：<strong>华中科技大学</strong></li><li><strong>Ziyang Ye</strong>：<strong>香港中文大学（深圳）</strong>，<strong>吉林大学</strong></li><li><strong>Haobo Li</strong>：<strong>上海交通大学</strong></li><li><strong>Yanzhe Wu</strong>：<strong>华中科技大学</strong></li><li><strong>Boyao Han</strong>：<strong>香港中文大学（深圳）</strong></li><li><strong>Evelyn Zhang</strong>：<strong>SLAI</strong></li><li><strong>Junchao Huang</strong>：<strong>香港中文大学（深圳）</strong>，<strong>SLAI</strong></li><li><strong>Junfeng Wu</strong>：<strong>华中科技大学</strong></li><li><strong>Xinting Hu</strong>：<strong>中国科学技术大学</strong></li><li><strong>Li Jiang</strong>：<strong>香港中文大学（深圳）</strong>，<strong>SLAI</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对 <strong>World-Action Models (WAMs)</strong> 在视觉分布偏移下控制鲁棒性差的问题，提出 <strong>DRAWAM</strong> 框架，通过<strong>动态表示对齐</strong>（Dynamic Representation Alignment）替代传统的静态表示对齐（如语义或几何特征对齐）。</li><li>DRAWAM 的核心思想是学习<strong>动作序列中的可学习查询</strong>，将其输出与由预训练的 <strong>UniLAM</strong> 模型提取的<strong>观测转移的潜在动作目标</strong>对齐，从而解耦物理动态与视觉外观，提高在光照、背景、噪声等视觉变化下的泛化能力。</li><li>论文同时提出 <strong>UniLAM</strong>，一个统一潜在动作模型，通过重建未来语义和几何特征，将互补的语义和几何转移融合到单一潜在动作空间中，为策略提供统一的动态监督信号。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>DRAWAM</strong>，在动作流中引入可学习查询并对齐观测转移的潜在动作表示，从而提升视觉分布偏移下的机器人控制鲁棒性。</li><li>对 WAM 的表示设计空间进行系统性研究，提出 <strong>UniLAM</strong>，将语义转移与几何转移融合为统一潜在动作，为策略提供全面的动态引导。</li><li>在标准 <strong>LIBERO</strong> 基准上取得 98.7% 的平均成功率（SOTA），在 <strong>LIBERO-Plus</strong> OOD 基准上平均成功率 83.7%，比 Fast-WAM-Joint 基线高 9.7 个百分点。</li><li>在真实世界机器人场景（UR5 机械臂）上验证了零样本鲁棒性，在蓝光/紫光照明和条纹桌布纹理等未见视觉变化下保持高操作性。</li><li>在 <strong>RoboTwin 2.0</strong> 仿真基准上，DRAWAM 可提升不同 WAM 骨干（FastWAM、LingBot-VA）的 clean-to-random 泛化性能，展示了方法的通用性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>DRAWAM 基于 <strong>Fast-WAM</strong> 框架，使用 <strong>Wan2.2-5B</strong> 预训练视频生成模型作为基础，支持两种推理模式：<strong>action-only</strong>（DRAWAM-uncond）和<strong>joint video-action</strong>（DRAWAM）。</li><li>在策略训练时，将一组<strong>可学习查询</strong>前置到动作 token 序列，查询经过 Action DiT 后投影为潜在动作预测，与来自冻结 <strong>UniLAM</strong> 的目标计算余弦相似度对齐损失。</li><li><strong>UniLAM</strong> 使用 <strong>DINOv3</strong>（语义）和 <strong>Depth Anything 3</strong>（几何）编码观测帧，通过 QFormer 风格的编码器聚合两帧特征，压缩到一个 32 维的变分潜在代码，并利用 AdaLN Transformer 解码器分别重建未来语义特征和几何特征，同时辅以本体感觉状态变化预测的辅助损失。</li><li>训练目标分为两阶段：<strong>Stage 1</strong> 预训练 UniLAM，损失包括语义重建、几何重建、KL 散度和辅助预测损失；<strong>Stage 2</strong> 冻结 UniLAM，优化 DRAWAM 策略，总损失为 Flow-Matching 损失 + 对齐损失（余弦距离），对齐损失仅作用于动作流中的查询输出。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：包含四个任务套件（Spatial、Object、Goal、Long），共 40 个任务，2000 条专家演示；每任务评估 50 次，总计 2000 次 rollout。</li><li><strong>LIBERO-Plus</strong>：七类分布偏移（相机视角、机器人初始状态、语言指令、光照、背景、图像噪声、物体布局），每随机种子 10030 条 episode，报告两个种子的平均成功率。</li><li><strong>RoboTwin 2.0</strong>：双臂操作仿真基准，采用 clean-to-random 协议，随机环境引入场景杂乱、光照变化、背景纹理和桌面高度变化。</li><li><strong>真实世界</strong>：6-DoF UR5 机械臂，两个取放任务（香蕉放绿盒、橙子放白盒），每任务 80 条动觉示教轨迹；评估正常、蓝光/紫光照明和两种条纹桌布纹理。</li><li><strong>模型规模</strong>：DRAWAM 及基线 <strong>Fast-WAM</strong> 和 <strong>Fast-WAM-Joint</strong> 均为约 <strong>6B</strong> 参数，基于 <strong>Wan2.2-5B</strong> VideoDiT。</li><li><strong>训练资源</strong>：在 <strong>8 块 NVIDIA H100 GPU</strong> 上训练，有效批大小 64。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO ID 性能</strong>：DRAWAM 整体成功率 <strong>98.7%</strong>（SOTA），DRAWAM-uncond 为 <strong>97.7%</strong>；DRAWAM 在 Long 套件比 Fast-WAM-Joint 提高 <strong>+3.0%</strong>（98.6% vs 95.6%），且显著优于 π0、π0.5、Motus 等大规模预训练 VLA 模型。</li><li><strong>LIBERO-Plus OOD 性能</strong>：DRAWAM 平均成功率 <strong>83.7%</strong>，比 Fast-WAM-Joint 高 <strong>+9.7%</strong>；DRAWAM-uncond 为 <strong>79.8%</strong>，比 Fast-WAM 高 <strong>+8.0%</strong>。在背景（Background）和噪声（Noise）扰动下，DRAWAM 分别相对基线提升 <strong>+16.2%</strong> 和 <strong>+19.8%</strong>。</li><li><strong>RoboTwin 2.0 clean-to-random</strong>：DRAWAM 将 FastWAM 的 clean 成功率从 77.8% 提升到 <strong>79.8%</strong>，random 从 1.9% 提升到 <strong>3.6%</strong>；将 LingBot-VA 的 random 成功率从 29.8% 提升到 <strong>37.4%</strong>（+7.6pp）。</li><li><strong>真实世界部署</strong>：在光照偏移下，DRAWAM 的平均成功率为 <strong>81.7%</strong>，而 Fast-WAM-Joint 为 54.2%（提升 <strong>+27.5pp</strong>）；在纹理偏移下，DRAWAM 平均成功率 81.7%，Fast-WAM-Joint 为 51.7%（提升 <strong>+30.0pp</strong>）。具体在蓝光 OOD 条件下，DRAWAM 达到 82.5% vs 基线 45.0%。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.24279/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Agent-Guided Ensemble Planning: nuReasoning Challenge 2026 1st Place Solution</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.24268/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">When to Observe Again: Adaptive Execution Horizons for World Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

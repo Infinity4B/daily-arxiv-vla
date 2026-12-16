@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>STAR: Stratified Invariance and Action Refinement Empower Tiny Policies to Rival Billion-Parameter VLAs - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 STAR（STratified invariance and Action Refinement），目标是仅用干净机器人演示训练亚百万参数级策略，在无外部教师和预训练的情况下获得对视觉扰动的零样本鲁棒性。 解决的核心问题：十亿级 VLA 模型依赖服务器 GPU 且在视觉分布偏移下性能下降；小型策略即使经过蒸馏和增强，仍存在组内特征坍塌和动作漂移。 核心思想：将每个干净视图作为在线“特权教师”，监督其状态保持的扰动副本，从而在单个小策略内部学习不变性和动作细化。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.23995">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">STAR: Stratified Invariance and Action Refinement Empower Tiny Policies to Rival Billion-Parameter VLAs</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.23995" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.23995" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 STAR（STratified invariance and Action Refinement），目标是仅用干净机器人演示训练亚百万参数级策略，在无外部教师和预训练的情况下获得对视觉扰动的零样本鲁棒性。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.23995.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.23995.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.23995.webp" alt="STAR: Stratified Invariance and Action Refinement Empower Tiny Policies to Rival Billion-Parameter VLAs 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Hunan University（Yukun Zuo、Xinyuan Yuan、Wandong Zha…</p>
+        <ul class="article-facts"><li>arXiv 2612.23995</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Hunan University</strong>（Yukun Zuo、Xinyuan Yuan、Wandong Zhang、Kailun Yang、Zhao Chen）</li><li><strong>Research Institute of Hunan University In Chongqing</strong>（Yukun Zuo）</li><li><strong>Nanjing University of Posts and Telecommunications</strong>（Jie Fu）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>STAR</strong>（<strong>ST</strong>ratified invariance and <strong>A</strong>ction <strong>R</strong>efinement），目标是仅用干净机器人演示训练亚百万参数级策略，在无外部教师和预训练的情况下获得对视觉扰动的零样本鲁棒性。</li><li>解决的核心问题：十亿级 <strong>VLA</strong> 模型依赖服务器 GPU 且在视觉分布偏移下性能下降；小型策略即使经过蒸馏和增强，仍存在<strong>组内特征坍塌</strong>和<strong>动作漂移</strong>。</li><li>核心思想：将每个干净视图作为在线“特权教师”，监督其状态保持的扰动副本，从而在单个小策略内部学习不变性和动作细化。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>证明零样本操作鲁棒性不必须依赖十亿参数规模或外部预训练；在线特权自蒸馏可使小策略匹敌基础 VLA。</li><li>提出 <strong>SID</strong>（<strong>S</strong>tratified <strong>I</strong>nvariance <strong>D</strong>istillation）：按任务-相机分层计算方差/协方差正则化，消除组内特征坍塌。</li><li>提出 <strong>SDAR</strong>（<strong>S</strong>elf-<strong>D</strong>istilled <strong>A</strong>ction <strong>R</strong>efinement）：两阶段空间动作细化，通过交叉注意力与 stop-gradient 非对称蒸馏抑制动作漂移。</li><li>在 <strong>LIBERO</strong> 和 <strong>LIBERO-Plus</strong> 上，<strong>STAR-0.5M</strong>（0.59M 参数、4.28 ms）达 96.45% clean 和 65.95% perturbed 成功率，超过所有统一 7B VLA 在 Plus 上的表现；<strong>STAR-5M</strong>（4.96M）平均成功率 82.34%，超过 RL-tuned <strong>RIPT-VLA</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基础策略为轻量视觉运动网络，视觉编码器通过 <strong>FiLM</strong> 以任务和相机索引为条件；输入 agent 和 wrist 双视角，输出动作块。</li><li><strong>SID</strong>：对每个训练窗口合成干净视图 I^c 与在线扰动副本 I^n；用训练专用 MLP 投影器对齐两者，并按 tuple g=(k,v) 分层计算方差和协方差惩罚，防止跨组身份差异掩盖组内坍塌。</li><li><strong>SDAR</strong>：初步动作块作为 query，对未池化空间特征图做预归一化交叉注意力，输出残差；输出层零初始化保证平滑；在粗预测和细化预测两个阶段都将 stop-gradient 干净动作蒸馏到扰动动作。</li><li>所有模块单阶段联合训练，测试时仅保留干净分支和细化器（部署 591,199 参数）；扰动分支和投影器为训练专用。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>LIBERO</strong>（标准评估）和 <strong>LIBERO-Plus</strong>（8,493 个非语言扰动变体）。</li><li>模型规模：<strong>STAR-0.5M</strong> 为 0.59M（部署 591,199 参数）；<strong>STAR-5M</strong> 为 4.96M。</li><li>推理效率：4.28 ms/步；对比的 7B VLA（如 <strong>OpenVLA</strong>）需要服务器 GPU 和 0.6–0.9 s/步。</li><li>训练资源：提供的论文正文未明确列出 GPU/TPU 配置；突出 STAR 可用极小参数量实现 CPU 闭环部署。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>LIBERO</strong> 标准成功率（Std.）与 <strong>LIBERO-Plus</strong> 扰动成功率（Plus）；指标为任务成功率（%），覆盖 Light、Noise、Background、Camera、Robot、Layout 等类目。</li><li><strong>STAR-0.5M</strong>：96.45% Std.，65.95% Plus，比 <strong>MINERVA-0.5M</strong> 高 29.50 个百分点；在 Plus 上超过所有统一 7B VLA。</li><li><strong>STAR-5M</strong>：97.80% Std.，66.88% Plus，82.34% 平均成功率，超过四 checkpoint RL-tuned <strong>RIPT-VLA</strong>。</li><li>对比的 7B/3B VLA（如 <strong>OpenVLA</strong>、<strong>WorldVLA</strong>、<strong>UniVLA</strong>、<strong>π0</strong> 等）在 Plus 上成功率约 14.27%–67.80%，STAR 以极小参数量实现相当或更优的鲁棒性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.24082/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">From Visual Priors to Actions: Vision-First Language-Conditioned Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.23913/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
