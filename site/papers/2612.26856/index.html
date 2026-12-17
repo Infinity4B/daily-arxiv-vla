@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GigaBrain-R0: Recursive Self-Improvement-Empowered Online RL for Precise Robotic Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 GigaBrain-R0，一个面向精确机器人操作（如插拔、装配、包装）的在线强化学习框架，同时支持 Human-in-the-Loop (HIL) 与 Agent-in-the-Loop (AIL)；其中 AIL 可实现 Recursive Self-Improvement (RSI) 重点解决真实世界机器人自我提升中的三个关键挑战：自动组织重复试错、利用任务中途过程信号提高数据利用效率、协调 VLA 推理延迟与分块动作执行 使用固定的 GPT-6 Astra 监督器进行结果评估、场景复位和异常状态处理，使策略能够在持续交互中自主进化" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.26856">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-16">2026-12-16</time></p>
+        <h1 class="article-title">GigaBrain-R0: Recursive Self-Improvement-Empowered Online RL for Precise Robotic Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.26856" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.26856" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 GigaBrain-R0，一个面向精确机器人操作（如插拔、装配、包装）的在线强化学习框架，同时支持 Human-in-the-Loop (HIL) 与 Agent-in-the-Loop (AIL)；其中 AIL 可实现 Recursive Self-Improvement (RSI)</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.26856.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.26856.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.26856.webp" alt="GigaBrain-R0: Recursive Self-Improvement-Empowered Online RL for Precise Robotic Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者署名为 GigaBrain Team，按字母顺序列出：Angen Ye、Guan Huang、…</p>
+        <ul class="article-facts"><li>arXiv 2612.26856</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者署名为 <strong>GigaBrain Team</strong>，按字母顺序列出：<strong>Angen Ye、Guan Huang、Hengyu Zhong、Kai Liu、Lv Feng、Pengfei Yi、Weijie Ke、Xiaofeng Wang、Xinze Chen、Yang Wang、Yifei Nie、Yun Ye、Zheng Zhu</strong></li><li>论文未在 HTML 中标注每位作者的传统学术机构；项目主页为 <strong>https://gigaai.cc/blog/gigabrain-r0</strong>，代码仓库为 <strong>https://github.com/open-gigaai/giga-brain-r0</strong>，可推断来自 <strong>GigaAI/GigaBrain</strong> 项目团队</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>GigaBrain-R0</strong>，一个面向精确机器人操作（如插拔、装配、包装）的<strong>在线强化学习框架</strong>，同时支持 <strong>Human-in-the-Loop (HIL)</strong> 与 <strong>Agent-in-the-Loop (AIL)</strong>；其中 AIL 可实现 <strong>Recursive Self-Improvement (RSI)</strong></li><li>重点解决真实世界机器人自我提升中的三个关键挑战：自动组织重复试错、利用任务中途过程信号提高数据利用效率、协调 VLA 推理延迟与分块动作执行</li><li>使用固定的 <strong>GPT-6 Astra</strong> 监督器进行结果评估、场景复位和异常状态处理，使策略能够在持续交互中自主进化</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出统一的 <strong>GigaBrain-R0</strong> 在线 RL 框架，同时支持 HIL 与 AIL，并通过 AIL 实现 RSI</li><li>将 <strong>GPT-6 Astra</strong> 作为固定监督器，自主完成结果评估、机器人/物体复位、异常处理和在线策略更新，支持可持续的自主试错循环</li><li>在离线阶段联合训练动作预测与<strong>任务进度预测</strong>，复用进度分支特征训练轻量 actor-critic，并利用进度分布监控任务推进</li><li>将 <strong>training-time real-time chunking (RTC)</strong> 引入在线 RL，按在线调整后的已提交动作前缀生成后续 chunk，使推理、在线调整与执行异步重叠</li><li>在 5 个精细操作任务、3 个机器人平台上验证方法有效性，并在 HIL 对比与 AIL 自主监督实验中系统评估能力边界</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>两阶段框架</strong>：离线准备阶段联合训练动作与任务进度；在线阶段冻结 VLA 和进度分支，只更新轻量 actor-critic 进行残差动作修正</li><li><strong>动作调整与门控</strong>：轻量 actor 输出残差修正；冻结的 gate classifier 在通过阈值时选择 base VLA 动作或 actor-adjusted 动作，并保持已提交命令不变</li><li><strong>反馈设计</strong>：任务进度分支提供过程预测，监督器提供结果标签；Critic 使用多步回报与参考命令窗口自举，采用类 TD3 的 twin critics + delayed actor updates</li><li><strong>Training-time RTC</strong>：训练时对动作 chunk 采样 prefix，prefix 保持干净、suffix 在噪声和演示动作之间插值；在线执行时用已提交命令作为 prefix 生成下一 chunk，减少推理停顿</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>机器人平台：<strong>AgileX PiPER</strong>（插头插入）、<strong>AgileX PiPER-X</strong>（装箱、吸管插入、扎带穿线）、<strong>Maker H01</strong>（轴承装配）</li><li>演示与交互数据：每个任务使用成功演示进行离线监督训练，并用少量成功/失败在线轨迹初始化 replay；AIL 实验额外使用 <strong>cup-lid placement</strong> 任务验证完整 RSI 闭环</li><li>模型：预训练骨干为 <strong>GigaBrain-0.7</strong> VLA（在线阶段冻结）；在线学习更新轻量 <strong>actor-critic</strong>；监督器为固定参数、固定提示词和工具接口的 <strong>GPT-6 Astra</strong></li><li>训练资源：原文未披露具体 GPU/TPU 型号、总参数规模和训练时长；代码将随项目开源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>HIL 对比实验</strong>：与 <strong>DAgger、HIL-SERL、Probe-Learn-Distill、DSRL、RL Token</strong> 相比，<strong>GigaBrain-R0</strong> 在 5 个任务上达到接近 100% 成功率，均值 <strong>98.0%</strong>，比最强基线 <strong>RL Token</strong>（90.0%）高 8 个百分点</li><li>学习曲线：所有在线运行均达到 10 次连续成功窗口，首次达到 10/10 的 episode 在 <strong>27–49</strong> 之间（各任务分别为 27、37、41、46、49）</li><li><strong>AIL/RSI 实验</strong>：GPT-6 Astra 奖励分配准确率 <strong>97.75%–100%</strong>，假成功率为 <strong>0%–2.5%</strong>，决策 p95 延迟 <strong>12–16 秒</strong>；复位一次通过率 <strong>80%–90%</strong>，预算内成功率 <strong>90%–95%</strong>，复位平均耗时 <strong>225–429 秒</strong></li><li><strong>消融实验</strong>：training-time RTC 在 5 个任务上至少 90%、多数 100%；同步执行基线均值约 <strong>80%</strong>，证明 RTC 对连续执行和最终成功率有重要作用</li><li>进度预测定性分析：成功轴承装配中进度估计总体上升；失败吸管插入中进度在约 9.8 秒时下降，显示过程监测的信号价值</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.26898/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">WAIM: Scaling Cross-Embodiment Manipulation with World Action Image Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.26742/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Can Astra Guide a VLA to Solve RoboMME? A Self-Evolving Harness for Memory-Dependent Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

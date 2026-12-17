@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Web-VLA: Pretraining Generalist Vision-Language-Action Models on In-the-Wild Internet Videos - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对通用视觉-语言-动作（VLA）模型泛化能力受限于操作数据规模和多样性这一瓶颈，系统研究是否可以利用互联网上丰富的第三人称视角野生视频作为 VLA 动作预训练的有效数据源 提出 Web-VLA 框架，通过自动化数据管护流程从 150 万小时原始互联网视频中提取 85K 小时带显式 3D 手部动作监督的预训练数据，并设计三阶段训练范式实现跨视角、跨实体的机器人控制迁移 核心目标是验证：即使在已有大规模第一人称人类和机器人数据的基础上，以第三人称为主的互联网视频动作预训练仍能带来显著的互补泛化收益" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.25745">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-16">2026-12-16</time></p>
+        <h1 class="article-title">Web-VLA: Pretraining Generalist Vision-Language-Action Models on In-the-Wild Internet Videos</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.25745" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.25745" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对通用视觉-语言-动作（VLA）模型泛化能力受限于操作数据规模和多样性这一瓶颈，系统研究是否可以利用互联网上丰富的第三人称视角野生视频作为 VLA 动作预训练的有效数据源</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.25745.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.25745.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.25745.webp" alt="Web-VLA: Pretraining Generalist Vision-Language-Action Models on In-the-Wild Internet Videos 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京大学</p>
+        <ul class="article-facts"><li>arXiv 2612.25745</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京大学</strong></li><li><strong>字节跳动</strong></li><li><strong>加州大学伯克利分校</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对通用视觉-语言-动作（VLA）模型泛化能力受限于操作数据规模和多样性这一瓶颈，系统研究是否可以利用互联网上丰富的<strong>第三人称视角野生视频</strong>作为 VLA 动作预训练的有效数据源</li><li>提出 <strong>Web-VLA</strong> 框架，通过自动化数据管护流程从 150 万小时原始互联网视频中提取 85K 小时带显式 3D 手部动作监督的预训练数据，并设计三阶段训练范式实现跨视角、跨实体的机器人控制迁移</li><li>核心目标是验证：即使在已有大规模第一人称人类和机器人数据的基础上，以第三人称为主的互联网视频动作预训练仍能带来显著的互补泛化收益</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>构建了面向野生互联网视频的<strong>粗到细三阶段自动化数据管护流水线</strong>，从 1.5M 小时原始视频中蒸馏出 85K 小时带事件级文本描述和 3D 手部动作标注的高质量操作数据（第三人称视角占 63.5%）</li><li>基于 <strong>VITRA</strong> 扩展了统一状态-动作空间，支持人手、单臂、双臂及多指灵巧手等异构实体，无需显式运动学重定向或硬性槽位对齐</li><li>提出<strong>三阶段渐进式训练范式</strong>：互联网动作预训练 → 异构跨实体中训练（含 10% 互联网数据回放）→ <strong>Astra</strong> 智能体引导的递归自改进后训练</li><li>实验证明：即使在 8,900 小时开源第一人称人类和机器人数据之上，以第三人称为主的互联网动作预训练仍带来显著额外泛化提升</li><li>在 <strong>RoboTwin 2.0 C2R</strong> 基准上取得 76.22% 平均成功率，排名第一；在真实世界双臂夹爪和灵巧手平台的 OOD 评测中一致超越 \(\pi_{0.5}\)</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>数据管护流水线</strong>：Phase 1 用 TransNet V2 分割镜头并用 ActionFilter 滑窗筛选手-物交互片段（保留 38.14%）；Phase 2 并行执行语义分支（ActionLoc 定位 + Gemini 2.5 Pro 边界精化与结构化标注）和 3D 重建分支（ViTPose + WiLoR 手部重建、Depth Anything 3 相机位姿估计、束调整优化）；Phase 3 进行两级质量过滤（片段级拒绝 + 帧级掩码）和基于分类法+多模态聚类的分布重采样（最终保留 5.68%）</li><li><strong>统一策略架构</strong>：以 <strong>PaliGemma-2 3B</strong> VLM 为骨干，搭配单个共享 <strong>DiT-Base</strong> 扩散动作专家，通过 212 维统一状态空间、192 维动作块、离散接口嵌入（7 类）和元素级有效性掩码实现跨实体路由；采用 Cognition Token 提取视觉语言上下文并通过 AdaLN 调制 DiT</li><li><strong>三阶段训练</strong>：Stage 1 在 85K 小时互联网语料上进行动作预训练，将未来手部姿态变换到当前相机坐标系（式 3）以消除相机运动漂移；Stage 2 在 8,852 小时开源跨域数据上与 10% Stage 1 回放混合联合训练；Stage 3 用 Astra 智能体进行分层递归自改进搜索，自动优化多源数据混合权重</li><li><strong>轨迹感知数据增强</strong>：包括视口约束透视变换、同步 3D 手部旋转、提示一致水平翻转、条件颜色抖动和随机状态丢弃，提升对野生视频视角变化的鲁棒性</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>Stage 1 语料</strong>：85K 小时互联网操作数据（41,872,748 个片段，30 FPS），来自 1.5M 小时原始视频，覆盖 36 个真实场景类别、3,151 个细粒度动作、9,617 个细粒度交互物体</li><li><strong>Stage 2 语料</strong>：8,852 小时开源多域数据，包括 4,952.55 小时第一人称人类视频（<strong>Lightwheel-Ego</strong>、<strong>Ego4D</strong>、<strong>EPIC-Kitchens</strong>、<strong>SSv2</strong>、<strong>Ego-Exo4D</strong>）、3,205.12 小时真实机器人轨迹（<strong>ABC</strong>、<strong>AgiBotWorld</strong>、<strong>DROID</strong> 等 29 个子数据集）、694.59 小时仿真轨迹（<strong>InternData-A1</strong>）</li><li><strong>模型架构</strong>：PaliGemma-2 3B 视觉语言骨干 + DiT-Base 扩散动作专家，SigLIP 视觉编码器在 Stage 1 和 Stage 2 中冻结</li><li><strong>训练资源</strong>：RoboTwin 2.0 预特化阶段使用 16 GPUs 训练 100k 步，最终微调使用 8 GPUs 训练 100k 步</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>仿真基准</strong>：RoboTwin 2.0 C2R 协议（50 任务，每任务仅 50 条 Clean 演示）上取得 Clean 85.10%、Random (C2R) 76.22%、Average 80.66%，排名第一；Clean-to-Random 退化仅 -8.88 个百分点，显著优于 \(\pi_{0.5}\)（-24.66）和 SLA（-13.62）</li><li><strong>真实世界 OOD 评估</strong>：在 <strong>PiPER</strong> 双臂夹爪平台（5 任务）和 <strong>Sharpa</strong> 双臂灵巧手平台（3 任务）上，Web-VLA 平均成功率分别达 67.0% 和 56.7%，较 \(\pi_{0.5}\) 分别提升 +13.7 和 +17.8 个百分点；在未见物体维度增益最大（+19.0/+25.0）</li><li><strong>消融实验</strong>：从零训练仅 38.80%，Stage 2 Only 达 53.76%，Stage 1 Only 达 54.24%，Stage 1+Stage 2 达 65.02%，加入 Astra RSI 后达 76.22%；移除第三人称视频仅得 57.06%（证明第三人称数据贡献超 70% 的互联网预训练增益）；移除 Stage 2 回放降至 68.44%（-7.78）</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.25782/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Where Does Cluttered Manipulation Stand? A Six-Paradigm SOTA Audit on FetchBench++</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.25728/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ADAPT-M: Adaptive Observation-Conditioned Priors for Multi-Task Robotic Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

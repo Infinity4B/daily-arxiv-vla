@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Where Does Cluttered Manipulation Stand? A Six-Paradigm SOTA Audit on FetchBench++ - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文对杂乱、受限空间中的机器人取出操作进行六范式 SOTA 实证审计，在 FetchBench++（52 个固定任务）上统一评估 74 次运行（64 个开源 RTX 4090 运行 + 10 个云端计算机使用智能体运行）。 核心目标是厘清在部分观测和精确三角网格碰撞审计（StrictCF）下，运动规划、6-DoF 抓取生成、模块化流水线、VLA、RUA、CUA 六类范式的真实水平与失效模式。 论文要解决的关键问题：现有各范式自选测试床和位移式碰撞检查会高估成功率，缺乏统一、校准、可复现的受限空间操纵基准。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.25782">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-16">2026-12-16</time></p>
+        <h1 class="article-title">Where Does Cluttered Manipulation Stand? A Six-Paradigm SOTA Audit on FetchBench++</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.25782" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.25782" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文对杂乱、受限空间中的机器人取出操作进行六范式 SOTA 实证审计，在 FetchBench++（52 个固定任务）上统一评估 74 次运行（64 个开源 RTX 4090 运行 + 10 个云端计算机使用智能体运行）。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.25782.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.25782.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.25782.webp" alt="Where Does Cluttered Manipulation Stand? A Six-Paradigm SOTA Audit on FetchBench++ 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者均来自 上海交通大学 IRMV Lab：Yixuan Zhou、Tianyu Huang、Hesh…</p>
+        <ul class="article-facts"><li>arXiv 2612.25782</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者均来自 <strong>上海交通大学 IRMV Lab</strong>：<strong>Yixuan Zhou</strong>、<strong>Tianyu Huang</strong>、<strong>Hesheng Wang</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文对杂乱、受限空间中的机器人取出操作进行<strong>六范式 SOTA 实证审计</strong>，在 <strong>FetchBench++</strong>（52 个固定任务）上统一评估 74 次运行（64 个开源 RTX 4090 运行 + 10 个云端计算机使用智能体运行）。</li><li>核心目标是厘清在部分观测和<strong>精确三角网格碰撞审计（StrictCF）</strong>下，运动规划、6-DoF 抓取生成、模块化流水线、VLA、RUA、CUA 六类范式的真实水平与失效模式。</li><li>论文要解决的关键问题：现有各范式自选测试床和位移式碰撞检查会高估成功率，缺乏统一、校准、可复现的受限空间操纵基准。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>发布 <strong>FetchBench++</strong>（fetchbench-protocol v2.1.0）：无掉落 35 N MuJoCo 评估栈，并用 C++17 FCL 精确三角网格审计替代位移式碰撞检查，保持 52 任务完整分母。</li><li>给出 2026 年六范式 SOTA 坐标：开源端到端真实 SOTA 为 <strong>21.2%</strong>（GraspGen + VAMP，Partial-PC），云端 CUA 在深度辅助 VAMP 下可达 <strong>25.0%</strong>（gpt-6.3-astra，E2），而零样本 VLA 为 <strong>0.0%</strong>。</li><li>揭示<strong>精确网格审计缺口</strong>：部分观测开源开环领先者在 StrictCF 下下降 <strong>13.5–23.1 pp</strong>，流式 Freefall E2 下降 <strong>28.8 pp</strong>，证明位移指标会显著高估 SOTA。</li><li>诊断跨范式失效模式：精确网格奖励经典搜索，部分观测压缩所有规划器至 26.9%–30.8%；所有抓取生成器在部分视图下损失 27–31 pp；神经运动规划器 0/18 深篮；零样本 VLA 完全失效。</li><li>开源排行榜、协议 SDK 与可复现基线，覆盖 14 个 commit 固定开源代码库与 2 个云端模型族。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>构建 <strong>FetchBench++</strong>：继承 FetchBench 的 52 个任务（4 On Table / 8 In Drawer / 22 On Shelf / 18 In Basket），移植到 MuJoCo 4.1.0，使用 35 N 手指夹持力，并确认 0/52 物体沉降掉落。</li><li>定义 <strong>StrictCF</strong> 精确碰撞审计公式：(z∧x∧e) ∧ approach_e ∧ ¬app_gt_mesh_col ∧ ¬ret_gt_mesh_col；采用 24 片 CoACD 凹分解 FR3 网格，分离关节限位偏移与障碍碰撞。</li><li>设置六赛道：<strong>Track A</strong> 运动规划（GT 抓取，24 运行）、<strong>Track B</strong> 6-DoF 抓取生成（锁定 OMPL，18 运行）、<strong>Track C1</strong> 模块化流水线（无 GT 抓取，15 运行）、<strong>Track C2</strong> 闭环 VLA、<strong>Track D</strong> 智能体 RUA、<strong>Track E</strong> 计算机使用 CUA（E1/E2）。</li><li>观测模态区分 <strong>Exact-Mesh / Full-PC / Partial-PC</strong>；开环遵循双 RGB-D 静态相机 + 掩码，闭环 VLA/RUA/CUA 按原生传感器配置（RGB / RGB-D / GUI 截图），CUA 仅在 E2 中后端接入深度反投影与 VAMP。</li><li>所有基线严格离线使用、commit 固定、无微调；开环为单种子 60 s 规划预算，统计粒度以 1 任务 = 1.92 pp，1–2 任务视为并列。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：<strong>FetchBench</strong>（Han et al., CoRL 2024）的 13 个公开 <code>*_0</code> 程序化场景，每场景 4 任务，共 <strong>52 个固定任务</strong>；资产 commit <code>2ed02606</code>。</li><li>评估栈：<strong>MuJoCo 4.1.0</strong>、<strong>C++17 FCL 0.7 ExactMeshAuditor</strong>、<strong>CoACD 24-piece</strong> 凹分解 FR3 碰撞网格；协议 <code>fetchbench-protocol v2.1.0</code>。</li><li>开源运行硬件：多数在 <strong>NVIDIA GeForce RTX 4090 24GB</strong> + <strong>AMD Ryzen 9 7950X</strong>（或 EPYC 7B13/7352/75F3/7532）；Track E 云端 CUA 在本地 <strong>Intel Core i9-14900KF</strong> + MuJoCo 3.10.0 CPU/EGL/Playwright Chrome。</li><li>被测模型：规划器包括 <strong>OMPL RRT-Connect/BIT</strong>*、<strong>VAMP RRT-Connect/FCIT</strong>*、<strong>cuRoboV2-Fast</strong>、<strong>Neural MP</strong>、<strong>MπNets</strong>；抓取网络 <strong>EdgeGraspNet、VN-EdgeGraspNet、M2T2、Contact-GraspNet、GraspGen</strong> 与 3 个 GraspNet-1Billion 检测器；闭环模型 <strong>π0.5-DROID、π0-FAST-DROID、π0.5-LIBERO、Fast-RUA-4B/9B</strong>；云端模型 <strong>gpt-6.3-astra</strong> 与 <strong>DeepSeek-V4.1-Flash-1214</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>FetchBench++ 52 任务</strong>，单种子运行；成功指标为 Original Protocol（z∧x∧e）与 <strong>StrictCF</strong> 精确碰撞成功率；开环 60 s/任务规划预算，闭环为完整 60 Hz 回合。</li><li>主要结果（StrictCF）：Track A 精确网格 <strong>OMPL RRT-Connect 63.5%</strong>（1.12 s），Partial-PC <strong>Neural MP 30.8%</strong>（与 OMPL 28.8%、VAMP 26.9% 并列）；Track B 精确网格 <strong>VN-EdgeGraspNet 48.1%</strong>，Partial-PC 17.3%；Track C1 Partial-PC 开源端到端 <strong>GraspGen + VAMP 21.2%</strong>；Track D <strong>Fast-RUA-4B/9B + VAMP 15.4%</strong>；Track C2 VLA <strong>0.0%</strong>；Track E <strong>gpt-6.3-astra E2 25.0%</strong>（Codex CLI），DeepSeek max E2 9.6% StrictCF。</li><li>关键实验结论：精确网格使部分观测开环领先者下降 13.5–23.1 pp，流式 Freefall E2 下降 28.8 pp；所有抓取生成器从精确网格到 Partial-PC 损失 27–31 pp；Neural MP 在 Basket 0/18；零样本 VLA 0/52；CUA 从原始 GUI 点击 E1 的 0–3.8% 提升至深度辅助 VAMP E2 的 9.6%–25.0%。</li><li>速度：Track A 最快为 <strong>cuRoboV2-Fast (61-sphere) 0.20–0.26 s</strong>，VAMP 0.83–0.91 s；Track E 受 300 s/无限时长限制，闭环比开环慢约两个数量级。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.25825/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Rethinking High-Fidelity View Synthesis: Simple Homography Augmentation for Viewpoint-Robust VLAs</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.25745/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Web-VLA: Pretraining Generalist Vision-Language-Action Models on In-the-Wild Internet Videos</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

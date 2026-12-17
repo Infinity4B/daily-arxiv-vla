@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LaDrive: End-to-End Driving Can Be Simpler Than You Think with World-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 LaDrive，一种基于世界-动作模型（WAM） 的端到端驾驶方法，在冻结的视觉基础模型（VFM） 特征之上学习一个紧凑的预测空间，使其同时适应场景预测与动作规划。 解决的问题：现有 WAM 的预测空间通常来自像素重建或原始 VFM 特征，未针对驾驶规划进行优化，导致规划能力受限或需要昂贵的驾驶特定骨干微调。 核心目标是证明：冻结的通用视觉特征可以通过联合学习预测空间来支持强大的世界-动作建模，无需驾驶特定视觉骨干适应或感知/规划评分监督。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.25437">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-15">2026-12-15</time></p>
+        <h1 class="article-title">LaDrive: End-to-End Driving Can Be Simpler Than You Think with World-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.25437" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.25437" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 LaDrive，一种基于世界-动作模型（WAM） 的端到端驾驶方法，在冻结的视觉基础模型（VFM） 特征之上学习一个紧凑的预测空间，使其同时适应场景预测与动作规划。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.25437.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.25437.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.25437.webp" alt="LaDrive: End-to-End Driving Can Be Simpler Than You Think with World-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">valeo.ai（法国巴黎）</p>
+        <ul class="article-facts"><li>arXiv 2612.25437</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>valeo.ai</strong>（法国巴黎）</li><li><strong>Archimedes, Athena Research Center</strong>（希腊）</li><li><strong>National Technical University of Athens</strong>（希腊）</li><li><strong>University of Crete</strong>（希腊）</li><li><strong>IACM-Forth</strong>（希腊）</li><li><strong>Sorbonne Université, CNRS, ISIR</strong>（法国巴黎）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>LaDrive</strong>，一种基于<strong>世界-动作模型（WAM）</strong> 的端到端驾驶方法，在冻结的<strong>视觉基础模型（VFM）</strong> 特征之上学习一个紧凑的预测空间，使其同时适应场景预测与动作规划。</li><li>解决的问题：现有 WAM 的预测空间通常来自像素重建或原始 VFM 特征，未针对驾驶规划进行优化，导致规划能力受限或需要昂贵的驾驶特定骨干微调。</li><li>核心目标是证明：<strong>冻结的通用视觉特征</strong>可以通过联合学习预测空间来支持强大的世界-动作建模，无需驾驶特定视觉骨干适应或感知/规划评分监督。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>展示<strong>冻结的通用 VFM</strong> 可以与联合学习的潜在预测空间配合，实现强规划性能，无需对视觉骨干进行驾驶特定微调。</li><li>提出 <strong>LaDrive</strong>，一个简洁的<strong>无标注</strong> WAM，使用单个 transformer 同时生成未来场景潜在和 ego 动作，单次前向完成整个规划时域，约 <strong>0.4B 可训练参数</strong>。</li><li>通过消融实验证明<strong>联合场景-动作 tokenizer</strong> 的重要性：相比仅重建或仅场景预测的 tokenizer，联合训练可提升 HUGSIM HD-Score 达 <strong>8–9 分</strong>；同时验证了动作对预测未来场景的注意力机制的必要性。</li><li>在 <strong>NAVSIM</strong>、<strong>HUGSIM</strong>、<strong>Odyssey</strong> 和 <strong>AlpaSim</strong> 等多个基准上取得有竞争力的结果，尤其在闭环环境中经常超越更复杂的模型。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用冻结的 VFM 提取语义特征（如 <strong>DINOv2</strong>、<strong>V-JEPA 2.1</strong>），通过一个<strong>联合 tokenizer</strong> 将高维 VFM 特征（例如 4096 维）压缩到紧凑的潜在空间（如 256 维），同时利用重建损失保留 VFM 信息。</li><li>tokenizer 与<strong>世界-动作预测器</strong>联合训练：预测器是一个单一的<strong>时空 transformer</strong>，通过<strong>流匹配（flow matching）</strong> 同时生成未来场景潜在和 ego 轨迹。</li><li>规划时域内产生未来场景和动作，<strong>单次前向传播</strong>完成推理，无需自回归滚动或迭代去噪。</li><li>仅使用驾驶演示数据训练，<strong>无需感知标注或特权规划评分监督</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练数据：<strong>NAVSIM</strong> 的 navtrain 数据集（单摄像头图像和轨迹），部分实验使用 <strong>PhysicalAI-AV</strong> 数据（用于 LaDrive+）。</li><li>评估数据集：<strong>NAVSIM v1</strong>、<strong>HUGSIM</strong>、<strong>Odyssey</strong>、<strong>AlpaSim (nuPlan track / Physical AI track)</strong>。</li><li>模型规模：可训练参数约 <strong>0.4B</strong>；使用的视觉骨干包括 <strong>DINOv2-B</strong> 和 <strong>V-JEPA 2.1-L</strong>（均为冻结）。</li><li>训练资源：论文未明确说明 GPU/TPU 类型，仅强调模型轻量、可训练参数约 0.4B。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>NAVSIM</strong>（开环）、<strong>HUGSIM</strong>（零样本闭环）、<strong>Odyssey</strong>（闭环）、<strong>AlpaSim</strong>（闭环，nuPlan 和 Physical AI 两个赛道）。</li><li>主要指标：<strong>NAVSIM PDMS</strong>、<strong>HUGSIM HD-Score</strong>、<strong>Odyssey RouteDS</strong>、<strong>AlpaSim scene score</strong>。</li><li>关键结果：</li></ul>
+<p> - 在 <strong>NAVSIM v1</strong> 上，LaDrive 在<strong>无标注单摄像头</strong>方法中取得最佳 navtest 结果，navhard 与其他方法持平；LaDrive 和 LaDrive+ 的 PDMS 分别达到约 91 和 94。</p>
+<p> - 在 <strong>HUGSIM</strong> 上零样本闭环，LaDrive 平均 HD-Score <strong>48.5</strong>（DINOv2-B）和 <strong>48.6</strong>（V-JEPA 2.1-L），超过复现的 WA-JEPA 基线 <strong>44.7</strong>（该基线使用四摄像头）。</p>
+<p> - 在 <strong>Odyssey</strong>（有/无路线输入）和 <strong>AlpaSim nuPlan 赛道</strong>上取得最先进闭环结果，在 <strong>AlpaSim Physical AI</strong> 赛道上有竞争力，整体性能优于许多更复杂的模型。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.25728/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ADAPT-M: Adaptive Observation-Conditioned Priors for Multi-Task Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.25410/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">EgoTrack: Learning Humanoid Loco-Manipulation from Human Egocentric Demonstrations</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

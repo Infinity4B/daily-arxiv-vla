@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CoLa-WAM: Learning Compact Task-Aware Latents for Real-Time World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 CoLa-WAM，一种世界动作模型（WAM），在紧凑、任务感知的潜在空间中联合预测未来潜在特征和动作块，以解决像素空间 WAM 推理延迟高、潜在空间 WAM 密集表征冗余的问题。 目标是在保持高操控性能的同时实现实时闭环控制，无需依赖后训练蒸馏或量化等加速手段。 通过从多视角观测中提取对象中心和几何特征，并将任务相关信息压缩为紧凑潜在表征，同时融合历史时序信息，最终由 Mixture-of-Transformers 生成动作块。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.26488">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-16">2026-12-16</time></p>
+        <h1 class="article-title">CoLa-WAM: Learning Compact Task-Aware Latents for Real-Time World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.26488" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.26488" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 CoLa-WAM，一种世界动作模型（WAM），在紧凑、任务感知的潜在空间中联合预测未来潜在特征和动作块，以解决像素空间 WAM 推理延迟高、潜在空间 WAM 密集表征冗余的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.26488.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.26488.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.26488.webp" alt="CoLa-WAM: Learning Compact Task-Aware Latents for Real-Time World Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者主要来自 National University of Defense Technology（国防…</p>
+        <ul class="article-facts"><li>arXiv 2612.26488</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者主要来自 <strong>National University of Defense Technology</strong>（国防科技大学）</li><li>其他合作机构包括 <strong>CFCS, Peking University</strong>（北京大学）、<strong>Defense Innovation Institute, Academy of Military Sciences</strong>（军事科学院国防创新研究院）、<strong>Wuhan University</strong>（武汉大学）、<strong>Shenzhen University</strong>（深圳大学）、<strong>Institute of AI for Industries, Chinese Academy of Sciences</strong>（中国科学院工业智能研究院）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>CoLa-WAM</strong>，一种世界动作模型（WAM），在紧凑、任务感知的潜在空间中联合预测未来潜在特征和动作块，以解决像素空间 WAM 推理延迟高、潜在空间 WAM 密集表征冗余的问题。</li><li>目标是在保持高操控性能的同时实现实时闭环控制，无需依赖后训练蒸馏或量化等加速手段。</li><li>通过从多视角观测中提取对象中心和几何特征，并将任务相关信息压缩为紧凑潜在表征，同时融合历史时序信息，最终由 <strong>Mixture-of-Transformers</strong> 生成动作块。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>CoLa-WAM</strong> 模型，在紧凑任务感知潜在空间中联合预测未来潜在残差和动作块，实现约 <strong>60Hz</strong> 的实时闭环推理，无需额外后训练加速。</li><li>设计 <strong>Task-Aware Spatiotemporal Compression (TASC)</strong> 模块，结合语言与状态条件的空间注意力聚合和门控时序融合，有效保留任务相关线索与场景上下文。</li><li>引入 <strong>Mixture-of-Transformers (MoT)</strong> 架构，通过对象中心专家、几何专家和动作专家的结构化注意力，联合优化世界预测和动作生成。</li><li>在 <strong>LIBERO</strong> 和 <strong>LIBERO-Plus</strong> 基准上达到 state-of-the-art 性能，平均成功率 <strong>98.8%</strong>（LIBERO），并在真实机器人评估中显著优于 <strong>π₀.₅</strong> 和 <strong>Fast-WAM</strong> 等强基线。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用冻结的 <strong>DINOv3</strong> 和 <strong>Depth Anything 3</strong> 编码器分别提取对象中心和几何视觉特征，保留多视角与历史观测信息。</li><li><strong>TASC 空间压缩</strong>：通过网格平均池化保留场景上下文 token，同时利用语言指令和机器人状态条件化的可学习查询注意力生成任务感知 token，二者拼接并投影到统一维度。</li><li><strong>时间融合</strong>：当前 token 通过门控交叉注意力机制查询历史 token 记忆，以捕获跨观测的时间依赖；无效历史自动掩码，门控系数控制历史贡献强度。</li><li><strong>Mixture-of-Transformers</strong>：包含对象中心、几何和动作三个专家，采用掩码联合注意力允许动作 token 读取两个视觉上下文流，同时未来潜在残差 token 之间也进行信息交换；使用扩散模型对潜在残差和动作块进行去噪，视觉上下文保持未加噪。</li><li><strong>联合优化</strong>：总损失由动作生成 MSE、未来潜在预测 MSE、特征重建 MSE 和事件区域监督损失加权组合，权重分别为 λ₁=0.1, λ₂=0.1, λ₃=0.02。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：<strong>LIBERO</strong>（4 个任务套件 Spatial、Object、Goal、Long，共 40 个任务，每任务 500 个演示，每任务 50 个评估 episode）；<strong>LIBERO-Plus</strong>（7 类扰动，共 10030 个实例，零样本泛化评估）。</li><li><strong>模型规模</strong>：总参数量 <strong>0.5B</strong>（其中 0.3B 可训练，0.2B 为冻结的视觉和语言编码器）。</li><li><strong>训练资源</strong>：论文未在摘要中披露具体训练硬件配置，仅说明推理在单个 <strong>RTX 4090D GPU</strong> 上实现约 <strong>60Hz</strong> 的动作块生成速率。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：<strong>LIBERO</strong> 标准基准（2000 个评估 episode），<strong>LIBERO-Plus</strong> 零样本泛化基准，以及真实机器人实验。</li><li><strong>主要指标</strong>：任务成功率（%）、推理延迟（ms）。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - 在 <strong>LIBERO</strong> 上平均成功率 <strong>98.8%</strong>，各套件分别为 Spatial <strong>99.4%</strong>、Object <strong>100.0%</strong>、Goal <strong>98.8%</strong>、Long <strong>97.0%</strong>，优于所有对比方法（包括更大模型如 LaWAM、Motus 等）。</p>
+<p> - 在 <strong>LIBERO-Plus</strong> 上取得 zero-shot 泛化的 state-of-the-art 结果，显著超越 VLA 模型和其他世界动作模型。</p>
+<p> - 推理延迟仅 <strong>16.5ms</strong>（约 <strong>60Hz</strong>），远低于像素空间 WAM（数百至数千毫秒），满足实时闭环控制要求。</p>
+<p> - 真实机器人实验中，<strong>CoLa-WAM</strong> 显著优于 <strong>π₀.₅</strong> 和 <strong>Fast-WAM</strong>，验证了紧凑任务感知潜在表征的实用价值。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.26675/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Leaping Beyond the Teacher via Reinforced On-Policy Distillation for Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.26459/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Kernel-Guided Optimal Transport for Visual Token Compression in Vision-Language-Action Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

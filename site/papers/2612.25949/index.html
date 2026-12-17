@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Demonstration-Free VLA Adaptation by Inferring Actions from Task-Agnostic Probing - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文解决 VLA 策略在部署配置变化（如相机重新定位、机器人底座重新定向）时性能下降的问题。 提出 ProBE（Probing-Based Environment Adaptation for VLAs），无需目标配置下的专家演示即可适应新环境。 通过任务无关的探测数据学习逆动力学，并利用同一动作专家进行策略更新，同时保持任务知识。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.25949">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-16">2026-12-16</time></p>
+        <h1 class="article-title">Demonstration-Free VLA Adaptation by Inferring Actions from Task-Agnostic Probing</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.25949" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.25949" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文解决 VLA 策略在部署配置变化（如相机重新定位、机器人底座重新定向）时性能下降的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.25949.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.25949.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.25949.webp" alt="Demonstration-Free VLA Adaptation by Inferring Actions from Task-Agnostic Probing 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Seoul National University（Donghyun Shin, Jimin Ryu…</p>
+        <ul class="article-facts"><li>arXiv 2612.25949</li><li>6 节精读</li><li>约 6 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Seoul National University</strong>（Donghyun Shin, Jimin Ryu, Byeonghwi Kim, Seongwon Cho, Jonghyun Choi）</li><li><strong>Sungkyunkwan University</strong>（Yejun Kim）</li><li><strong>Jonghyun Choi</strong> 同时隶属于 <strong>SNU ECE, IPAI, ASRI</strong>，为通讯作者</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文解决 VLA 策略在部署配置变化（如相机重新定位、机器人底座重新定向）时性能下降的问题。</li><li>提出 <strong>ProBE</strong>（Probing-Based Environment Adaptation for VLAs），无需目标配置下的专家演示即可适应新环境。</li><li>通过任务无关的探测数据学习逆动力学，并利用同一动作专家进行策略更新，同时保持任务知识。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>ProBE</strong>，结合任务无关探测的逆动力学学习与任务保持的层正则化，实现无演示的 VLA 适配。</li><li>利用策略自身的动作专家进行逆动力学预测，直接更新观察-动作映射，优于使用单独预测分支的现有方法。</li><li>引入 <strong>sharing-guided regularization</strong>，根据神经元在操作与逆动力学之间的激活共享率调节各层正则化强度。</li><li>在 <strong>LIBERO</strong> 模拟和 <strong>UR10e</strong> 真实机器人上验证，无演示情况下超越最强的基于演示的基线 <strong>DART</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>任务无关环境探测</strong>：机器人在新配置下执行简单的随机路点运动，记录观测-动作-下一观测三元组。</li><li><strong>源准备</strong>：在源配置中同时训练策略执行操作和逆动力学建模（IDM），使用同一网络和动作专家。</li><li><strong>逆动力学建模</strong>：策略输入当前观测和未来观测，预测中间的平均动作（不包括夹爪），采用 flow-matching 损失。</li><li><strong>目标适应</strong>：仅用目标探测数据上的 IDM 损失更新策略，冻结 LLM，并对视觉编码器和动作专家各层施加朝向准备参数的正则化。</li><li><strong>共享引导正则化</strong>：计算每层神经元在操作与 IDM 间的激活共享率，共享率高的层允许更多更新，低的层正则化更强。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>模拟数据集</strong>：<strong>LIBERO</strong> 四个套件（Spatial, Object, Goal, LIBERO-10）共 <strong>40 个任务</strong>，每个任务 50 个预设初始状态，每次评估 2000 个 episode。</li><li><strong>真实机器人数据集</strong>：在 <strong>UR10e</strong> 机械臂上收集 <strong>4 个任务</strong>（Stack, Stapler, Lemon, Hang），每个任务 36 次试验，源域演示 96 条。</li><li><strong>探测数据</strong>：模拟中每个配置收集 <strong>50,000 帧</strong>（约 42 分钟），真实机器人约 <strong>18,000 帧</strong>（约 10 分钟）。</li><li><strong>模型基础</strong>：使用 <strong>π0.5</strong> VLA 模型，模拟中加载 <strong>π0.5-LIBERO</strong> 检查点作为源策略；真实机器人使用在源演示上微调的 π0.5。</li><li><strong>训练资源</strong>：正文未明确列出 GPU 型号与数量，相关细节见论文附录 D（Compute）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>模拟评估</strong>：在 LIBERO 六个配置变化（10°、20°、30° 动作帧旋转；小、中、大视角偏移）上，ProBE 将平均成功率从 <strong>54.0%</strong> 提升至 <strong>87.7%</strong>。</li><li><strong>真实机器人评估</strong>：在视角偏移+30°动作帧旋转的复合变化下，平均成功率从 <strong>54.2%</strong> 提升至 <strong>92.4%</strong>。</li><li><strong>对比基线</strong>：ProBE 超过最强的基于演示的方法 <strong>DART</strong>（模拟 76.0%，真实 65.3%）和无演示的 <strong>MoVie</strong>（模拟 63.6%，真实 55.6%）。</li><li><strong>消融研究</strong>：验证共享头部和共享引导正则化对性能的贡献，表明两者结合显著优于单独使用。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.25979/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SeamPrune: One Visual-Token Pruner for Any Driving VLA</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.25945/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LIBERO-Belt: Benchmarking Vision-Language-Action Models When the World Keeps Moving</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
