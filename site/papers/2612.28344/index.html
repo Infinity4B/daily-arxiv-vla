@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GrimoDex: How Far Can Robot-Use Agents Reach in Cross-Embodiment Dexterous Manipulation? - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 GrimoDex，一个物理基础的机器人使用智能体（RUA）框架，用于跨本体灵巧操作，遵循代码即策略（CaP）范式。 旨在回答：机器人使用智能体在跨本体灵巧操作中能走多远，以及决定其成功或失败的关键因素是什么。 核心挑战在于多指手协调需要依赖每只手的物理知识，且触觉状态难以仅靠视觉可靠推断；GrimoDex 通过物理知识引导探索、利用触觉反馈精化策略来解决该问题。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.28344">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-17">2026-12-17</time></p>
+        <h1 class="article-title">GrimoDex: How Far Can Robot-Use Agents Reach in Cross-Embodiment Dexterous Manipulation?</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.28344" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.28344" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 GrimoDex，一个物理基础的机器人使用智能体（RUA）框架，用于跨本体灵巧操作，遵循代码即策略（CaP）范式。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.28344.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.28344.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.28344.webp" alt="GrimoDex: How Far Can Robot-Use Agents Reach in Cross-Embodiment Dexterous Manipulation? 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Sharpa Robotics</p>
+        <ul class="article-facts"><li>arXiv 2612.28344</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Sharpa Robotics</strong></li><li><strong>Nanyang Technological University</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>GrimoDex</strong>，一个物理基础的机器人使用智能体（RUA）框架，用于跨本体灵巧操作，遵循代码即策略（CaP）范式。</li><li>旨在回答：机器人使用智能体在跨本体灵巧操作中能走多远，以及决定其成功或失败的关键因素是什么。</li><li>核心挑战在于多指手协调需要依赖每只手的物理知识，且触觉状态难以仅靠视觉可靠推断；GrimoDex 通过物理知识引导探索、利用触觉反馈精化策略来解决该问题。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>GrimoDex</strong> 框架，结合物理层（手臂/手的物理知识）、物体无关手势、机器人无关原语和技能接口，实现在跨本体灵巧操作中通过在线探索和递归自我改进生成独立可执行策略。</li><li>在 <strong>Bench2Dex</strong> 基准上取得最先进性能：总体得分 86.4，成功率 80.3%，LSCR 91.6%，超越所有现有视觉-语言-动作模型、世界动作模型和其他机器人使用智能体。</li><li>通过追踪策略修订和针对性消融实验，提炼出四条关于跨本体灵巧操作中 RUA 能力与局限的关键见解：</li></ul>
+<p> - <strong>跨手迁移</strong>：知识与工具比物体中心抓取更容易跨手复用。</p>
+<p> - <strong>抓取稳定性与验证</strong>：位置控制下稳定性取决于手如何承载负载，触觉反馈结合手部几何知识可验证抓取。</p>
+<p> - <strong>环境支撑</strong>：利用表面和固定装置可减少对可靠抓取的依赖。</p>
+<p> - <strong>探索先验</strong>：未经测试的假设可能使探索停滞，短暂提示可以重新引导探索并发现超越提示本身的策略。</p>
+<ul><li>生成的政策可在测试时作为独立程序运行，无需演示数据或语言模型调用，并可在不同扰动条件下保持鲁棒性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>信息边界</strong>：智能体仅能获取任务指令、角色权限、技能手册和机器人能力；每个回合中政策需自行校准相机、估计工作空间和物体姿态，评估器代码、种子和真实布局不可访问，通过沙盒和静态检查强制隔离。</li><li><strong>技能接口</strong>：分为任务特定记忆和共享手册。探索者在每个任务上生成并修订程序，任务成功后由领导智能体蒸馏技能，可复用技能进入共享手册，可复用代码进入原语库，供后续任务使用；新技能标记为未验证，需经后续任务验证。</li><li><strong>物理层与物体中心抓取</strong>：从 URDF 和碰撞网格计算手臂/手的物理事实（如可对指的手指、指尖可达范围、触觉垫位置），并在标准物体上测试候选抓取生成抓取提示。提供三种物体无关手势（张开、力量、捏取）和“接触停止”等跨手原语。探索者利用这些资源为每个任务和阶段设计物体中心抓取，如钩取、捏取等，并固定关节位姿和验证阈值在最终程序中。</li><li><strong>双层智能体架构</strong>：探索层由探索者和子探索者在并行仿真中开发任务政策；开发层由领导、实现者和审查者蒸馏技能、更新手册和原语库。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>Bench2Dex</strong> 基准，包含 <strong>26 个</strong>接触丰富的双手机器人任务，跨 <strong>12 种</strong>手臂-手配置。</li><li>每种任务在四种条件下评估（无扰动、几何变化、视觉变化、全变化），每条件 50 个回合，共 200 回合/任务。</li><li>模型使用 <strong>Claude Code</strong>，主要采用 <strong>Opus 5.5</strong>；开发 26 个任务共消耗约 <strong>123 亿 tokens</strong>，API 列表价格约 <strong>7600 美元</strong>。</li><li>训练/推理资源未明确说明 GPU 或 TPU；策略为基于代码的程序，在仿真环境中运行。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>基准与指标</strong>：在 Bench2Dex 官方协议下评估，指标包括成功率（SR）、锁存阶段完成率（LSCR）、效率（Eff）和聚合得分。</li><li><strong>总体性能</strong>：<strong>GrimoDex</strong> 取得聚合得分 <strong>86.4</strong>，SR <strong>80.3%</strong>，LSCR <strong>91.6%</strong>，效率 0.904；领先第二名 TouchWAM-preview（得分 79.0，SR 69.3%，LSCR 85.1%）。</li><li><strong>与智能体基线对比</strong>：优于 <strong>PyRUA-Dex</strong>（得分 72.9）；PyRUA-Dex 仅蒸馏任务特定库，而 GrimoDex 还将技能和原语跨任务迁移（如接触停止技能在 6 个后续任务中被复用）。</li><li><strong>逐任务结果</strong>：在 26 个任务中的 14 个上排名第一，2 个并列第一；最大增益在汤品服务和拼图装配（SR 分别为 96.5% vs 33.5% 和 52.5% vs 9.0%）。劣势任务包括酒杯平衡（31.5% vs 77.0%）和煎锅倾倒（66.0% vs 94.0%）。</li><li><strong>鲁棒性</strong>：平均 SR 在无扰动到全扰动下仅从 79.5% 变化到 79.8%，几何变化下 80.0%，视觉变化下 82.1%；而训练基线平均下降 14.7 个百分点（无到几何）和 9.7 个百分点（无到全）。</li><li><strong>消融实验</strong>：针对四条见解进行 6 项消融，均显示统计显著差异（McNemar 检验，Bonferroni 校正后 p&lt;0.0083）：</li></ul>
+<p> - 移除物理层导致任务成功率从 63/64 降至 27/64。</p>
+<p> - 拇指单独承载负载时成功率仅 1/64 vs 44/64（负载共享）。</p>
+<p> - 仅移动支撑手指 2.8° 离开关节极限导致成功率从 54/64 降至 36/64。</p>
+<p> - 移除挤压动作使成功率从 62/64 降至 52/64。</p>
+<p> - 利用环境支撑（从下方翻转马桶盖）成功率为 60/64 vs 抓取方式 42/64。</p>
+<p> - 拼图任务中保持捏取插入成功率为 0/64，而放置后推动为 23/64。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.28387/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">GAF-WAM: Geometry-Aligned Features for Direct Geometric Conditioning within the Action Expert in World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.28177/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Gae-WAM: Aligning Visual and Action Predictions through Geometric Action Effects</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

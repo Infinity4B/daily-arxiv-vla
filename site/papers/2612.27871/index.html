@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Outcome or Process? Rethinking Supervision for Flow-Matching VLA Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究 flow-matching 视觉-语言-动作（VLA）策略在蒸馏中应使用何种教师监督标签：最终动作块（DAgger 风格）还是求解器中间状态上的速度场（PVD）。 提出 Path-wise Velocity Distillation (PVD)，让学生模仿冻结教师在其自身求解器轨迹上的速度输出，并与 DAgger 基线进行匹配对比。 在 ManiSkill、Meta-World 和 CALVIN 三个基准上证明 PVD 一致优于 DAgger，并通过消融实验分解增益来源。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.27871">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-17">2026-12-17</time></p>
+        <h1 class="article-title">Outcome or Process? Rethinking Supervision for Flow-Matching VLA Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.27871" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.27871" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究 flow-matching 视觉-语言-动作（VLA）策略在蒸馏中应使用何种教师监督标签：最终动作块（DAgger 风格）还是求解器中间状态上的速度场（PVD）。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.27871.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.27871.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.27871.webp" alt="Outcome or Process? Rethinking Supervision for Flow-Matching VLA Policies 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University of Pennsylvania</p>
+        <ul class="article-facts"><li>arXiv 2612.27871</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University of Pennsylvania</strong></li><li><strong>Saisuode (Shanghai) Intelligent Technology Co., Ltd. (Synthoid.ai)</strong></li><li><strong>Politecnico di Milano</strong>（通讯作者 Xinhai Sun 同时隶属于此机构）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究 flow-matching 视觉-语言-动作（VLA）策略在蒸馏中应使用何种教师监督标签：最终动作块（DAgger 风格）还是求解器中间状态上的速度场（PVD）。</li><li>提出 <strong>Path-wise Velocity Distillation (PVD)</strong>，让学生模仿冻结教师在其自身求解器轨迹上的速度输出，并与 DAgger 基线进行匹配对比。</li><li>在 <strong>ManiSkill</strong>、<strong>Meta-World</strong> 和 <strong>CALVIN</strong> 三个基准上证明 PVD 一致优于 DAgger，并通过消融实验分解增益来源。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>PVD</strong> 方法：在 flow-matching VLA 蒸馏中，直接回归教师速度场在学生自身求解器状态上的值，而非使用教师动作块构造 CFM 目标。</li><li>在 <strong>ManiSkill</strong>（+9.9/+10.1 个百分点）、<strong>Meta-World</strong>（+12.0）和 <strong>CALVIN</strong>（+0.180 子任务/链）上，与 DAgger 基线进行严格匹配的比较，显示一致增益。</li><li>单种子消融实验表明，将目标从动作块切换为教师速度是主要增益来源，而将查询状态置于学生求解器轨迹上的贡献次之。</li><li>理论分析指出：action-chunk 标签识别的是教师动作分布的线性插值场，而 velocity 标签直接识别教师自身速度场；在点质量分布下两者方差为零但 PVD 仍有增益。</li><li>发现 PVD 在低求解器步数（如 2 步）时失败，因为教师自身的求解器在该步数下不可靠。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>设置：使用 <strong>\(\pi_{0.5}\)</strong> 架构的 VLA 策略，动作头为 flow-matching，求解器按均匀时间网格从噪声生成动作块。</li><li><strong>DAgger 基线</strong>：教师从学生 rollout 噪声运行自己的求解器得到最终动作块 \(a^T\)，然后用条件 flow matching 训练学生，在 interpolant 状态 \(x_\tau = (1-\tau)x_0 + \tau a^T\) 上回归速度目标 \(a^T - x_0\)。</li><li><strong>PVD</strong>：不运行教师求解器，直接将学生自身求解器轨迹中的每个状态 \(x_k^S\) 输入教师，得到速度 \(v_T(o^S, x_k^S, \tau_k)\)，学生通过停止梯度回归这些速度，损失为 \(\mathcal{L}_{\text{path}} = \frac{1}{K}\sum_{k=0}^{K-1}\\|v_\phi(o^S, \text{sg}[x_k^S], \tau_k) - \text{sg}[v_T(o^S, x_k^S, \tau_k)]\\|_2^2\)。</li><li>分析：DAgger 目标识别的是教师动作分布与高斯噪声之间线性插值场的条件均值，而 PVD 直接识别教师速度场；后者在学生零损失时保证复现教师求解器状态。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>基准：<strong>ManiSkill-25 Main</strong>（25 个拾放任务，320 固定重置评估）、<strong>CALVIN ABC-D</strong>（1000 条 5 子任务链）、<strong>Meta-World MT50</strong>（50 个操作任务，500 配对回合）。</li><li>模型：公开的 <strong>RL-tuned FlowSDE 教师</strong>和 <strong>SFT Base</strong> 检查点，均为 \(\pi_{0.5}\) 架构，教师与学生同架构同尺寸，学生从 Base 初始化。</li><li>训练：全局批大小 8，每个学生 80,000 个新收集 chunk，10,000 次 AdamW 更新，仅训练动作专家参数。</li><li>资源：使用一个八-GPU 节点；PVD 的 GPU 小时比 DAgger 多 17%（ManiSkill）、41%（CALVIN）、25%（Meta-World），但教师调用次数更少（批处理）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估指标：ManiSkill 的 <strong>success_once</strong> 和 <strong>success_at_end</strong>；CALVIN 的平均成功链长度和连续完成 1-5 个子任务的比率；Meta-World 的成功率。</li><li><strong>ManiSkill</strong>（训练 8 步）：4 步部署 PVD 平均 85.7% vs DAgger 75.8%（+9.9），8 步部署 82.8% vs 72.7%（+10.1）；三种子均一致。</li><li><strong>Meta-World</strong>（训练 5 步）：PVD 平均 72.7% vs DAgger 60.7%（+12.0），两种子均增益。</li><li><strong>CALVIN</strong>：PVD 平均链长 4.479 vs DAgger 4.299（+0.180），接近教师 4.474。</li><li>消融（ManiSkill seed 0）：增加监督密度（八点控制）在 8 步部署带来 +5.9；将目标换为教师速度再 +6.3；将查询放在学生求解器轨迹在 4 步部署再 +4.4，说明速度目标贡献最大。</li><li>步数影响：8 步训练领先 +12.2；4 步缩小到 +2.2；2 步 PVD 失败（低于 Base），因教师自身 2 步求解器仅 34.1% 成功率。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.28003/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">KART: Key-Value Adapter for Rig Transfer to Generalize a Driving VLA Across Vehicle Platforms</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.27445/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Improving Generalist Policies via Contrastive Flow at Test-Time</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

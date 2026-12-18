@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SwiftWAM: Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出了 SwiftWAM 及其异步变体 SwiftWAM-Async，一种从零开始训练的轻量级滚动多视界潜在世界-动作模型，用于实时机器人操作 核心要解决的问题：现有世界-动作模型（WAM）依赖数十亿参数的预训练视频或视觉-语言骨干，推理延迟高，难以在消费级 GPU 上实现高频闭环控制 目标是最小化 WAM 的规模，同时通过 1-NFE 滚动推理、稀疏远视界槽和语言盲逆向动力学模型保持多样化操作任务的成功率" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.29342">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-17">2026-12-17</time></p>
+        <h1 class="article-title">SwiftWAM: Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.29342" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.29342" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出了 SwiftWAM 及其异步变体 SwiftWAM-Async，一种从零开始训练的轻量级滚动多视界潜在世界-动作模型，用于实时机器人操作</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.29342.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.29342.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.29342.webp" alt="SwiftWAM: Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者所属机构：北京大学</p>
+        <ul class="article-facts"><li>arXiv 2612.29342</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者所属机构：<strong>北京大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出了 <strong>SwiftWAM</strong> 及其异步变体 <strong>SwiftWAM-Async</strong>，一种从零开始训练的轻量级滚动多视界潜在世界-动作模型，用于实时机器人操作</li><li>核心要解决的问题：现有世界-动作模型（WAM）依赖数十亿参数的预训练视频或视觉-语言骨干，推理延迟高，难以在消费级 GPU 上实现高频闭环控制</li><li>目标是最小化 WAM 的规模，同时通过 1-NFE 滚动推理、稀疏远视界槽和语言盲逆向动力学模型保持多样化操作任务的成功率</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>远视界条件集中</strong>：通过无训练的视界信息探测和容量扫描，证明任务条件信息集中在远期预测视界，稀疏远视界槽可显著减小所需模型规模</li><li><strong>从零高效训练</strong>：构建了 1-NFE 滚动多视界潜在世界模型与语言盲手腕 Flow-IDM 的组合，基于冻结的紧凑视觉特征（DINOv2-S/DINOv3-S）和冻结 Flan-T5-Large 文本嵌入，无需视频或 VLM 预训练即可在 RTX 4090 上实现 15–30 Hz 闭环控制</li><li><strong>跨基准竞争性能</strong>：在 RoboTwin 2.0、LIBERO（Std/Plus/PRO/Para）和 MIKASA-Robo-VLA 上，SwiftWAM 领先所有匹配的从零基线，并在双手操作、零增强语言释义和隐藏线索记忆任务上超越多个数十亿参数预训练模型</li><li><strong>系统级异步部署</strong>：SwiftWAM-Async 将世界模型更新与 IDM 解码解耦，利用缓存近端计划消除世界模型推理延迟，实现低延迟实时控制</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>采用两模块架构：滚动多视界流匹配世界模型（WM）在冻结潜在特征空间中预测未来视觉状态，语言盲 Flow-IDM 仅基于近端视觉计划、手腕和本体感觉预测动作</li><li>视觉编码使用冻结的 <strong>DINOv2-S/DINOv3-S</strong>（22M 参数），语言编码使用冻结 <strong>Flan-T5-Large</strong>，世界模型为 DiT 式 Transformer，从随机初始化训练</li><li>世界模型预测密集近端槽（+1 至 +8）和稀疏远端槽（LIBERO 上 +16/+24/+32，RoboTwin 上 +16/+24/+32/+48/+64），使用偏移流匹配噪声调度（α=13）和滚动噪声剖面训练</li><li>推理采用 <strong>1-NFE 滚动更新</strong>：维护干净潜在缓存，每步对每个槽重新加噪到对应起始时间后执行单步 CFG 引导欧拉更新，避免多步去噪</li><li>语言盲 Flow-IDM 使用条件流匹配训练，仅输入近期主视角特征、8 帧近端视觉计划、当前手腕特征和本体感觉，不接触语言嵌入，从而提升释义鲁棒性</li><li>训练分两阶段：第一阶段训练多视界世界模型（仅主视历史和语言），第二阶段加入手腕条件并在 RoboTwin 上增加 t+0 规范化槽进行联合微调；IDM 独立训练</li><li>使用条件互信息探测设定视界和记忆长度，测量未来-过去不对称性来区分前向规划任务与历史依赖任务</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>RoboTwin 2.0 官方 C2R</strong>：50 个任务 × 100 Easy + 100 Hard，共 10,000 条轨迹</li><li><strong>LIBERO 家族</strong>：Standard（2,000 条）、LIBERO-Plus（10,030 条）、四个 LIBERO-PRO 套件（各 6,000 条）、官方 LIBERO-Para（4,092 条）、多初始状态释义 Para†（2,000 条）、布局跟随 LGX†（1,020 条）</li><li><strong>MIKASA-Robo-VLA</strong>：14 个长时记忆任务 × 100 条轨迹</li><li>视觉编码器：<strong>DINOv2-S/DINOv3-S</strong>（22M 参数），语言编码器：<strong>Flan-T5-Large</strong>（341M 参数，冻结）</li><li>模型规模：世界模型主干约 <strong>0.48B</strong> 可训练参数，RoboTwin 上单 IDM 总可训练参数 <strong>0.61B</strong>；LIBERO 配置总参数 <strong>0.85B</strong>；MIKASA 使用 <strong>55M-WM</strong> 的 SwiftWAM-Hist；真实机器人部署模型 <strong>0.63B</strong></li><li>训练数据层：清洁演示（Clean）、离线 2D 像素增强（2D）、干净轨迹 3D 重渲染（3D）、合成 LIBERO 增强（Synth，约 31k 条）</li><li>训练资源：论文未明确列出训练 GPU 数量；部署环境为单个 <strong>NVIDIA RTX 4090</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RoboTwin 2.0 C2R</strong>：SwiftWAM（3D 数据）平均成功率 <strong>78.73%</strong>（Easy 85.36，Hard 72.10），SwiftWAM-Async 达到 <strong>78.40%</strong>；领先匹配规模的从零基线 LiLa-WAM-X（72.64%）和 GAWM-X（73.61%），并超越在相同 3D 数据上微调的约 3B 预训练模型 π0.5（63.83%）</li><li><strong>LIBERO 家族</strong>：0.85B SwiftWAM 在 LIBERO-Para 上无释义增强达到 <strong>80.7%</strong>（超越所有标准训练预训练模型），SwiftWAM-Async 在合成数据上达到 <strong>97.1%</strong>；在视觉扰动、重布局和释义套件上匹配或超越 12.4B Fast-WAM</li><li><strong>MIKASA-Robo-VLA 隐藏线索任务</strong>：55M-WM 的 SwiftWAM-Hist 达到 <strong>66.4%</strong>，远超记忆增强的 MME-VLA（21.0%）</li><li><strong>真实机器人部署</strong>：0.63B SwiftWAM-Async 在 COBOT MAGIC 双手机器人上以 <strong>15–30 Hz</strong> 闭环运行，三个多阶段操作任务成功率 <strong>60.0%–93.3%</strong>（69 次对照试验）</li><li><strong>效率与消融</strong>：容量扫描显示远视界预测槽和紧凑视觉特征使较小模型即可达到高精度；系统消融验证异步流水线有效降低控制延迟，将世界模型移出关键路径</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.29351/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">EgoCraft: A Recipe for Turning Human Experience into Robot Skills</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.29249/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Closed-Loop Post-Training of Flow-Matching Policies for Autonomous Driving</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SOFT-VLA: Vision-Language-Action Policy for Proprioception-free Soft Robot Control and Continual Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 SOFT-VLA，一个紧凑的多模态策略，用于无需本体感觉反馈的软体机器人控制与持续操作。 解决软体机器人因复杂非线性变形和缺乏可靠机械透明传感器而难以建模与控制的问题，策略仅依赖视觉观察、任务目标（语言指令或未来目标图像）和上一压力命令，预测气动压力变化序列。 在 MuJoCo 仿真中，以两模块 AM I-Support 气动软体臂和软体夹爪为平台，评估视觉轨迹跟踪和持续拾放两个任务，并与 扩散策略（DP） 和 机器人扩散变压器（RDT） 进行对比。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.28667">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-17">2026-12-17</time></p>
+        <h1 class="article-title">SOFT-VLA: Vision-Language-Action Policy for Proprioception-free Soft Robot Control and Continual Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.28667" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.28667" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 SOFT-VLA，一个紧凑的多模态策略，用于无需本体感觉反馈的软体机器人控制与持续操作。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.28667.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.28667.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.28667.webp" alt="SOFT-VLA: Vision-Language-Action Policy for Proprioception-free Soft Robot Control and Continual Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Nilay Kushawaha：纽约大学阿布扎比分校 机械工程系（阿联酋阿布扎比）</p>
+        <ul class="article-facts"><li>arXiv 2612.28667</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Nilay Kushawaha</strong>：<strong>纽约大学阿布扎比分校</strong> 机械工程系（阿联酋阿布扎比）</li><li><strong>Carlo Alessi</strong>：<strong>意大利理工学院</strong> 人形感知与感知实验室（意大利热那亚）</li><li><strong>Satvik Sharma</strong>：<strong>比尔拉技术与科学学院</strong>（印度果阿）</li><li><strong>Lorenzo Natale</strong>：<strong>意大利理工学院</strong> 人形感知与感知实验室（意大利热那亚）</li><li><strong>Egidio Falotico</strong>：<strong>圣安娜高等研究学院</strong> 生物机器人研究所（意大利蓬泰代拉）</li><li><strong>Fares Abu Dakka</strong>：<strong>纽约大学阿布扎比分校</strong> 机械工程系（阿联酋阿布扎比）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>SOFT-VLA</strong>，一个紧凑的多模态策略，用于无需本体感觉反馈的软体机器人控制与持续操作。</li><li>解决软体机器人因复杂非线性变形和缺乏可靠机械透明传感器而难以建模与控制的问题，策略仅依赖视觉观察、任务目标（语言指令或未来目标图像）和上一压力命令，预测气动压力变化序列。</li><li>在 <strong>MuJoCo</strong> 仿真中，以两模块 <strong>AM I-Support</strong> 气动软体臂和软体夹爪为平台，评估视觉轨迹跟踪和持续拾放两个任务，并与 <strong>扩散策略（DP）</strong> 和 <strong>机器人扩散变压器（RDT）</strong> 进行对比。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>SOFT-VLA</strong>：一个紧凑的多模态策略，直接根据视觉观测、任务指令（语言或图像）和反馈压力命令控制软体机器人，完全无需本体感觉、物理标记、嵌入式传感器或显式机器人模型。</li><li>构建了一个 <strong>MuJoCo 仿真器</strong>，模拟两模块气动 <strong>AM I-Support</strong> 软体机械臂和带三指软体夹爪，支持气压驱动的连续变形控制。</li><li>在仿真中系统评估了 <strong>视觉轨迹跟踪</strong>（6 个未见形状）和 <strong>增量拾放</strong>（3 个对象顺序学习）任务，并通过演示重放机制缓解灾难性遗忘。</li><li>与 <strong>DP</strong> 和 <strong>RDT</strong> 对比，<strong>SOFT-VLA</strong> 在两个任务上均取得更低跟踪误差和更高操作成功率，且训练时间只需数分钟（对比小时级）。</li><li>通过消融实验证明语言引导空间注意力、可训练语言适配器和上一压力命令反馈是提升持续操作性能的关键组件。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>视觉编码</strong>：使用预训练 <strong>ResNet-18</strong>（ImageNet 初始化）提取多相机图像特征，通过复制 RGB 滤波器扩展初始卷积层以处理多通道输入（轨迹跟踪 24 通道，拾放 18 通道），并在训练中联合微调。</li><li><strong>语言编码</strong>：采用冻结的 <strong>MiniLM-L6-v2</strong> 句子编码器生成语言表示，通过可训练适配器映射为句子代码和词特征，保持持续学习阶段语言表征一致性。</li><li><strong>语言-视觉条件化</strong>：语言句子代码驱动 <strong>空间注意力模块</strong>，对 ResNet 特征图进行加权池化，使视觉特征聚焦于指定物体；同时将特征图单元作为 token 输入到一层<strong>多层 Transformer</strong>（4 个注意力头）与语言特征和压力状态交互。</li><li><strong>动作反馈与预测</strong>：策略接收上一压力命令作为状态反馈；动作头预测 10 个 7 维压力变化序列（6 个臂腔压力 + 1 个夹爪压力），在 20 Hz 滚动时域中执行预测的压力增量，而非绝对值。</li><li><strong>持续学习</strong>：采用<strong>演示重放</strong>机制，在每次新任务训练时混合 64 个新任务样本与 32 个回放样本，并加入辅助目标接地损失（权重 λ=10⁻⁴）来保留先前技能。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：全部为自建 <strong>MuJoCo 仿真数据集</strong>。轨迹跟踪：200 条专家轨迹（54,000 个样本）；拾放：每个对象 163–170 条演示（共 188,860 个样本），任务对象为蓝立方体、红苹果、银罐。</li><li><strong>模型规模</strong>：<strong>SOFT-VLA</strong> 可训练参数量轨迹跟踪 <strong>16.0 M</strong>，拾放 <strong>18.5 M</strong>；对比 <strong>DP</strong> 分别为 616.5 M / 373.3 M，<strong>RDT</strong> 为 <strong>1.23 B</strong>。</li><li><strong>训练资源</strong>：AMD Ryzen 9 服务器，<strong>NVIDIA RTX PRO 5000 Blackwell GPU</strong>（48 GB 显存）。</li><li><strong>训练时间</strong>：<strong>SOFT-VLA</strong> 每个种子轨迹跟踪 <strong>12 分钟</strong>，拾放 <strong>23 分钟</strong>；DP 分别为 12 小时 26 分和 14 小时 14 分；RDT 分别为 28 小时 2 分和 87 小时 33 分。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：MuJoCo 仿真器，两个任务。（1）轨迹跟踪：6 个未见形状（圆、椭圆、矩形、心形、双纽线、S 形），水平高度 395 mm，最大径向范围 45–50 mm；（2）增量拾放：3 个对象顺序学习，最终模型在 30 个未见桌面布局上测试，22 秒内完成任务。</li><li><strong>主要评估指标</strong>：轨迹跟踪平均 3D 欧氏距离误差（mm，越低越好）；拾放成功率 ACC（%，越高越好）。</li><li><strong>轨迹跟踪结果</strong>：<strong>SOFT-VLA</strong> 平均误差 <strong>1.60 ± 0.18 mm</strong>，优于 DP 的 <strong>2.80 ± 0.28 mm</strong> 和 RDT 的 <strong>6.46 ± 1.03 mm</strong>，在所有 6 个形状上均取得最低误差。</li><li><strong>拾放结果</strong>：<strong>SOFT-VLA</strong> 最终准确率 <strong>83.3 ± 4.2%</strong>，高于 DP 的 <strong>67.7 ± 6.2%</strong> 和 RDT 的 <strong>50.0 ± 5.7%</strong>；在持续学习中通过演示重放保留早期任务技能，并观察到正向反向迁移。</li><li><strong>消融结果</strong>：移除语言引导空间注意力、可训练语言适配器或上一压力命令分别使 ACC 降至 60.0%、60.0% 和 56.3%，表明这些组件对性能影响重大；移除多模态 Transformer 则 ACC 仅降至 79.6%，影响相对较小。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.28804/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">SpikeWAM: Spiking World-Action Model for Efficient Closed-Loop Planning</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.28606/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Graph2Act-VLA: Enhancing Long-Horizon Manipulation with Object-Centric Graph Representations of Stage Goals</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

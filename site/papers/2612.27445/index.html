@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Improving Generalist Policies via Contrastive Flow at Test-Time - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ContrastFlow，一种测试时方法，用于改进通用机器人策略在分布外场景下的视觉条件动作生成 核心观察：现代通用策略（如 VLA 和世界动作模型）已经在文本到视觉注意力中定位了动作相关的视觉区域，但生成的动作对这些区域条件不足，导致在物体位置交换等分布偏移下仍趋向训练场景中的行为先验 解决问题：在不进行额外训练、不使用辅助模型的情况下，通过放大策略对高注意力视觉区域的依赖，使动作更符合当前观察" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.27445">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-16">2026-12-16</time></p>
+        <h1 class="article-title">Improving Generalist Policies via Contrastive Flow at Test-Time</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.27445" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.27445" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ContrastFlow，一种测试时方法，用于改进通用机器人策略在分布外场景下的视觉条件动作生成</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.27445.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.27445.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.27445.webp" alt="Improving Generalist Policies via Contrastive Flow at Test-Time 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University of Illinois Urbana-Champaign（Aditya Potn…</p>
+        <ul class="article-facts"><li>arXiv 2612.27445</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University of Illinois Urbana-Champaign</strong>（Aditya Potnis, Paul Pamichev）</li><li><strong>Apple</strong>（Yanlin Chen）</li><li><strong>University of California, Irvine</strong>（Unnat Jain）</li><li>其他作者（Dwip Dalal, Chahit Jain, Svetlana Lazebnik）未明确标注单位，但根据合作关系，可能与上述机构有关联</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ContrastFlow</strong>，一种测试时方法，用于改进通用机器人策略在分布外场景下的视觉条件动作生成</li><li>核心观察：现代通用策略（如 VLA 和世界动作模型）已经在文本到视觉注意力中定位了动作相关的视觉区域，但生成的动作对这些区域条件不足，导致在物体位置交换等分布偏移下仍趋向训练场景中的行为先验</li><li>解决问题：在不进行额外训练、不使用辅助模型的情况下，通过放大策略对高注意力视觉区域的依赖，使动作更符合当前观察</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>ContrastFlow</strong>：利用策略自身的文本到视觉注意力生成负参考（屏蔽高注意力视觉 token），并在流积分过程中通过对比原始预测与负参考预测来引导动作速度，增强视觉条件</li><li>方法通用性强：适用于多种通用策略架构（VLA 如 <strong>π0.5</strong>、<strong>MolmoAct2</strong>、<strong>Qwen-GR00T</strong>、<strong>Anchor-Align</strong>；世界动作模型如 <strong>Cosmos3</strong>），且无需任何训练或辅助模型</li><li>在仿真基准 <strong>LIBERO-PRO</strong> 和 <strong>RoboLab-120</strong> 上，显著提升 π0.5 和 Cosmos3 的成功率，尤其在复杂任务和位置交换套件上增益明显，且与已有的分类器无关引导（CFG）互补</li><li>真实世界四个精细操作任务（电缆插入、适配器转移、离心机装载、滴定）中，提高五个模型的性能，且推理开销极小</li><li>深入分析表明 <strong>ContrastFlow</strong> 使动作计划更接近目标（偏差降低约 9%），并显著降低计划方差（约 49%），两者各自独立提升成功率</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基于 <strong>Mixture-of-Transformers (MoT)</strong> 风格的策略架构，包含视觉语言塔和动作塔，通过注意力桥接；动作塔使用流匹配生成连续动作块</li><li>在每个重规划步，从视觉语言塔的文本到视觉注意力中提取注意力得分矩阵 <strong>M</strong>：对指定层、所有头和指令 token 的注意力权重平均，并用 <strong>sink filter</strong> 移除注意力沉没点（attention sinks），以获得可靠的任务相关视觉区域排名</li><li>设置屏蔽比例 ρ，将输入图像中注意力得分最高的 ρ 比例视觉 token 的嵌入置零，得到负参考观测 o_{-}</li><li>在同一个噪声动作块 A^τ 和流时间 τ 下，分别从原始观测和屏蔽观测预测速度 v 和 v_{-}</li><li>计算对比 G = v - v_{-}，并用 <strong>v_ContrastFlow = v + ω G</strong> 替换原始速度进行流积分，其中 ω 为引导强度</li><li>方法完全测试时，仅需对策略进行两次前向传播（原始和屏蔽输入），不改变模型权重，推理延迟接近基策略</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用的数据集和基准：</li></ul>
+<p> - <strong>RoboLab-120</strong>：120 个零样本任务泛化仿真基准，包括拾取放置、堆叠、拆垛、分拣等，覆盖简单、中等、复杂三个难度</p>
+<p> - <strong>LIBERO-PRO</strong>：位置交换套件，包括 Spatial、Object (Obj)、Goal、Long 四个子套件，用于测试分布外泛化</p>
+<p> - 真实世界任务：四个精细操作场景（电缆插入、适配器转移、离心机装载、滴定）</p>
+<ul><li>模型规模：</li></ul>
+<p> - 主要评估模型：<strong>π0.5</strong>（视觉语言动作模型）、<strong>Cosmos3</strong>（世界动作模型）</p>
+<p> - 其他真实世界评估模型：<strong>MolmoAct2</strong>、<strong>Anchor-Align</strong>、<strong>Cosmos3-Edge</strong>、<strong>Qwen-GR00T</strong></p>
+<p> - 未提供具体参数量，但均为大型预训练通用机器人策略</p>
+<ul><li>训练资源：</li></ul>
+<p> - 本文方法为测试时方法，不涉及训练过程，仅需推理；所用基础模型为预训练模型，推理资源未明确说明</p></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：仿真基准 <strong>RoboLab-120</strong>（每个任务 10 次，共 1200 次 rollouts）和 <strong>LIBERO-PRO</strong>（四个位置交换套件）；真实机器人四个任务</li><li>主要评估指标：任务成功率（%）</li><li>关键实验结果：</li></ul>
+<p> - <strong>RoboLab-120</strong>：π0.5 成功率从 27.1% 提升至 33.7%（+6.6%），增益随难度增大（简单 +4.9%，复杂 +11.8%）；Cosmos3 从 36.8% 提升至 40.8%（+4.0%）</p>
+<p> - <strong>LIBERO-PRO</strong>：π0.5 从 26.9% 提升至 33.1%（+6.2%），Cosmos3 从 19.1% 提升至 23.9%（+4.8%），在 Object 套件上几乎翻倍</p>
+<p> - <strong>真实世界</strong>：<strong>ContrastFlow</strong> 在 π0.5 上获得最高整体成功率；在电缆插入的目标转移子任务上，从基策略的 0% 提升至 70%</p>
+<p> - 超参数研究显示，在引导强度 ω 和屏蔽比例 ρ 的较宽范围内，<strong>ContrastFlow</strong> 均稳定优于基策略</p>
+<p> - 注意力分析证实，策略的文本到视觉注意力已经跟随子目标（靠近时关注拾取物体，运输时关注目的地），而 <strong>ContrastFlow</strong> 通过强化这些区域的调节来提高成功率；屏蔽随机或最低注意力 token 不能带来相同增益</p>
+<p> - 偏差-方差分析：<strong>ContrastFlow</strong> 使计划端点方差降低约 49%，平方偏差降低约 9%，且这两项降低各自独立地提升了任务成功率</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.27871/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Outcome or Process? Rethinking Supervision for Flow-Matching VLA Policies</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.27404/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">COOK-E: Beyond Solo Tasks, Towards Human-Robot Collaboration in Long-Horizon Kitchen Tasks</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

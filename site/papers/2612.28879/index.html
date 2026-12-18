@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Native-RUA: Learning to Use Robots Beyond Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Native-RUA，一个开放权重的 VLM（视觉语言模型）后训练模型，能够从 RGB 视图和机器人状态直接生成可执行的 Python 子目标，实现对机器人的原生使用 解决的核心问题是：现有 VLA 和 WAM 模型局限于短时域动作策略，而模块化机器人使用代理依赖外部感知模块和手工技能库，缺乏开放、自洽的端到端智能体模型 Native-RUA 统一了 3D 空间定位、在线推理和闭环控制，在单一模型权重内同时完成感知、推理与控制" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.28879">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-17">2026-12-17</time></p>
+        <h1 class="article-title">Native-RUA: Learning to Use Robots Beyond Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.28879" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.28879" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Native-RUA，一个开放权重的 VLM（视觉语言模型）后训练模型，能够从 RGB 视图和机器人状态直接生成可执行的 Python 子目标，实现对机器人的原生使用</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.28879.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.28879.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.28879.webp" alt="Native-RUA: Learning to Use Robots Beyond Action Policies 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Riemann Dynamics</p>
+        <ul class="article-facts"><li>arXiv 2612.28879</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Riemann Dynamics</strong></li><li><strong>CUHK</strong>（香港中文大学）</li><li><strong>SJTU</strong>（上海交通大学）</li><li><strong>THU</strong>（清华大学）</li><li><strong>NTU</strong>（南洋理工大学）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Native-RUA</strong>，一个开放权重的 <strong>VLM（视觉语言模型）后训练模型</strong>，能够从 RGB 视图和机器人状态直接生成可执行的 Python 子目标，实现对机器人的原生使用</li><li>解决的核心问题是：现有 VLA 和 WAM 模型局限于短时域动作策略，而模块化机器人使用代理依赖外部感知模块和手工技能库，缺乏开放、自洽的端到端智能体模型</li><li>Native-RUA 统一了 <strong>3D 空间定位、在线推理和闭环控制</strong>，在单一模型权重内同时完成感知、推理与控制</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Native-RUA</strong>，一个原生的机器人使用代理模型，将空间感知、在线推理和闭环控制内部化到单一 VLM 中，无需外部分割模型、深度传感器或冻结的低层策略</li><li>设计 <strong>分解式 3D 空间定位（Factorized 3D Spatial Grounding）</strong>：VLM 在 2D 图像平面识别目标像素，校准相机几何通过多视图射线三角化和支撑平面投影将 2D 点提升为度量 3D 锚点</li><li>提出 <strong>对象相对 3D 轨迹建模（Object-Relative 3D Trajectory Modeling）</strong>：代码以测量到的 3D 对象锚点为基准表达多步运动，避免记忆训练位置和初始臂姿的漂移</li><li>引入 <strong>事件界定的执行与情景记忆（Event-Bounded Execution and Episodic Memory）</strong>：Python 单元在接触停滞、滑动或空抓时立即停止，配以状态版本化的情景档案和 32k 上下文投影</li><li>构建 <strong>三阶段训练流程</strong>：持续预训练、恢复遮蔽 SFT、以及带有守卫的在线强化学习与巩固 SFT 的递归改进</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>运行时架构</strong>：模型与仿真/物理硬件通过会话适配器解耦，每个回合生成 Python 代码单元在持久化沙箱中执行；所有机器人调用通过任务无关的通用基元（读取视图/状态、校准几何投影、守卫运动控制）完成</li><li><strong>分解式 3D 定位</strong>：VLM 识别 2D 像素关键点和平面抓取角，校准相机参数通过闭式多视图射线三角化或单视图射线-平面相交直接求解 3D 物体位置，并进行 2D 重投影验证以保证几何有效性</li><li><strong>对象相对轨迹</strong>：多步运动（悬停、抓取、提升）表达为相对于测量物体位置的 3D 偏移和朝向，基座框架锚定保持对初始机械臂姿态的不变性</li><li><strong>事件界定执行</strong>：自由空间运动由反馈控制执行，策略仅在接触事件（抓取确认、碰撞、滑动）发生时被查询，模型调用次数随接触阶段数量而非控制步数增长</li><li><strong>训练三阶段</strong>：持续预训练（CPT）构建空间先验；监督微调（SFT）通过恢复保持损失掩码和数字级 Wasserstein-1 损失监督数值精度；递归改进交替进行守卫的在线 RL 与自生成轨迹上的 SFT 巩固</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用基准：<strong>RoboDojo</strong>（双臂操作）、<strong>RoboTwin 2.0</strong>（双臂操作）、<strong>LIBERO</strong> 系列（LIBERO、LIBERO-PRO、LIBERO-Plus，单臂操作）</li><li>模型规模：<strong>9B 参数</strong>骨干模型</li><li>训练数据：来自官方演示和多教师探索的闭环轨迹，经过轨迹质量门控（运动学简化、闭环密封、自动质量关卡）</li><li>推理资源：单张 <strong>RTX 5090</strong> GPU，量化模型调用延迟 0.75 秒（LIBERO 上 &gt;1,000 tok/s）</li><li>物理硬件：<strong>14-DoF Tianji Marvin M6</strong> 双臂机器人，纯 RGB 视觉，无深度传感器</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>RoboDojo</strong>：Native-RUA-9B 达到 <strong>51.3%</strong> 成功率，比最佳后训练 VLA 高出 <strong>+12.7 个百分点</strong></li><li><strong>RoboTwin 2.0</strong>：clean 训练后达到 <strong>55.6%</strong> 随机化场景成功率（总体 63.2%），比 π₀.₅ 高出 <strong>+9.6 个随机化点</strong>，比 9B RGB-D harness RL 总体高出 <strong>+22.2 个百分点</strong></li><li><strong>LIBERO 系列</strong>：平均达到 <strong>84.4%</strong> 成功率，比 27B RL 训练的 <strong>PEAR</strong> 高出 <strong>+18.2 个百分点</strong></li><li>物理演示：展示接触探测的 28 笔画画、遮挡记忆排序操作、空中双臂笔帽对接、实时人机交互棋盘游戏</li><li>多项消融验证了分解式 3D 定位、对象相对轨迹、事件界定执行、数据管线和递归改进的各自贡献</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.28978/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ForceLab: A Benchmark for Exploring Force Integration in Contact-Rich Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.28804/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SpikeWAM: Spiking World-Action Model for Efficient Closed-Loop Planning</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
