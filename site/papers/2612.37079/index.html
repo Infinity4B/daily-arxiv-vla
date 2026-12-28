@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Parallelizing Flows for One-Pass Action Generation - VLA / World Action Model 每日论文卡</title>
-    <meta name="description" content="待生成" />
+    <meta name="description" content="论文提出 OneFlow，一个面向预训练 flow-based robot policy 的通用单次前向动作生成框架 核心目标是解决流式机器人策略中多步迭代去噪带来的高推理延迟问题，同时保留多步生成的任务质量 论文通过把顺序去噪摊销到多次重规划步中，实现单次前向内并行去噪多个动作块" />
     <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
@@ -70,24 +70,52 @@
           <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.37079" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
 <a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.37079" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
         </div>
-        <p class="article-lead">待生成</p>
+        <p class="article-lead">论文提出 OneFlow，一个面向预训练 flow-based robot policy 的通用单次前向动作生成框架</p>
         <figure class="article-figure">
   <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.37079.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.37079.webp" aria-label="放大查看论文首图">
     <img src="../../assets/paper-images/thumbs/2612.37079.webp" alt="Parallelizing Flows for One-Pass Action Generation 论文首图" decoding="async" fetchpriority="high" />
     <span class="article-figure-hint" aria-hidden="true">点击放大</span>
   </button>
 </figure>
-        
-        <ul class="article-facts"><li>arXiv 2612.37079</li><li>1 节精读</li><li>约 1 分钟</li></ul>
+        <p class="article-unit">论文作者主要来自 Tsinghua University</p>
+        <ul class="article-facts"><li>arXiv 2612.37079</li><li>6 节精读</li><li>约 5 分钟</li></ul>
         <div class="article-sections">
 <section class="article-section" id="section-1">
-  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>论文概述</h2>
-  <div class="prose"><p>待生成</p></div>
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者主要来自 <strong>Tsinghua University</strong></li><li>合作机构为 <strong>Velabot AI</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>OneFlow</strong>，一个面向预训练 <strong>flow-based robot policy</strong> 的通用单次前向动作生成框架</li><li>核心目标是解决流式机器人策略中多步迭代去噪带来的高推理延迟问题，同时保留多步生成的任务质量</li><li>论文通过把顺序去噪摊销到多次重规划步中，实现单次前向内并行去噪多个动作块</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>OneFlow</strong>，支持任意预训练 <strong>flow-based robot policy</strong> 的一次前向动作生成</li><li>设计 <strong>streaming alignment</strong>，使保留的动作块沿动作时间轴滑动并与最新观测对齐</li><li>提出 <strong>parallel reconstruction</strong>，通过单次前向的速度预测联合更新多个噪声水平的动作块</li><li>在 <strong>flow-matching policies</strong>、<strong>VLA models</strong> 和 <strong>world action models</strong> 上验证单次前向可匹配或超越多步任务表现</li><li>提出系统级执行引擎 <strong>OneFlow+</strong>，实现最多约 <strong>30×</strong> 的端到端动作生成加速</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>OneFlow</strong> 维护多个处于不同去噪噪声水平的完整动作块，形成滚动去噪管线</li><li>每个重规划步只进行一次批量前向传播，并行推进不同动作块的去噪状态</li><li><strong>streaming alignment</strong> 通过移动已执行动作并扩展尾部动作位置，保持动作块与当前动作 horizon 对齐</li><li><strong>parallel reconstruction</strong> 利用单次前向预测的速度外推各候选块终点，并以预计算权重矩阵重建后续动作块</li><li><strong>OneFlow+</strong> 进一步利用 <strong>CUDA graphs</strong>、共享观测计算和算子融合/自动调优优化系统级推理效率</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>评测基准包括 <strong>RoboTwin 2.0</strong>、<strong>SimplerEnv</strong> 和 <strong>RoboMimic</strong></li><li>还包含需要快速响应的真实世界动态操作任务，如 <strong>hockey</strong></li><li>涉及模型包括 <strong>GR00T N1.7</strong>、<strong>Fast-WAM</strong> 以及 SimplerEnv 中的 VLA 模型，如 <strong>Xiaomi Robotics 0</strong></li><li>论文未披露具体模型参数量</li><li>方法为训练免费，不额外训练策略模型</li><li>推理引擎使用 GPU/CUDA 加速，但论文未披露具体 GPU 数量或型号</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估指标包括任务成功率、<strong>NFE</strong>、端到端延迟、加速比和动作平滑性</li><li>在 <strong>RoboMimic</strong> 上，<strong>OneFlow</strong> 以单次前向达到或超过多步 <strong>Native</strong> 的平均成功率</li><li>在 <strong>SimplerEnv</strong> 上，<strong>OneFlow</strong> 以更少 <strong>NFE</strong> 保持与多步策略相当或更高的 VLA 任务表现</li><li>在 <strong>RoboTwin 2.0</strong> 上验证 <strong>OneFlow</strong> 在不同 flow-based 策略上的泛化能力</li><li><strong>OneFlow+</strong> 实现 <strong>10.3–30.3×</strong> 的端到端动作生成加速</li><li><strong>GR00T N1.7</strong> 的动作生成延迟降至 <strong>9.77 ms</strong></li><li><strong>Fast-WAM</strong> 的动作生成延迟降至 <strong>16.62 ms</strong></li><li>真实世界 <strong>hockey</strong> 任务中，<strong>GR00T N1.7 + OneFlow+</strong> 的来球回传率为 <strong>66%</strong>，而 <strong>Native</strong> 仅为 <strong>6%</strong></li></ul></div>
 </section>
         </div>
         <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.37085/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ForceSteer: Force-Guided Noise and Compliance Steering for Real-World VLA Reinforcement Learning</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.36925/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CoRe-WAM: Condition-Aligned Distillation and Recurrent Action Refinement for Efficient World-Action Models</span></a></nav>
       </article>
-      
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
     </main>
 
     <footer class="footer">

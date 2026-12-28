@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>WAM-Guard: Three Weak Signals Make a Stronger Failure Monitor for World Action Models - VLA / World Action Model 每日论文卡</title>
-    <meta name="description" content="待生成" />
+    <meta name="description" content="论文研究 World Action Models（WAMs） 的失败监测问题，重点对象是 Cosmos Policy 这类视频世界动作模型。 目标是利用 WAM 在生成动作时已经产生的副产物，如任务价值估计、想象下一帧画面、内部特征，构建低开销的失败报警机制。 论文要解决的问题是：单个弱信号不足以稳定识别失败，而高效推理、低精度权重、压缩输入等改变又可能让原有监测器失效。" />
     <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
@@ -70,24 +70,52 @@
           <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.38068" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
 <a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.38068" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
         </div>
-        <p class="article-lead">待生成</p>
+        <p class="article-lead">论文研究 World Action Models（WAMs） 的失败监测问题，重点对象是 Cosmos Policy 这类视频世界动作模型。</p>
         <figure class="article-figure">
   <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.38068.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.38068.webp" aria-label="放大查看论文首图">
     <img src="../../assets/paper-images/thumbs/2612.38068.webp" alt="WAM-Guard: Three Weak Signals Make a Stronger Failure Monitor for World Action Models 论文首图" decoding="async" fetchpriority="high" />
     <span class="article-figure-hint" aria-hidden="true">点击放大</span>
   </button>
 </figure>
-        
-        <ul class="article-facts"><li>arXiv 2612.38068</li><li>1 节精读</li><li>约 1 分钟</li></ul>
+        <p class="article-unit">论文作者来自 National University, San Diego，美国加州圣地亚哥。</p>
+        <ul class="article-facts"><li>arXiv 2612.38068</li><li>6 节精读</li><li>约 7 分钟</li></ul>
         <div class="article-sections">
 <section class="article-section" id="section-1">
-  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>论文概述</h2>
-  <div class="prose"><p>待生成</p></div>
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者来自 <strong>National University, San Diego</strong>，美国加州圣地亚哥。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究 <strong>World Action Models（WAMs）</strong> 的失败监测问题，重点对象是 <strong>Cosmos Policy</strong> 这类视频世界动作模型。</li><li>目标是利用 WAM 在生成动作时已经产生的副产物，如任务价值估计、想象下一帧画面、内部特征，构建低开销的失败报警机制。</li><li>论文要解决的问题是：单个弱信号不足以稳定识别失败，而高效推理、低精度权重、压缩输入等改变又可能让原有监测器失效。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>WAM-Guard</strong>：只使用策略已有输出构造三个弱信号，并将它们标准化后简单平均，无需训练复杂的新监测模型。</li><li>在 <strong>LIBERO</strong> 长操作任务上对 <strong>Cosmos Policy</strong> 进行闭环测试，覆盖原始推理、更少去噪步、缓存、低精度权重、低分辨率输入等设置。</li><li>使用冻结方法、新起始状态、主分析与次分析、95% 区间等方式，证明 <strong>WAM-Guard</strong> 优于所有单个信号。</li><li>解释组合有效的机制：三个信号的错误几乎不相关，真实失败信号会叠加，而误报会相互抵消。</li><li>总结机器人策略与监测器测试的实践教训，包括噪声对照、只评分仍在运行的 episode、每个 episode 新建模拟器、检查阈值漂移等。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>从每次模型 query 中读取三个失败信号：<strong>value rise</strong>、<strong>imagined change</strong>、<strong>feature probe</strong>，并统一为“数值越高越可能失败”的方向。</li><li><strong>value rise</strong> 表示当前 value 相对初始 value 的上升量；上升少说明任务进展可能停滞。</li><li><strong>imagined change</strong> 表示模型想象的下一腕相机视图与当前视图的差异；变化小可能说明机器人已经卡住。</li><li><strong>feature probe</strong> 是在 100 个标注 episode 上训练的线性分类器，用于判断内部特征是否像历史失败状态。</li><li>将三个信号按校准集的均值和标准差标准化，然后取等权平均得到 <strong>WAM-Guard score</strong>。</li><li>报警阈值通过 conformal 规则设定，在原始策略成功 episode 上使约 <strong>90%</strong> 成功 episode 不触发报警。</li><li>加入无标签漂移检查：比较策略修改前后 probe 的报警率，若变化超过 <strong>7 个百分点</strong>，则对 probe 读数进行重缩放修复。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong> 模拟家庭操作基准中的十个长任务。</li><li>为增加失败样本，将第三人称相机移动 <strong>16.5 cm</strong>，使原始策略在确认集上的成功率降至约 <strong>61%</strong>。</li><li>策略模型为公开 <strong>Cosmos Policy</strong> checkpoint，论文描述为约 <strong>20 亿参数</strong> 的视频世界动作模型，并已为机器人控制微调。</li><li>实验设置包括原始 5 步去噪、仅改变随机噪声、1 步去噪、缓存、5-bit 权重、128px 输入、48px 输入等。</li><li>确认阶段每个设置使用 <strong>200 个新起始状态</strong>，主分析使用其中 <strong>100 个</strong>，另半数用于漂移检查。</li><li>论文未报告具体训练资源，也未说明使用的 <strong>GPU/TPU</strong> 数量；主要使用公开模型与模拟器进行闭环推理和评估。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估指标包括 <strong>AUROC</strong>、固定 <strong>10% 误报率</strong> 下的失败捕获率、继承阈值下的误报率、成功率变化与每次 query 时间。</li><li><strong>WAM-Guard</strong> 的平均 <strong>AUROC</strong> 为 <strong>0.795</strong>，优于最佳单信号 <strong>value rise</strong> 的 <strong>0.725</strong>。</li><li>其他单信号平均 AUROC 为：<strong>value</strong> <strong>0.701</strong>、<strong>imagined change</strong> <strong>0.682</strong>、<strong>feature probe</strong> <strong>0.658</strong>。</li><li>在 7 个测试设置中，<strong>WAM-Guard</strong> 均为最佳 AUROC，相对单个信号的增益约为 <strong>0.07 到 0.14</strong>。</li><li>在 <strong>10% 误报率</strong> 下，主分析平均捕获失败率为 <strong>51%</strong>，最佳单信号为 <strong>37%</strong>。</li><li>使用全部 200 个起始状态的次分析中，<strong>WAM-Guard</strong> 捕获失败率为 <strong>61%</strong>，最佳单信号为 <strong>41%</strong>，差距更稳定。</li><li>高效推理子集上，<strong>WAM-Guard</strong> 平均 <strong>AUROC</strong> 为 <strong>0.791</strong>，最佳单信号为 <strong>0.729</strong>，说明模型在更少去噪步、缓存、低精度权重下仍保持优势。</li><li>使用继承报警阈值时，<strong>WAM-Guard</strong> 误报率约 <strong>11%</strong>，捕获失败约 <strong>50%</strong>；标准 <strong>feature probe</strong> 误报率约 <strong>32%</strong>，虽然捕获失败略高，但会打断更多成功任务。</li><li>仅改变随机噪声即可使约 <strong>1/8</strong> 的 episode 结果翻转，说明小规模成功率差距可能只是采样噪声。</li><li>将去噪步数从 5 步减到 1 步，可将每次 query 时间从 <strong>1.91 秒</strong> 降至 <strong>1.23 秒</strong>，约节省 <strong>36%</strong>；论文中的缓存方案约节省 <strong>13%</strong>。</li></ul></div>
 </section>
         </div>
         <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.38369/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">HIVE: History-Initialized Visuomotor Evolution with a Compact Visual Bottleneck for Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.37738/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Ordered Action Transport for Generative Robot Policies</span></a></nav>
       </article>
-      
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
     </main>
 
     <footer class="footer">
