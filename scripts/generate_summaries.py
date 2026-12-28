@@ -9,6 +9,13 @@ from openai import OpenAI
 from tqdm import tqdm
 
 
+DEFAULT_MODELS = (
+    "ZhipuAI/GLM-5.4",
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "moonshotai/Kimi-K3.1-Pro",
+    "Qwen/Qwen3.8-27B",
+    "MiniMax/MiniMax-M3.1-Flash",
+)
 RATE_LIMITED_MODELS: Set[str] = set()
 
 
@@ -95,9 +102,8 @@ def get_model_list() -> List[str]:
         if models:
             return models
 
-    # 如果未配置 MODELSCOPE_MODELS，回退到单个模型配置
-    single_model = os.getenv("MODELSCOPE_MODEL", "deepseek-ai/DeepSeek-V3.2")
-    return [single_model]
+    single_model = os.getenv("MODELSCOPE_MODEL", "").strip()
+    return [single_model] if single_model else list(DEFAULT_MODELS)
 
 
 def mark_model_rate_limited(model: str) -> None:

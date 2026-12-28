@@ -58,8 +58,8 @@ cp .env.example .env
 |---|---|---|
 | `MODELSCOPE_ACCESS_TOKEN` | ModelScope API 密钥（**必需**） | — |
 | `MODELSCOPE_BASE_URL` | API 基础 URL | `https://api-inference.modelscope.cn/v1/` |
-| `MODELSCOPE_MODELS` | 逗号分隔的模型列表，按顺序尝试，被限流时切换下一个 | 空 |
-| `MODELSCOPE_MODEL` | 未设置 `MODELSCOPE_MODELS` 时使用的单个模型 | `deepseek-ai/DeepSeek-V3.2` |
+| `MODELSCOPE_MODELS` | 逗号分隔的模型列表，优先于单模型配置。两项均为空时按右侧顺序尝试 | `ZhipuAI/GLM-5.4` → `deepseek-ai/DeepSeek-V4.1-Flash-1214` → `moonshotai/Kimi-K3.1-Pro` → `Qwen/Qwen3.8-27B` → `MiniMax/MiniMax-M3.1-Flash` |
+| `MODELSCOPE_MODEL` | 未设置 `MODELSCOPE_MODELS` 时可指定单个模型 | 空 |
 | `API_MAX_RETRIES` | 单个模型的调用次数，最多 2 次，超过 2 按 2 处理 | `3`（实际为 2） |
 | `HTTP_MAX_RETRIES` | 抓取论文 HTML 的重试次数 | `3` |
 | `HTTP_TIMEOUT` | 抓取论文 HTML 的超时时间（秒） | `30` |

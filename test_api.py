@@ -3,6 +3,8 @@ from dotenv import load_dotenv
 import openai
 import requests
 
+from scripts.generate_summaries import get_model_list
+
 load_dotenv()
 
 client = openai.OpenAI(
@@ -24,7 +26,7 @@ if len(html_content) > max_chars:
     html_content = html_content[:max_chars]
 
 response = client.chat.completions.create(
-    model='Qwen/Qwen3-Next-80B-A3B-Instruct',
+    model=get_model_list()[0],
     messages=[
         {
             'role': 'system',
