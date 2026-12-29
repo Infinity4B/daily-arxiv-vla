@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>POINSOT: A Five-Point View of Simulation-Only Training for Humanoid Loco-Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 POINSOT，一个面向人形机器人 loco-manipulation 的 simulation-only VLA 微调框架，目标是让机器人完成爬楼梯并在楼梯顶部抓物等复合任务。 核心问题是真实全身遥操作演示难以覆盖地形变化和物体位置变化，尤其是楼梯、俯身抓取和门/按钮交互。 框架用统一的 五点位目标 表示骨盆位置与朝向、双掌姿态和双踝位置，同时用于生成演示、命令冻结全身跟踪器和 VLA 输出。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.42774">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-26">2026-12-26</time></p>
+        <h1 class="article-title">POINSOT: A Five-Point View of Simulation-Only Training for Humanoid Loco-Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.42774" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.42774" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 POINSOT，一个面向人形机器人 loco-manipulation 的 simulation-only VLA 微调框架，目标是让机器人完成爬楼梯并在楼梯顶部抓物等复合任务。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">POINSOT: A Five-Point View of Simulation-Only Training for Humanoid Loco-Manipulation</p>
+</div></figure>
+        <p class="article-unit">Light Origins</p>
+        <ul class="article-facts"><li>arXiv 2612.42774</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Light Origins</strong></li><li><strong>Sun Yat-sen University</strong></li><li><strong>Peking University</strong></li><li><strong>HKUST (GZ)</strong></li><li><strong>The University of Hong Kong</strong></li><li><strong>HKUST</strong></li><li><strong>Harbin Institute of Technology, Shenzhen</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>POINSOT</strong>，一个面向人形机器人 loco-manipulation 的 <strong>simulation-only VLA 微调框架</strong>，目标是让机器人完成爬楼梯并在楼梯顶部抓物等复合任务。</li><li>核心问题是真实全身遥操作演示难以覆盖地形变化和物体位置变化，尤其是楼梯、俯身抓取和门/按钮交互。</li><li>框架用统一的 <strong>五点位目标</strong> 表示骨盆位置与朝向、双掌姿态和双踝位置，同时用于生成演示、命令冻结全身跟踪器和 VLA 输出。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>五点位目标接口</strong>，使 VLA 输出可被 50 Hz 跟踪器不断与里程计比较，支持预测间隙中的位置误差修正。</li><li>训练一个单一 <strong>全身跟踪器</strong>，结合 terrain-conditioned world model、multiscale reward 和里程计扰动，实现高成功率楼梯穿越和厘米级手部跟踪。</li><li>构建 simulation-only 数据生成管线：用 task programs/MotionBricks 生成参考动作，通过 closed-form palm-target feedback 增加物体位置多样性，并用程序化 three.js 渲染 on-board 视角。</li><li>微调 <strong>π0.5</strong> VLA，使其从头部/手腕图像、关节状态和指令预测未来 1 秒五点位目标与夹爪命令，并零样本迁移到 <strong>Unitree G1</strong> 实机。</li><li>通过对比实验证明五点位接口显著优于 latent-token 接口，且位置反馈频率提升能进一步改善闭环成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>定义 29 维 <strong>五点位目标</strong>：骨盆位置与朝向、左右掌 SE(3) 姿态、左右踝位置；VLA 每次预测 1 秒目标与夹爪命令，按 5 Hz 重规划。</li><li>跟踪器基于 <strong>SuperMimic</strong> 的 model-based RL：MLP encoder 将五点位/关节命令编码为 64 维 latent，decoder 结合 10 步 proprioception 输出 29 维 PD 目标。</li><li>训练时使用 mask 同时支持五点位模式和关节模式；world model 在训练时条件化局部 height scan，部署时不接收地形观测，仅靠踝部目标约束 footholds。</li><li>使用 multiscale exponential tracking reward 提升接近抓取时的手部精度；对 pelvis 位置/朝向加入随机游走、噪声和偏移以模拟 odometry error。</li><li>参考动作由程序化 task skills、IK key pose 检查和 <strong>MotionBricks</strong> 生成；执行中对物体位移/旋转做闭环 palm target 修正，包括位置混合、旋转对齐、standoff 和放置阶段 PI 修正。</li><li>数据渲染不用 3DGS 而用程序生成 <strong>three.js</strong> 场景，校准广角/鱼眼相机畸变，并随机化材质、光照、家具、内外参、图像形成和相机延迟。</li><li>VLA 微调将所有 <strong>π0.5</strong> 参数用 flow-matching loss 更新，输入为相机图像、关节位置、重力方向和语言指令，输出为修正后的五点位目标与夹爪命令。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>机器人平台为 <strong>Unitree G1</strong>，29 个驱动关节，配备两个 <strong>Dex1-1</strong> 平行夹爪。</li><li>仿真与评估主要在 <strong>MuJoCo</strong> 中进行，使用 hard contact、1 ms physics step、50 Hz control。</li><li>楼梯评估使用从 <strong>GRAIL</strong> 中保留的 128 个楼梯 clips，覆盖上下行、不同 riser 高度和直线/转弯路径。</li><li>平地跟踪评估使用 67 个 10 秒窗口，其中 24 个来自 <strong>LAFAN1</strong>，43 个来自 in-house loco-manipulation motion capture。</li><li>VLA 接口对比使用 657 条楼梯轨迹在 24 种外观下渲染，共 15,768 个 rendered episodes；位置反馈实验使用 100 条分层轨迹。</li><li>物体位置增强实验使用 20 个参考动作 × 20 个物体放置 × 3 种外观，与同等数量的无增强 baseline 对比；每个 VLA 使用 1,200 个 rendered rollouts。</li><li>模型参数量和训练用 GPU/TPU 资源未在提供的正文截断中明确给出；跟踪器为 MLP 编解码器，VLA 基于 <strong>π0.5</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>基准包括模拟楼梯上行/下行/混合成功率、平地 pelvis/hand/ankle 跟踪误差、VLA 闭环楼梯成功率、物体位置增强下的操作成功率，以及 <strong>Unitree G1</strong> 实机任务。</li><li>跟踪器在全部楼梯任务中成功率达 <strong>92.2%</strong>（上行 <strong>97.4%</strong>，下行 <strong>87.0%</strong>），显著高于 <strong>Anchor 1</strong> 的 <strong>50.0%</strong>、<strong>SuperMimic + stairs</strong> 的 <strong>39.1%</strong>、<strong>ScaleBFM</strong> 的 <strong>1.6%</strong> 和 <strong>SONIC</strong> 的 <strong>3.4%</strong>。</li><li>平地跟踪中，本文手部位置误差为 <strong>1.3 cm</strong>，手部旋转误差为 <strong>1.0 deg</strong>，优于 <strong>SuperMimic + stairs</strong> 的 <strong>2.5 cm</strong> 和 <strong>1.8 deg</strong>；pelvis 误差 <strong>2.0 cm</strong>，ankle 误差 <strong>3.8 cm</strong>。</li><li>在相同 1,314 个楼梯闭环 episodes 中，预测五点位目标的 VLA 成功率为 <strong>98.9%</strong>，而预测 tracker latent 的 VLA 仅为 <strong>40.9%</strong>。</li><li>位置反馈实验显示：五点位目标在 5/10/25/50 Hz 位置更新下成功率分别为 <strong>91.7% / 97.3% / 98.7% / 99.3%</strong>，而 latent-token baseline 在 5 Hz 下为 <strong>35.0%</strong>。</li><li>物体位置增强在同等 rollout 数量下提升了三个 manipulation 任务的闭环成功率；具体数值在截断文本中以图表呈现。</li><li>实机验证中，完全在仿真中微调的单一 VLA 可零样本完成按按钮开门、从床/地面拾取苹果、爬楼梯并在顶部抓物等任务。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.42822/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">FakeVLA: A Probe for Analyzing Visual Representations for Robot Actions</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.42555/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LIBERO-Lens: Benchmarking Vision-Language-Action Models under Lens Contamination</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

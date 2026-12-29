@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>E5prit: Explore, Envision, Execute, Evaluate, and Evolve in 4D for Robot-Use Agents - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 E5prit，一个面向机器人操作任务的 4D-aware robot-use agent（RUA） 框架，目标是在执行前和执行后可靠地预测并验证动作的物理后果。 核心问题是：机器人 agent 不应在每一步都调用 LLM，而应“只在程序无法可靠继续时思考”，但要做到这一点必须在同一物理表示下比较预测结果与真实结果。 论文构建统一的 4D state 与 4D contract，使 4D world action model（WAM） 的预测轨迹和相机/传感器观测得到的真实轨迹可以用同一组物理标准进行验证。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.43366">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-27">2026-12-27</time></p>
+        <h1 class="article-title">E5prit: Explore, Envision, Execute, Evaluate, and Evolve in 4D for Robot-Use Agents</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.43366" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.43366" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 E5prit，一个面向机器人操作任务的 4D-aware robot-use agent（RUA） 框架，目标是在执行前和执行后可靠地预测并验证动作的物理后果。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">E5prit: Explore, Envision, Execute, Evaluate, and Evolve in 4D for Robot-Use Agents</p>
+</div></figure>
+        <p class="article-unit">ShadowAI（论文脚注显示部分工作在该机构实习期间完成；原文未提供完整作者机构列表）</p>
+        <ul class="article-facts"><li>arXiv 2612.43366</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>ShadowAI</strong>（论文脚注显示部分工作在该机构实习期间完成；原文未提供完整作者机构列表）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>E5prit</strong>，一个面向机器人操作任务的 <strong>4D-aware robot-use agent（RUA）</strong> 框架，目标是在执行前和执行后可靠地预测并验证动作的物理后果。</li><li>核心问题是：机器人 agent 不应在每一步都调用 LLM，而应“只在程序无法可靠继续时思考”，但要做到这一点必须在同一物理表示下比较预测结果与真实结果。</li><li>论文构建统一的 <strong>4D state</strong> 与 <strong>4D contract</strong>，使 <strong>4D world action model（WAM）</strong> 的预测轨迹和相机/传感器观测得到的真实轨迹可以用同一组物理标准进行验证。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>4D representation</strong> 与 <strong>4D WAM</strong>：将场景表示为带度量位置的 4D 状态，并训练模型同时生成动作和预测动作后的 4D 场景运动。</li><li>提出 <strong>4D contract</strong> 与合同式验证机制：定义每个任务步骤必须满足的物理关系，Critic 在执行前检查预测结果，在执行后检查真实结果。</li><li>提出 <strong>when-to-think</strong> 执行策略：只有当合同被违反且程序自身无法恢复时，才调用 LLM 作为 <strong>Repairer</strong>，从而减少推理开销。</li><li>提出五层 <strong>experience library</strong> 与 <strong>recursive self-improvement（RSI）</strong>：通过 <strong>Thinker</strong> 与 <strong>Engineers</strong> 将失败诊断、技能、硬件特性和任务程序沉淀为可复用经验。</li><li>在 <strong>RoboDojo</strong> 上取得 SOTA：无论是否使用 benchmark practice，<strong>E5prit</strong> 均超过已有方法，分别超越 <strong>HERON-WorldRUA</strong> 与 <strong>HexaShell</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>以 <strong>code as policy</strong> 为核心：RUA 通过可执行程序调用感知、运动、工具和模型，而不是在每一步都依赖 LLM。</li><li>维护 <strong>rule-based 4D state</strong>：场景图记录每个任务对象的 3D 位置、尺寸、运动、置信度，并支持遮挡、抓持和可变形/关节物体的跟踪。</li><li>构建 <strong>4D GAE</strong>：基于冻结的 <strong>π^4</strong> 几何基础模型提取特征，压缩为包含度量 3D 位置、content latent 和 motion latent 的 token，并可解码外观、局部形状和位移。</li><li>构建 <strong>4D WAM</strong>：使用 action transformer 与冻结 <strong>VLM</strong>，通过 rectified flow 去噪生成动作块；再用 4D point response head 预测每个 token 的未来 3D 位移，预测采用“静态 / 随夹爪运动 / 残差”的混合形式。</li><li>使用 <strong>4D contract</strong> 进行双验证：预测轨迹得到 predicted verdict，真实轨迹得到 actual verdict；只有预测通过且 WAM 对当前关系足够可靠时才执行生成动作，否则回退到基于测量几何的运动基元。</li><li>设计 <strong>E5prit 五阶段</strong>：<strong>explore</strong>、<strong>envision</strong>、<strong>execute</strong>、<strong>evaluate</strong>、<strong>evolve</strong>，分别用于更新场景、预测结果、执行动作、评估真实结果和跨任务进化。</li><li>在 <strong>E5prit-RSI</strong> 中引入 <strong>4D traces</strong>、<strong>Thinker</strong>、<strong>Engineers</strong> 与 <strong>Dev-Val gate</strong>：通过诊断预测与真实结果的差异，生成并验证候选程序，只有净收益足够大的程序才会进入 <strong>experience library</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>主评测基准：<strong>RoboDojo</strong>。</li><li>训练 <strong>4D GAE</strong> 与 <strong>4D WAM</strong> 使用 <strong>RoboTwin 2.0</strong>、<strong>VLABench</strong>、<strong>LIBERO-Plus</strong> 以及 <strong>RoboDojo</strong> 官方公开演示数据。</li><li>模型规模：原文未提供具体参数量；方法使用冻结的 <strong>π^4</strong> backbone 与冻结 <strong>VLM</strong>，并训练较轻量的 <strong>4D WAM</strong> 与 <strong>4D GAE</strong>。</li><li>训练资源：原文未提供 GPU/TPU 数量、训练时长等具体计算资源信息。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>RoboDojo</strong>，任务组包括 <strong>Generalization</strong>、<strong>Long-horizon</strong>、<strong>Precision</strong>、<strong>Memory</strong> 及整体平均。</li><li>主要指标：各任务组的 <strong>SR（success rate）</strong> 与 <strong>Score</strong>，以及平均 <strong>SR</strong> 和平均 <strong>Score</strong>。</li><li>独立 <strong>4D WAM</strong> 作为学习型策略时，在 <strong>RoboDojo</strong> 上取得平均 <strong>Score 36.42</strong>，显著高于表中其他 VLA/WAM 基线。</li><li><strong>E5prit-RUA</strong> 在不进行 benchmark practice 的设定下取得平均 <strong>Score 95.68</strong>、平均 <strong>SR 94.38</strong>，超过之前无练习 SOTA <strong>HERON-WorldRUA</strong> 的 <strong>85.87</strong>。</li><li><strong>E5prit-RSI</strong> 在允许 benchmark practice 后，将冻结程序部署时取得 <strong>Score 94.78</strong>，超过之前使用 benchmark practice 的最佳方法 <strong>HexaShell</strong> 的 <strong>89.80</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.43532/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">FARVLA: A Force-Aligned Real2Sim2Real Pipeline with Residual Reinforcement Learning for Force-Aware VLA Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.43281/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Evaluating Real-Time Generalist Gaming Agents Across a Massive Number of Games</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

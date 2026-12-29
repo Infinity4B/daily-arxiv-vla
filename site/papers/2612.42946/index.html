@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CRANE: Training-Free Robot Manipulation with a VLM Agent, One Wrist Camera, and One Demonstration per Object - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 CRANE，一个免训练机器人操作框架，用现成 VLM 通过 agent harness 控制低成本 SO-101 机械臂。 系统只使用一个腕部相机，不需要外部相机、深度传感器或相机标定，并对每个物体只需一次演示。 旨在解决 VLA 模型依赖大量演示、针对机器人/相机/场景微调、迁移脆弱的问题。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.42946">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-26">2026-12-26</time></p>
+        <h1 class="article-title">CRANE: Training-Free Robot Manipulation with a VLM Agent, One Wrist Camera, and One Demonstration per Object</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.42946" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.42946" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 CRANE，一个免训练机器人操作框架，用现成 VLM 通过 agent harness 控制低成本 SO-101 机械臂。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #6f4cc9; --cover-to: #c57be8; --cover-spot: #efd9ff; --cover-ink: #fdf7ff" aria-hidden="true">
+  <p class="note-cover-title">CRANE: Training-Free Robot Manipulation with a VLM Agent, One Wrist Camera, and One Demonstration per Object</p>
+</div></figure>
+        <p class="article-unit">Oakland University（Computer Science and Engineering）</p>
+        <ul class="article-facts"><li>arXiv 2612.42946</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Oakland University</strong>（Computer Science and Engineering）</li><li><strong>University of Florida</strong>（Department of Computer &amp; Information Science &amp; Engineering）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>CRANE</strong>，一个免训练机器人操作框架，用现成 <strong>VLM</strong> 通过 agent harness 控制低成本 <strong>SO-101</strong> 机械臂。</li><li>系统只使用一个腕部相机，不需要外部相机、深度传感器或相机标定，并对每个物体只需一次演示。</li><li>旨在解决 <strong>VLA</strong> 模型依赖大量演示、针对机器人/相机/场景微调、迁移脆弱的问题。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>CRANE harness</strong>，让 <strong>VLM</strong> 规划任务、检查进度并调用高层动作，由确定性代码处理逆运动学和安全运动。</li><li>设计“每物体一次演示”机制，用腕相机图像中的 <strong>target box</strong> 匹配触发演示动作 replay，无需训练。</li><li>通过手引导安全工作空间记录实现“构造式安全”，机械臂只在人类记录的 jaw-tip 安全区域内运动。</li><li>提出免相机标定的居中方法，使用 <strong>VLM</strong> 输出的物体轮廓和 <strong>Broyden</strong> 更新估计图像偏移。</li><li>在 <strong>VLA-REPLICA</strong> 十个任务上以 <strong>0.80</strong> 平均成功率超过最佳微调 <strong>VLA</strong> 的 <strong>0.53</strong>，并在九个任务上取得最高分。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>系统由 <strong>VLM agent loop</strong>、<strong>translator</strong> 和 demonstrated actions 组成；<strong>VLM</strong> 每步读取腕部图像、对象列表、机械臂姿态和动作历史，返回单个 JSON 动作。</li><li><strong>Translator</strong> 将笛卡尔目标转为关节运动，采用 URDF 正运动学和 damped least squares 逆运动学，并以 5 mm waypoints 检查安全边界、关节范围和关节跳变。</li><li>安全边界来自约 10 分钟人手引导记录：将桌面划分为 3 cm 网格，记录每个网格的最低安全高度、天花板高度和关节范围；越界动作会被拒绝并返回文本原因。</li><li>每个物体通过一次演示记录动作前腕部图像、target box 和运动参数；当实时图像中物体轮廓匹配 target box 时，系统 replay 该演示动作。</li><li>单腕相机方案假设物体位于已知工作表面高度上，并在抓取前保存目标位姿，持物阶段不依赖视觉。</li><li>免标定居中维护 2x2 图像偏移 Jacobian，用 <strong>Broyden rank-one update</strong> 从 <strong>VLM</strong> 的轮廓变化中在线估计。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>实验使用 <strong>VLA-REPLICA</strong> 基准的 in-distribution 十项任务，每项 5 个场景 × 3 轮，共 150 次试验。</li><li>硬件使用两台 <strong>SO-101</strong> 机械臂：一台棕色 3D 打印、7.4 V 舵机，一台白色 Seeed Studio 组装、12 V 舵机，且配备不同腕部相机。</li><li>推理模型使用 <strong>Qwen4-35B-A3B</strong>，总参数约 35B、每 token 激活约 3B；未做微调。</li><li>计算资源为本地工作站的 6-bit 量化模型，通过 <strong>llama.cpp</strong> 使用约 31 GB GPU 显存，或使用 <strong>OpenRouter</strong> 托管模型；无训练资源需求。</li><li>数据资源为每个物体一次演示、每个场地约 10 分钟手引导工作空间记录，以及自动生成的 table survey 扫描计划。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为 <strong>VLA-REPLICA</strong> 协议下的真实 <strong>SO-101</strong> 机械臂，对比已发表微调 <strong>VLA</strong> 结果，包括 <strong>ACT</strong>、<strong>DiT-D</strong>、<strong>DiT-F</strong>、<strong>SmolVLA</strong>、<strong>X-VLA</strong>、<strong>π0</strong>、<strong>π0.5</strong>、<strong>MolmoAct2</strong> 和 <strong>GR00T</strong>。</li><li>主要指标为每个任务 15 次试验的成功率、总成功率，以及跨机器人/跨场地迁移成功率；另报告任务耗时和 VLM 调用次数。</li><li>主结果：CRANE 在十项任务共 150 次试验中成功 120 次（0.80），高于最佳微调 <strong>π0.5</strong> 的 0.53，并在十项中的九项取得最高成功率。</li><li>代表任务：bread on plate 1.00，bowl on coaster 0.93，open oven 0.87，erase whiteboard 0.93；fold towel 上 <strong>CRANE</strong> 为 0.80，低于 <strong>π0.5</strong> 和 <strong>MolmoAct2</strong> 的 1.00。</li><li>迁移实验：同一代码、prompt 和 <strong>VLM</strong> 在第二台不同腕相机的 <strong>SO-101</strong> 上七个共享任务成功 27/35，与第一台在同一七任务上的 82/105 相当。</li><li>场地迁移：第二台机械臂移到厨房台面且未重复原场地设置时成功 41/50（0.82），第一场地为 65/80（0.81）。</li><li>运行效率：bread on plate 中位 10.6 分钟、24 次 <strong>VLM</strong> 调用，单次调用约 28 秒；十个任务单 trial 中位时间约 4 至 15 分钟。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.43021/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">MidRobo: Verifiable Data Synthesis and Mid-Training for Embodied Coding Agents</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.42918/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">AnchorWAM: Imagining Key Events for Faster and Reliable Robotic Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

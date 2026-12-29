@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mochi 2: Scaling Next-Frame Prediction for Generalist Robot Intelligence - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Mochi 2，一个用于通用机器人智能的 45B 参数稀疏因果视频世界模型 研究目标是通过扩展 next-frame prediction，让单一模型同时支持机器人模拟、零样本控制和任务价值预测 论文解决前沿视频生成器在机器人本体保真、多视角一致性、动作接口和实时闭环控制方面的不足" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.44398">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">Mochi 2: Scaling Next-Frame Prediction for Generalist Robot Intelligence</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.44398" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.44398" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Mochi 2，一个用于通用机器人智能的 45B 参数稀疏因果视频世界模型</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.44398.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.44398.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.44398.webp" alt="Mochi 2: Scaling Next-Frame Prediction for Generalist Robot Intelligence 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者为 Genmo team，项目来自 Genmo</p>
+        <ul class="article-facts"><li>arXiv 2612.44398</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者为 <strong>Genmo team</strong>，项目来自 <strong>Genmo</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Mochi 2</strong>，一个用于通用机器人智能的 <strong>45B 参数稀疏因果视频世界模型</strong></li><li>研究目标是通过扩展 <strong>next-frame prediction</strong>，让单一模型同时支持机器人模拟、零样本控制和任务价值预测</li><li>论文解决前沿视频生成器在机器人本体保真、多视角一致性、动作接口和实时闭环控制方面的不足</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>构建 <strong>45B sparse mixture-of-experts</strong> 因果视频模型，统一动作条件模拟、动作解码和机器人控制</li><li>扩展覆盖 <strong>70+ 人类与机器人本体</strong> 的物理交互数据，包括 <strong>egocentric video</strong>、<strong>UMI handheld gripper</strong> 和机器人遥操作数据</li><li>提出 <strong>distribution-matching self-distillation（DMSD）</strong>，将多步视频生成压缩到 <strong>3-8 步推理</strong> 以支持实时控制</li><li>在 <strong>WorldJudge</strong> 双臂机器人操作盲测基准中，<strong>Mochi 2</strong> 在 9 个前沿视频模型中排名第一</li><li>实现零样本机器人控制，在 <strong>MolmoSpaces</strong> 达到 <strong>59.6%</strong> 成功率，并在真实 <strong>YAM</strong> 和 <strong>Unitree G1</strong> 上完成多类任务</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>causal spatiotemporal VAE</strong> 将视频压缩为 latent chunks，并在紧凑 latent space 中进行扩散预测</li><li>采用 <strong>block-causal attention</strong>，chunk 内双向注意力、chunk 间因果注意力，以支持长上下文和流式推理</li><li>使用 <strong>RoPE</strong>、<strong>KV cache</strong> 和可变预测时程，使模型可在不同控制节奏下运行</li><li>训练目标为 <strong>causal flow-matching objective</strong>，结合 teacher forcing 对多个目标 chunk 并行监督</li><li>使用 <strong>structured language conditioning</strong>，通过任务、阶段、策略和细粒度步骤控制生成行为</li><li>设计统一跨本体动作接口，将机器人动作映射到标准末端执行器表示，并用轻量 inverse-dynamics action head 解码控制指令</li><li>在冻结视频 backbone 特征上训练 action head 和 value head，用于机器人命令解码和任务进度估计</li><li>提出 <strong>DMSD</strong>，通过 reverse KL 对齐学生模型与带 privileged conditioning 的教师模型，实现少步实时生成</li><li>支持三种闭环控制模式：<strong>synchronous control</strong>、<strong>receding-horizon control</strong> 和 <strong>real-time pipelined control</strong></li><li>使用 <strong>self-forced simulation</strong>，将模型生成的视频作为后续预测历史，实现长时程想象模拟</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练数据包括 <strong>human egocentric video</strong>、<strong>UMI handheld gripper demonstrations</strong> 和 <strong>robot video/teleoperation</strong></li><li>数据覆盖 <strong>70+ 人类与机器人本体</strong>，包括单臂、双臂、灵巧手、移动人形机器人和手持夹爪</li><li>相机配置从单视角到 <strong>7 路同步视角</strong>，任务覆盖抓取放置、工具使用、铰接物体、布料线缆、倾倒、装配和家务操作</li><li>模型规模为 <strong>45B-parameter sparse MoE</strong>，对比基线包括同数据训练的 <strong>1.4B dense</strong> 模型</li><li>数据处理使用超过 <strong>100,000 CPU cores</strong> 的大规模并行管道</li><li>训练使用可扩展基础设施，包括 <strong>hybrid sharded data parallelism</strong> 和 <strong>context parallelism</strong></li><li>实时推理基准在 <strong>NVIDIA B200 GPUs</strong> 上完成</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准包括 <strong>WorldJudge</strong>、<strong>MolmoSpaces</strong>、<strong>SoftMimicGen YAM in Isaac Lab</strong>、<strong>DROID</strong>、真实机器人任务和 <strong>Physics-IQ</strong></li><li>主要指标包括 <strong>Elo 排名</strong>、零样本任务成功率、末端执行器轨迹误差、接触事件匹配率、接触起始时间误差、相对清晰度、flow-matching loss 和推理延迟</li><li>在 <strong>WorldJudge</strong> 中，<strong>Mochi 2</strong> 获得 <strong>1154 Elo</strong>，领先第二名 <strong>Seedance 2.0</strong> 约 <strong>82.7 分</strong></li><li>在 <strong>45B</strong> 对比 <strong>1.4B</strong> 实验中，<strong>45B</strong> 在 <strong>119/140</strong> 比较中胜出，整体胜率约 <strong>85.0%</strong></li><li>结构化语言条件在 held-out 数据上使 flow-matching loss 降低 <strong>7.85%</strong>（高噪声）和 <strong>0.327%</strong>（低噪声）</li><li>在 <strong>YAM</strong> 轨迹重放中，<strong>Mochi 2</strong> 经 2 分钟 self-forced simulation 的末端执行器中位误差为 <strong>1.2 cm</strong></li><li>无动作条件时误差升至 <strong>22.7 cm</strong>，说明动作条件对模拟准确性至关重要</li><li>在接触事件评估中，模型复现 <strong>94/119</strong> 个记录接触事件，显著高于随机基线的 <strong>41</strong></li><li>在 <strong>DROID</strong> 长时程稳定性测试中，<strong>Mochi 2</strong> 在 3-4 分钟保持 <strong>0.878</strong> 相对清晰度，<strong>CTRL-World</strong> 仅 <strong>0.296</strong></li><li>在 <strong>MolmoSpaces</strong> 上，<strong>Mochi 2</strong> 作为端到端策略取得 <strong>59.6%</strong> 零样本成功率</li><li>真实机器人实验中，模型零样本完成 <strong>56 个 bimanual YAM 任务</strong> 和 <strong>21 个 Unitree G1 任务</strong></li><li>推理延迟从 <strong>29,266 ms</strong> 降至 <strong>443 ms</strong>，实现 <strong>66.1x</strong> 加速，并支持实时 pipelined control</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.44403/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ACA: Adaptive Action Chunking for Efficient Vision-Language-Action Asynchronous Inference</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.44350/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">XMan-VLA: Training and Execution Recipesfor Everyday Humanoid Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

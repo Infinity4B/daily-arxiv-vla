@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GameLoop: Recurrent Decision Model for Real-Time Visual Game Control - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究实时视觉游戏控制中的核心矛盾：自回归 VLA 策略推理强但序列解码延迟高，固定深度并行策略低延迟但对所有状态分配相同算力。 提出 GameLoop：一个 1B 级 recurrent VLA 控制器，通过权重共享 Loop Transformer 和非自回归 grouped pointer readout 并行预测多步动作块。 目标是实现按观测自适应计算深度：高置信动作在 Loop-1 直接锁定执行，低置信动作通过 Loop-2 和 typed cross-loop feedback 精炼，从而在严格反应预算内提升准确率并消除格式错误。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.44595">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">GameLoop: Recurrent Decision Model for Real-Time Visual Game Control</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.44595" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.44595" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究实时视觉游戏控制中的核心矛盾：自回归 VLA 策略推理强但序列解码延迟高，固定深度并行策略低延迟但对所有状态分配相同算力。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.44595.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.44595.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.44595.webp" alt="GameLoop: Recurrent Decision Model for Real-Time Visual Game Control 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者所属机构为 Amap, Alibaba Group。</p>
+        <ul class="article-facts"><li>arXiv 2612.44595</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者所属机构为 <strong>Amap, Alibaba Group</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究实时视觉游戏控制中的核心矛盾：自回归 VLA 策略推理强但序列解码延迟高，固定深度并行策略低延迟但对所有状态分配相同算力。</li><li>提出 <strong>GameLoop</strong>：一个 <strong>1B</strong> 级 recurrent VLA 控制器，通过权重共享 <strong>Loop Transformer</strong> 和非自回归 <strong>grouped pointer readout</strong> 并行预测多步动作块。</li><li>目标是实现按观测自适应计算深度：高置信动作在 <strong>Loop-1</strong> 直接锁定执行，低置信动作通过 <strong>Loop-2</strong> 和 typed cross-loop feedback 精炼，从而在严格反应预算内提升准确率并消除格式错误。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>adaptive recurrent control</strong>：结合权重共享 <strong>Loop Transformer</strong> 与 schema-portable <strong>grouped pointer readout</strong>，支持跨 2D/3D 游戏和开放世界控制空间迁移。</li><li>设计 <strong>per-action confidence locking</strong> 与 <strong>typed cross-loop feedback</strong>：离散键/滚动使用概率阈值与 margin，连续鼠标使用 ordinal adjacent-mass 和离散度标准。</li><li>提出 <strong>sequential two-update training</strong>：先训练/校准 <strong>Loop-1</strong>，再通过无梯度 replay、动态阈值和 ground-truth agreement 条件化 <strong>Loop-2</strong>，避免反馈信号饥饿。</li><li>在 <strong>GameDojo</strong> 全 <strong>20 games / 120 bosses</strong> 上验证，单 GPU 实时推理 <strong>141.9 ms/step</strong>，显著优于 <strong>GameDojo-4B</strong>。</li><li>扩展至 <strong>GTA V</strong> 的 <strong>GameLoop-Bench</strong>，用约 <strong>80 小时</strong> 数据初步验证开放世界指令跟随能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>模型以 <strong>LoopVL-1B</strong> 为基础，使用冻结 <strong>ViT</strong> 编码图像，视觉 token、任务/动作历史文本、候选 token 和 action queries 打包为输入序列。</li><li><strong>Loop Transformer</strong> 包含共享权重的 low-level 与 high-level Transformer stacks，每个 outer loop 通过多次 inner updates 增加等效深度而不增加参数。</li><li><strong>grouped pointer readout</strong> 将每个控制信号表示为候选选择，用共享投影匹配空间并行评分离散键盘组合、滚动和 soft-binned 连续鼠标位移，避免固定分类头并减少格式错误。</li><li><strong>confidence locking</strong> 对离散信号采用 top-1/top-2 阈值与 margin；对连续鼠标轴采用模态及相邻 bin 概率质量和 bin 指数标准差约束。</li><li>锁定动作生成 feedback tokens，并通过 gated cross-attention 只条件化未锁定 queries；若全部动作锁定则 <strong>Loop-1</strong> 后直接执行，否则进入 <strong>Loop-2</strong> 精炼。</li><li>训练采用 logit adjustment 缓解类别不平衡，并用 cosine 调度动态调整阈值；Step 1 更新 <strong>Loop-1</strong>，Step 2 在自适应阈值与真值一致性检查后监督 <strong>Loop-2</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>主要训练与评估数据为 <strong>GameDojo</strong>：覆盖 <strong>20</strong> 款游戏、<strong>120</strong> 个 boss 遭遇，使用 <strong>GameDojo-Data</strong> 中按 240 小时均衡子集训练。</li><li>训练语料包含 <strong>20,009</strong> 个 verified episodes，其中 <strong>17,849</strong> 个训练集、<strong>2,160</strong> 个验证集，并格式化为 <strong>200 ms</strong> Computer-Use Agent 控制包。</li><li>开放世界扩展使用 <strong>GTA V</strong> 的 <strong>GameLoop-Bench</strong>，训练语料为约 <strong>80 小时</strong> curated gameplay episodes。</li><li>模型为 <strong>GameLoop-1B</strong>，基于 <strong>LoopVL-1B</strong>，主干隐藏维度 <strong>D=1536</strong>，low/high 各 <strong>16</strong> 层，每 loop 等效 <strong>64</strong> 层，双 loop 等效 <strong>128</strong> 层。</li><li>读出/反馈模块较小：匹配维度 <strong>d=256</strong>，反馈维度 <strong>d_fb=128</strong>，4 个 32 维注意力头，新增可训练参数少于 <strong>1M</strong>。</li><li>视觉输入测试了 <strong>320x180（512 tokens）</strong>、<strong>854x480（1024 tokens）</strong> 和 <strong>854x480（2048 tokens）</strong> 等视觉 token 预算。</li><li>评估/部署使用 <strong>BF16</strong>、<strong>FlashAttention-2</strong>；主要评估在单 <strong>NVIDIA H100</strong> GPU 上，实时部署测试包含消费级 <strong>RTX 4090</strong>。</li><li>论文未明确报告训练集群的 GPU 数量；训练设置为 1 epoch、<strong>AdamW</strong>、backbone 学习率 <strong>2e-5</strong>、readout/feedback 学习率 <strong>1e-4</strong>、5% warmup cosine decay、梯度裁剪 <strong>1.0</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>基准包括 <strong>GameDojo</strong> 的 Easy/Normal/Hard 三档、<strong>Time-Paused</strong> 与 <strong>Real-Time</strong> 两种时钟模式，以及 <strong>GTA V GameLoop-Bench</strong>。</li><li>主要指标为 macro <strong>Win Rate（WR%）</strong>、<strong>Progress / normalized boss damage（PG%）</strong>、mean/P95 每步延迟、<strong>L1 Exit</strong>、<strong>FB</strong> 和任务完成率。</li><li><strong>GameLoop</strong> 在 <strong>Real-Time Easy</strong> 达到 <strong>41.7% WR / 62.8% PG</strong>，显著高于 <strong>GameDojo-4B</strong> 的 <strong>6.4% WR / 26.3% PG</strong>。</li><li><strong>Real-Time Normal</strong> 达到 <strong>6.9% WR / 31.9% PG</strong>，高于 <strong>GameDojo-4B</strong> 的 <strong>0.0% WR / 8.2% PG</strong>。</li><li><strong>Real-Time Hard</strong> progress 达 <strong>9.5% PG</strong>，高于 <strong>GameDojo-4B</strong> 的 <strong>2.5% PG</strong>；Hard WR 在所有列出的模型中均为 <strong>0.0%</strong>。</li><li><strong>GameLoop</strong> 单步实时推理延迟为 <strong>141.9 ms</strong>，比 <strong>GameDojo-4B</strong> 的 <strong>740 ms</strong> 快约 <strong>5 倍</strong>，并低于 <strong>200 ms</strong> 游戏 tick。</li><li>消融显示 typed cross-loop feedback 与 sequential two-update training 比无反馈 recurrent baseline 提升 Easy Real-Time win rate 约 <strong>12 percentage points</strong>。</li><li><strong>GameLoop</strong> 的自适应两路推理在 Easy Real-Time 下优于固定单 loop（<strong>40.3%</strong>）和强制双 loop（<strong>36.4%</strong>）。</li><li><strong>GameLoop</strong> 能零样本泛化到未见 boss 和游戏，并在消费级 <strong>RTX 4090</strong> 上保持有竞争力的实时控制。</li><li>在 <strong>GTA V GameLoop-Bench</strong> 上，<strong>GameLoop</strong> 任务完成率为 <strong>31.0%</strong>，优于 <strong>Qwen3.8-Max</strong> 的 <strong>16.0%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.44596/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">RoboNCAP: Would Your Robot Brake for a Hand? Contact, Recovery and Indirect Risk in Robot Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.44465/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CAPO: Real-World Reinforcement Learning for VLA via Corrective Adjoint Policy Optimization</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

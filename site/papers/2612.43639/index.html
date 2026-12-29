@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PointmapVLA: Scaling Robot Learning with Robot-Centric Pointmaps - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 PointmapVLA，解决传统 VLA 仅依赖 RGB 图像、缺少 metric 3D geometry 导致精细操作和跨视角鲁棒性不足的问题。 PointmapVLA 是首个将 robot-centric pointmaps 用于大规模预训练的 VLA，目标是同时学习 3D spatial understanding 与 robot control。 论文构建 210.3K pointmap-paired robot demonstrations 和 10.7M 3D spatial VQA 数据，让模型学习解释 pointmap 几何并将其转化为机器人动作。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.43639">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-27">2026-12-27</time></p>
+        <h1 class="article-title">PointmapVLA: Scaling Robot Learning with Robot-Centric Pointmaps</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.43639" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.43639" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 PointmapVLA，解决传统 VLA 仅依赖 RGB 图像、缺少 metric 3D geometry 导致精细操作和跨视角鲁棒性不足的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.43639.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.43639.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.43639.webp" alt="PointmapVLA: Scaling Robot Learning with Robot-Centric Pointmaps 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">主要研究单位：KAIST AI</p>
+        <ul class="article-facts"><li>arXiv 2612.43639</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>主要研究单位：<strong>KAIST AI</strong></li><li>联合研究单位：<strong>Holiday Robotics</strong>（<strong>Hojoon Lee</strong> 所属机构）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>PointmapVLA</strong>，解决传统 <strong>VLA</strong> 仅依赖 <strong>RGB</strong> 图像、缺少 <strong>metric 3D geometry</strong> 导致精细操作和跨视角鲁棒性不足的问题。</li><li><strong>PointmapVLA</strong> 是首个将 <strong>robot-centric pointmaps</strong> 用于大规模预训练的 VLA，目标是同时学习 <strong>3D spatial understanding</strong> 与 <strong>robot control</strong>。</li><li>论文构建 <strong>210.3K pointmap-paired robot demonstrations</strong> 和 <strong>10.7M 3D spatial VQA</strong> 数据，让模型学习解释 <strong>pointmap</strong> 几何并将其转化为机器人动作。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>PointmapVLA</strong>：首个在 <strong>robot-centric pointmaps</strong> 上进行大规模预训练、同时学习 3D 空间理解与机器人控制的 VLA。</li><li>构建大规模 <strong>pointmap-paired corpus</strong>：包含 <strong>210.3K robot demonstrations</strong>、<strong>76.3M frames</strong> 和 <strong>10.7M 3D spatial VQA</strong> 示例。</li><li>设计 <strong>pointmap encoder + VLM backbone + DiT action expert</strong> 架构，并采用两阶段训练：先联合学习空间 VQA 与离散动作，再加入连续动作专家。</li><li>在 <strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>RoboCasa</strong> 和真实世界任务中优于多种 <strong>VLA/WAM</strong> 基线，尤其在 <strong>LIBERO-Plus</strong> 与 <strong>RoboCasa</strong> 上表现突出。</li><li>通过消融实验验证 <strong>robot-centric pointmaps</strong> 和 <strong>3D spatial VQA pretraining</strong> 对操作精度与环境鲁棒性的关键作用。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Pointmap 构建</strong>：将深度图反投影为像素对齐的 <strong>H×W×3</strong> 3D 点图，并统一变换到 <strong>robot-base frame</strong>；无物理机器人的通用场景使用 <strong>randomized pseudo-base frame</strong>。</li><li><strong>视觉骨干</strong>：在 <strong>Qwen3.5-4B</strong> 基础上增加与 RGB encoder 同构的 <strong>pointmap encoder</strong>，并从 RGB encoder 初始化，使用逐元素相加融合 RGB 与 pointmap 特征。</li><li><strong>动作生成</strong>：VLM 骨干输出空间 VQA 文本和 <strong>FAST</strong> 离散动作 token；<strong>DiT action expert</strong> 通过 <strong>flow matching</strong> 生成连续动作 chunk，并交叉注意力读取 VLM 隐藏状态。</li><li><strong>两阶段训练</strong>：Stage 1 使用共享 next-token 目标联合训练 <strong>3D spatial VQA</strong> 与 <strong>FAST discrete actions</strong>；Stage 2 加入 <strong>flow matching</strong> 连续动作损失，并保留 <strong>0.1</strong> 权重的 Stage 1 空间/离散目标。</li><li><strong>数据组织</strong>：机器人演示提供动作监督，3D spatial VQA 提供 <strong>grounding、metric localization、spatial relation reasoning</strong> 的显式监督。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>机器人演示数据</strong>：整合 <strong>DROID</strong> 与 <strong>InternData-M1</strong>，构建 <strong>210.3K episodes / 76.3M frames</strong> 的 pointmap-augmented robot demonstrations。</li><li><strong>空间问答数据</strong>：整合 <strong>InternData-M1</strong>、<strong>RoboInter-VQA</strong>、<strong>Robo2VLM</strong>、<strong>WildDet3D</strong>、<strong>HiSpatial</strong> 构建 <strong>10.7M</strong> 3D spatial VQA，并加入 <strong>4.09M ST4VLA</strong> RGB-only VQA。</li><li><strong>模型规模</strong>：骨干为 <strong>Qwen3.5-4B</strong>，另新增 <strong>pointmap encoder</strong> 与 <strong>DiT action expert</strong>；论文未给出总参数量，核心规模约 <strong>4B</strong>。</li><li><strong>训练资源</strong>：预训练 <strong>100K updates</strong>（每阶段 <strong>50K</strong>），<strong>global batch size 368</strong>；论文未明确具体 <strong>GPU/TPU</strong> 数量。</li><li><strong>深度与外参</strong>：仿真使用 <strong>ground-truth depth</strong> 和相机外参，真实世界使用 <strong>Fast-FoundationStereo</strong> 深度与标定外参。</li><li><strong>下游微调数据</strong>：<strong>RoboCasa</strong> 每任务 <strong>300 demos</strong>，真实世界每任务 <strong>60 demos</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>仿真基准</strong>：在 <strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>RoboCasa</strong> 上评测，其中 <strong>LIBERO-Plus</strong> 为零样本视觉/空间/语言扰动鲁棒性测试。</li><li><strong>真实世界基准</strong>：评测 <strong>Peg in hole</strong>、<strong>Stack blocks</strong>、<strong>Pick-and-place</strong>，覆盖 seen 与 unseen 目标高度、光照、相机视角等条件。</li><li><strong>空间理解基准</strong>：使用 <strong>SpatialRGPT-Bench</strong> 评测 metric 3D spatial reasoning 能力。</li><li><strong>主要指标</strong>：操作任务使用 <strong>success rate</strong>，空间理解任务使用 <strong>SpatialRGPT-Bench accuracy</strong>。</li><li><strong>比较对象</strong>：包括 <strong>WAM</strong>、<strong>VLA</strong>、<strong>geometry-aware WAM/VLA</strong>，真实世界比较 <strong>π0.5</strong>、<strong>FP3</strong>、<strong>Pose-VLA</strong>。</li><li><strong>仿真结果</strong>：<strong>PointmapVLA</strong> 在 <strong>LIBERO</strong> 达到 <strong>99.0%</strong>、<strong>LIBERO-Plus</strong> 达到 <strong>92.4%</strong>、<strong>RoboCasa</strong> 达到 <strong>78.2%</strong>，超越最强基线在 <strong>LIBERO-Plus</strong> 和 <strong>RoboCasa</strong> 上的表现。</li><li><strong>真实世界结果</strong>：seen/unseen 平均成功率为 <strong>77% / 48%</strong>，强于最强基线 <strong>Pose-VLA</strong> 的 <strong>52% / 27%</strong>。</li><li><strong>空间理解结果</strong>：在 <strong>SpatialRGPT-Bench</strong> 上达到 <strong>70.43%</strong>，高于 <strong>Qwen3.5-4B</strong> 的 <strong>42.44%</strong> 和 <strong>MM-Spatial-3B</strong> 的 <strong>68.70%</strong>。</li><li><strong>消融结果</strong>：<strong>robot-centric pointmap</strong> 优于 <strong>RGB</strong>、<strong>depth</strong>、<strong>camera-frame pointmap</strong>；加入 <strong>3D spatial VQA</strong> 后，RGB+pointmap 在 <strong>LIBERO-Plus</strong> 相对 RGB-only 提升 <strong>12.0 points</strong>，真实 unseen 提升 <strong>26 points</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.44265/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Gamma-Zero ($γ_0$): A Coarse-to-Fine World-Action Model for Humanoid Loco-Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.43532/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">FARVLA: A Force-Aligned Real2Sim2Real Pipeline with Residual Reinforcement Learning for Force-Aware VLA Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

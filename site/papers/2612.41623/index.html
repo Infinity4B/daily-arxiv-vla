@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>3DProgramWorld: Learning Programmatic World Models for Dense 3D Dynamics - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 3DProgramWorld，一个用于预测机器人操作下稠密 3D 点流 / 3D 点运动的程序化世界模型框架。 其核心目标是用可执行代码替代或补充大型神经网络世界模型，使模型能够显式编码物理与几何规则，并从数据中学习场景中哪些物体运动、如何运动。 论文解决的问题包括：神经世界模型知识隐式、依赖大规模数据且通常需要 GPU 推理，以及既有程序化世界模型难以扩展到稠密 3D 数据、且缺乏对未记录动作计划的预测能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.41623">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-25">2026-12-25</time></p>
+        <h1 class="article-title">3DProgramWorld: Learning Programmatic World Models for Dense 3D Dynamics</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.41623" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.41623" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 3DProgramWorld，一个用于预测机器人操作下稠密 3D 点流 / 3D 点运动的程序化世界模型框架。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">3DProgramWorld: Learning Programmatic World Models for Dense 3D Dynamics</p>
+</div></figure>
+        <p class="article-unit">Huawei Noah’s Ark Lab（Canada、Hong Kong SAR, China）</p>
+        <ul class="article-facts"><li>arXiv 2612.41623</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Huawei Noah’s Ark Lab</strong>（Canada、Hong Kong SAR, China）</li><li><strong>Queen’s University</strong>（Canada）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>3DProgramWorld</strong>，一个用于预测机器人操作下<strong>稠密 3D 点流 / 3D 点运动</strong>的<strong>程序化世界模型</strong>框架。</li><li>其核心目标是用<strong>可执行代码</strong>替代或补充大型神经网络世界模型，使模型能够显式编码物理与几何规则，并从数据中学习场景中哪些物体运动、如何运动。</li><li>论文解决的问题包括：<strong>神经世界模型</strong>知识隐式、依赖大规模数据且通常需要 <strong>GPU 推理</strong>，以及既有<strong>程序化世界模型</strong>难以扩展到稠密 3D 数据、且缺乏对未记录动作计划的预测能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出据称首个面向<strong>稠密、动作条件化 3D 点流</strong>的 <strong>LLM 生成式、可独立运行的程序化世界模型</strong> <strong>3DProgramWorld</strong>。</li><li>让 <strong>LLM 不仅生成世界模型，还生成其自身的学习算法</strong>，使程序能够学习来自数千个录制片段的数据，而无需将点云数据放入 <strong>LLM 上下文</strong>。</li><li>提出<strong>实验驱动的世界模型发现机制</strong>，通过 <strong>OmniGibson</strong> 中对真实录制片段施加物理干预，生成“what-if”实验数据，提升模型对未见动作计划的泛化能力。</li><li>在 <strong>BEHAVIOR-1K</strong> 上以远低于 <strong>PointWorld</strong> 的数据量取得更低平均运动点误差，并实现 <strong>CPU-only</strong> 独立推理。</li><li>在 <strong>RoboTwin</strong> 上以约 <strong>1,900 episodes</strong> 的数据量取得低于 <strong>UNITAS</strong> 的运动点误差，展示程序化世界模型在少数据场景下的竞争力。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>LLM Designer</strong> 将世界模型写成一个 <strong>Python + NumPy / SciPy</strong> 程序，程序包含两个核心函数：<strong>learn</strong> 和 <strong>predict</strong>。</li><li><strong>learn</strong> 负责将程序拟合到实践数据上，最终学到的状态包括<strong>决策森林、几何部件模板、案例记忆和常量</strong>，而不是神经网络权重。</li><li><strong>predict</strong> 负责根据输入点云、机器人计划动作和任务信息，预测未来每一步所有 3D 点的位置。</li><li>引入隔离的 <strong>sandbox lab</strong> 执行程序，并进行 <strong>episode-level 5-fold cross-validation</strong>，以固定评分函数 <strong>S = mean moving error + 5 × mean all-point error</strong> 评估程序。</li><li><strong>LLM 不直接查看点云数据</strong>，只接收交叉验证分数、最差片段诊断、探针输出、实验结果对比和笔记反馈，从而将数据规模与 <strong>LLM API 成本解耦</strong>。</li><li>通过 <strong>physical interventions / experiments</strong> 修改录制动作计划，例如松开夹爪、冻结机械臂、改变速度或移动物体，并在 <strong>OmniGibson</strong> 中执行，同时把实验结果锚定到原始录制状态，避免仿真误差直接进入数据。</li><li>最终选择表现最佳的程序版本并冻结，测试阶段仅运行 <strong>predict</strong>，不依赖 <strong>LLM、simulator 或 GPU</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>主要基准数据集：<strong>BEHAVIOR-1K</strong></li><li>辅助基准数据集：<strong>RoboTwin</strong></li><li>对比模型基准协议：<strong>PointWorld protocol</strong>、<strong>UNITAS protocol</strong></li><li><strong>BEHAVIOR-1K</strong> 实践数据规模约为 <strong>23 million points</strong>，每个点追踪 <strong>11 个时间步</strong></li><li><strong>RoboTwin</strong> 中 <strong>3DProgramWorld</strong> 使用约 <strong>1,900 episodes</strong> 学习，而 <strong>UNITAS</strong> 使用约 <strong>27,000 episodes</strong></li><li><strong>BEHAVIOR-1K Test</strong>：来自全新 episodes 的 <strong>221 clips</strong>，覆盖 <strong>36 tasks</strong></li><li><strong>RoboTwin Test</strong>：<strong>335 clips</strong>，覆盖 <strong>50 tasks</strong>，并保留 <strong>550 episodes</strong> 作为 UNITAS 协议测试集</li><li>模型形态：非神经网络模型，而是可读的 <strong>Python 程序</strong></li><li>模型参数量：未报告具体参数量；学习状态为<strong>决策树/决策森林、部件模板、案例记忆和常量</strong></li><li>训练与推理资源：程序在 <strong>CPU sandbox</strong> 中执行；实验使用 <strong>OmniGibson</strong>；冻结后推理仅需 <strong>CPU</strong>，无需 <strong>LLM、simulator 或 GPU</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>BEHAVIOR-1K</strong> 家庭机器人操作场景、<strong>RoboTwin</strong> 机器人操作基准</li><li>主要评估指标：</li></ul>
+<p> - <strong>moving error</strong>：移动点的平均位置误差，单位 <strong>cm</strong></p>
+<p> - <strong>all-point error</strong>：所有评估点-时间步的平均误差，单位 <strong>cm</strong></p>
+<p> - <strong>median per-clip moving error</strong></p>
+<p> - 误差小于 <strong>0.1 cm</strong> 的片段比例</p>
+<p> - 误差大于 <strong>5 cm</strong> 的片段比例</p>
+<p> - 相对于 <strong>PointWorld</strong> 的片段级胜率</p>
+<ul><li><strong>BEHAVIOR-1K 关键结果</strong>：</li></ul>
+<p> - <strong>3DProgramWorld</strong> 平均 <strong>moving error</strong> 为 <strong>1.918 cm</strong>，低于 <strong>PointWorld</strong> 的 <strong>2.128 cm</strong></p>
+<p> - <strong>all-point error</strong> 为 <strong>0.155 cm</strong>，低于 <strong>PointWorld</strong> 的 <strong>0.214 cm</strong></p>
+<p> - 中位数片段级 <strong>moving error</strong> 低至 <strong>0.009 cm</strong></p>
+<p> - <strong>66%</strong> 的测试片段运动点误差低于 <strong>0.1 cm</strong></p>
+<p> - 在 <strong>81%</strong> 的测试片段上取得低于 <strong>PointWorld</strong> 的运动点误差</p>
+<ul><li><strong>RoboTwin 关键结果</strong>：</li></ul>
+<p> - <strong>3DProgramWorld</strong> 在 <strong>UNITAS protocol</strong> 下取得比 <strong>UNITAS</strong> 更低的运动点误差</p>
+<p> - 学习数据量约为 <strong>1,900 episodes</strong>，显著少于 <strong>UNITAS</strong> 的约 <strong>27,000 episodes</strong></p>
+<ul><li>结果展示：</li></ul>
+<p> - 程序化世界模型可以在显著少数据条件下匹配甚至超越大规模神经世界模型</p>
+<p> - <strong>physical experiments</strong> 有助于模型泛化到未记录的动作计划</p>
+<p> - 最终模型可独立运行在 <strong>CPU</strong> 上，适合对算力受限的机器人端侧部署场景</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.41909/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">DexWAR: Reliable Dexterous Manipulation via World Model-Guided Action Refinement</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.43213/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ReSightDrive:Learning from Privileged Futures and Sample Disagreement in World-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

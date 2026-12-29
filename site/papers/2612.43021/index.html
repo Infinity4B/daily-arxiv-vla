@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>MidRobo: Verifiable Data Synthesis and Mid-Training for Embodied Coding Agents - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 MidRobo，一个面向具身编码代理的 embodied mid-training 框架，用可执行 Python 作为硬件无关的机器人控制接口。 研究目标是弥合通用多模态预训练与真实物理机器人闭环控制之间的分布差距，减少对 teacher distillation 和 in-domain post-training 的依赖。 论文将公开异构机器人日志编译为可验证的四支柱训练语料，并通过主训练与零重复退火得到统一 checkpoint，用于跨形态操作、下游 SFT、双模推理和在线 RL。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.43021">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-26">2026-12-26</time></p>
+        <h1 class="article-title">MidRobo: Verifiable Data Synthesis and Mid-Training for Embodied Coding Agents</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.43021" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.43021" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 MidRobo，一个面向具身编码代理的 embodied mid-training 框架，用可执行 Python 作为硬件无关的机器人控制接口。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">MidRobo: Verifiable Data Synthesis and Mid-Training for Embodied Coding Agents</p>
+</div></figure>
+        <p class="article-unit">SenseTime Research</p>
+        <ul class="article-facts"><li>arXiv 2612.43021</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>SenseTime Research</strong></li><li><strong>Tsinghua University</strong></li><li><strong>National University of Defense Technology</strong></li><li><strong>Sichuan Normal University</strong></li><li><strong>The Chinese University of Hong Kong</strong></li><li><strong>Beihang University</strong></li><li><strong>Shanghai Jiao Tong University</strong></li><li><strong>Independent Researcher</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>MidRobo</strong>，一个面向具身编码代理的 <strong>embodied mid-training</strong> 框架，用可执行 <strong>Python</strong> 作为硬件无关的机器人控制接口。</li><li>研究目标是弥合通用多模态预训练与真实物理机器人闭环控制之间的分布差距，减少对 teacher distillation 和 in-domain post-training 的依赖。</li><li>论文将公开异构机器人日志编译为可验证的四支柱训练语料，并通过主训练与零重复退火得到统一 checkpoint，用于跨形态操作、下游 SFT、双模推理和在线 RL。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>boilerplate-free loop-compacted executable Python</strong> 接口，将平滑自由空间运动折叠为循环块，并将接触与恢复阶段保留为逐步闭环执行。</li><li>引入可切换的 <strong>dual-mode reasoning</strong> 协议，通过 <strong>[Thinking: on/off]</strong> 和 state-aware thinking dropout 让同一模型支持显式规划与零思考反应执行。</li><li>构建五阶段公开数据引擎，将约 <strong>80B tokens</strong>、覆盖 <strong>50 robot embodiments</strong> 的开源池编译为 <strong>4.45B</strong> 四支柱语料和 <strong>0.37B</strong> 零重复退火集。</li><li>设计 <strong>dual-gate physical/VLM verification</strong>、规范坐标编译、形态再平衡与长度分层打包机制，提升数据物理可验证性和跨具身平衡性。</li><li>基于 <strong>Qwen3.8-27B</strong> 给出长上下文联合训练与 <strong>cosine annealing</strong> 配方，并验证零微调跨形态操作、下游 SFT、选择性推理和纯 RGB 在线 RL 的增益。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用持久 <strong>Python execution sandbox</strong> 作为统一控制接口，模型输出标准 Python 语句，执行器返回 JSON receipts 与更新后的相机视图。</li><li>创新点是将连续自由空间轨迹编译为 <strong>for-loop CaP Blocks</strong>，减少视觉往返和 token 开销，同时保留接触、抓放和恢复阶段的逐步反馈。</li><li>引入 <strong>[Thinking: on/off]</strong> 双模推理，初始规划、错误恢复和反思轮次保留 <strong>think</strong> 链，常规轮次部分丢弃以支持直接输出。</li><li>支持 <strong>RGB-D coordinate mode</strong> 和 <strong>depth-free pure-RGB visual-anchoring mode</strong>，后者通过像素锚定、多视角三角化和接触下降原语完成 3D 定位。</li><li>使用 <strong>[EmbodimentSpec]</strong> 头部声明机器人形态、臂数、自由度、工作空间和相机视角，将不同机器人映射到规范坐标约定。</li><li>数据管线包括去污染、规范运动学与因果编译、物理规则加 VLM 盲审、跨形态再平衡、长度分层 interleaved packing 和零重复退火语料精炼。</li><li>训练采用 <strong>128k</strong> 上下文无 padding 打包、跨文档注意力隔离、仅对 assistant 的 <strong>think</strong> 与代码输出计 loss，并冻结视觉编码器、联合更新 projector、语言主干和 <strong>MTP-1</strong> 辅助头。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练数据来自公开开源机器人日志、空间视觉 QA 和代码库，原始池约 <strong>80B tokens</strong>、<strong>&gt;6.4 TiB</strong>、<strong>19.1M records</strong>。</li><li>四支柱语料包括 <strong>Embodied Execution E</strong>、<strong>Reflection R</strong>、<strong>Spatial and Visual Understanding U</strong> 和 <strong>General Code C</strong>，主训练语料共 <strong>4.45B tokens</strong>。</li><li>退火语料为 <strong>0.37B tokens</strong>，包含 <strong>299,141</strong> 个唯一样本，并采用严格零重复采样和三条保真循环压缩轨道。</li><li>评估使用 <strong>LIBERO-2000</strong>、<strong>LIBERO-120</strong>、<strong>RoboTwin-250</strong>、<strong>RoboDojo-87</strong>、<strong>RoboDojo-328</strong>、<strong>RT-107</strong>、<strong>BigCodeBench-200</strong> 以及 <strong>19 public multimodal benchmarks</strong>。</li><li>模型规模基于 <strong>Qwen3.8-27B</strong>，约 <strong>27B</strong> 参数，MidRobo 输出为统一具身编码 backbone。</li><li>主训练为 <strong>4.45B tokens / 1,895 steps</strong>，退火阶段为 <strong>0.37B tokens / 150 steps</strong>，上下文长度为 <strong>131,072 tokens</strong>，每步约 <strong>2.36M tokens</strong>。</li><li>训练资源未明确披露 <strong>GPU/TPU</strong> 数量，但披露使用 <strong>bf16</strong> 混合精度、<strong>AdamW</strong>、冻结 ViT、每步 <strong>18 packed 131,072-token sequences</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境包括 RGB-D coordinate mode 零微调操作、RGB-D downstream SFT、双模闭环推理、pure-RGB online RL 和 <strong>11 unseen perturbation axes</strong> OOD 泛化测试。</li><li>主要指标包括 closed-loop success rate、action validity、turns、tokens、<strong>BigCodeBench-200</strong> 准确率、LM loss、MTP loss 和多模态基准分数。</li><li>在 <strong>LIBERO-2000</strong> 零微调 RGB-D 测试中，<strong>Qwen3.8-27B</strong> 成功率为 <strong>4.00%</strong>，<strong>MidRobo</strong> 达到 <strong>67.35%</strong>，绝对提升 <strong>63.35 pp</strong>。</li><li>在 <strong>Held-out Val-400</strong> 上，<strong>MidRobo</strong> 成功率为 <strong>67.25%</strong>，相较 <strong>4.25%</strong> 基线提升 <strong>63.00 pp</strong>。</li><li>设计探针显示 <strong>Loop-Compacted Python + Code Replay</strong> 在 <strong>RT-107</strong> 上达到 <strong>38.3%</strong> 成功率、<strong>5.05 turns</strong>，并将 <strong>BigCodeBench-200</strong> 从 <strong>2.5%</strong> 恢复到 <strong>36.5%</strong>。</li><li>下游 SFT 中，<strong>MidRobo</strong> 加速损失收敛，并在高多样性双臂与可动物体任务上取得更大增益，例如在 <strong>RoboTwin-250</strong> 上将零分任务减半。</li><li>在线 RL 中，<strong>MidRobo</strong> 避免未 mid-trained 基线在多任务或 OOD 条件下退化为 open-loop shortcut，并能跨 <strong>11 unseen perturbation axes</strong> 泛化。</li><li>空间与多模态评估表明，<strong>Spatial and Visual Understanding U</strong> 支柱强化多视角空间 grounding 和 affordance 理解，同时保留通用多模态能力。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.43096/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Giving LLM Agents a Body: Zero-Shot Whole-Body Operation of Humanoid Robots</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.42946/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CRANE: Training-Free Robot Manipulation with a VLM Agent, One Wrist Camera, and One Demonstration per Object</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

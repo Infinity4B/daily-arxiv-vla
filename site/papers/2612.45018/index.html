@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Learning Which Experiences to Reuse in World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 WARM（World-Action-Retrospection Model），一种结合视觉预测与动作生成的 world-action model（WAM），用于机器人长时程操作中的经验复用。 论文要解决的问题是：机器人面对相同视觉场景但任务阶段不同时，仅按视觉相似度检索演示会给出相同候选动作，甚至漏掉真正需要的动作。 研究目标是在不依赖显式任务 ID 的情况下，利用当前 episode 历史预测“接下来需要发生什么变化”，据此检索、评估并选择或忽略历史动作。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.45018">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">Learning Which Experiences to Reuse in World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.45018" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.45018" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 WARM（World-Action-Retrospection Model），一种结合视觉预测与动作生成的 world-action model（WAM），用于机器人长时程操作中的经验复用。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.45018.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.45018.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.45018.webp" alt="Learning Which Experiences to Reuse in World Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Sun Yat-sen University</p>
+        <ul class="article-facts"><li>arXiv 2612.45018</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Sun Yat-sen University</strong></li><li><strong>Shenzhen Loop Area Institute</strong></li><li><strong>Yuling Technology</strong></li><li><strong>Tsinghua University</strong></li><li><strong>ETH Zurich</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>WARM</strong>（World-Action-Retrospection Model），一种结合视觉预测与动作生成的 <strong>world-action model（WAM）</strong>，用于机器人长时程操作中的经验复用。</li><li>论文要解决的问题是：机器人面对相同视觉场景但任务阶段不同时，仅按视觉相似度检索演示会给出相同候选动作，甚至漏掉真正需要的动作。</li><li>研究目标是在不依赖显式任务 ID 的情况下，利用当前 episode 历史预测“接下来需要发生什么变化”，据此检索、评估并选择或忽略历史动作。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>effect-guided action recall</strong>：先利用当前历史预测所需变化，再按演示记录的视觉效果跨任务检索候选动作，使视觉相似之外的动作也能进入候选集。</li><li>提出 <strong>gated action generation</strong>：共享门控同时控制检索动作对 flow 初始样本和上下文条件的影响，使模型在候选动作不合适时能够“撤回”提议，同时保留 episode 历史。</li><li>从离线演示中分离出 <strong>preference</strong> 与 <strong>reliance</strong> 两类训练信号：前者学习候选集内排序，后者学习在整体候选不佳时降低对检索动作的依赖。</li><li>在 <strong>LIBERO</strong> 和 <strong>RMBench</strong> 上验证了跨任务共享演示库的有效性，取得 <strong>99.3%</strong> 和 <strong>86.6%</strong> 平均成功率，并在多历史观测任务上显著超过 <strong>MemoryWAM</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>WARM</strong> 使用 <strong>Fast-WAM</strong> 视频骨干编码当前观测，并用注意力模块读取视觉特征、机器人状态、指令和 episode 历史，预测未来动作窗口内的所需变化向量 <strong>r_t</strong>。</li><li>检索阶段保留当前视觉最相似的 <strong>p=24</strong> 个演示，再按视觉相似度加记录效果相似度补充至 <strong>K=32</strong> 个候选；效果描述符基于 <strong>DINOv2</strong> 特征在动作前后的变化构建。</li><li>候选动作先通过关节状态差对齐到当前场景，再结合当前场景预测其可能产生的效果；选择得分同时考虑上下文适配、预测效果与所需变化的方向/幅度匹配，以及演示内部顺序偏置。</li><li>动作生成采用 <strong>Action DiT</strong> 和 flow matching；门控 <strong>g_t</strong> 同时缩放 flow source 与事件上下文贡献，当 <strong>g_t=0</strong> 时仅保留基础上下文和噪声，从而可以完全忽略检索动作。</li><li>训练使用总损失 <strong>L = L_flow + 0.05 L_reuse</strong>，其中 <strong>L_flow</strong> 训练动作/视频生成，<strong>L_reuse</strong> 训练所需变化预测、效果预测、候选排序、依赖门控和动作修正。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong>（40 个任务）和 <strong>RMBench</strong>（9 个任务）作为主要仿真基准；附录还包含 <strong>B2B</strong>、<strong>D2B</strong>、<strong>R2P</strong>、<strong>SOR</strong> 等真实/物理操作任务。</li><li>每个控制接口训练一个策略，并在同一基准内跨任务共享固定演示库；<strong>RMBench</strong> 每任务使用 50 条演示，评估时 <strong>LIBERO</strong> 每任务 50 次 rollout、<strong>RMBench</strong> 每任务 100 次 rollout。</li><li>核心组件包括 <strong>Fast-WAM</strong> 视频骨干、<strong>Action DiT</strong>、<strong>DINOv2</strong> 特征和 flow matching；所提供 HTML 片段未明确报告模型参数量、训练 GPU/TPU 规模和训练时长。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>主要评估指标为任务平均成功率，并辅以检索覆盖率、效果预测质量、依赖门控和推理/重规划成本等分析。</li><li><strong>LIBERO</strong> 上 <strong>WARM</strong> 平均成功率 <strong>99.3%</strong>，其中 Spatial <strong>99.2%</strong>、Object <strong>100.0%</strong>、Goal <strong>99.2%</strong>、Long <strong>98.8%</strong>，Long 子集比 <strong>WLA-0</strong> 高 1.2 个百分点。</li><li><strong>RMBench</strong> 上 <strong>WARM</strong> 总平均成功率 <strong>86.6%</strong>，比 <strong>MemoryWAM</strong> 高 3.6 个百分点；在需要多次历史观测的 <strong>M(n)</strong> 任务上为 <strong>87.3%</strong>，比 <strong>MemoryWAM</strong> 的 <strong>81.5%</strong> 高 5.8 个百分点。</li><li>在 <strong>Battery Try</strong> 任务上，<strong>WARM</strong> 成功率从 <strong>MemoryWAM</strong> 的 <strong>41%</strong> 提升到 <strong>65%</strong>，说明其能够在失败后利用历史判断是否继续复用相似动作。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.45040/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">AlphaBrain 2.0: A Brain-Inspired Embodied Foundation Model with Ultra-Long Memory and Safe Control</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.45006/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Learning to Drive from the Future, Planning Trajectories in One Forward Pass</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

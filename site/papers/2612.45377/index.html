@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PodeRUA: Pointing and Coding Turn Small VLMs into Robot-Use Agents - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 PodeRUA，一个在 agent 设计、训练数据生成与推理全环节以代码为核心机制的 robot-use agent（RUA），其 2B 视觉语言模型 PodeRUA-2B 无需外部检测器或前沿模型即可运行。 论文解决了三类现有范式的痛点：端到端 VLA/WAM 策略将 3D 几何与运动学纠缠在权重中、在空间扰动下退化；前沿模型 agent 依赖昂贵 API 调用与外部检测器/网格；紧凑 VLM agent 则依赖 SAM 3 检测器、辅助 VLA 或粗粒度离散化步骤 token。 论文围绕三个核心问题展开：(Q1) 小模型如何在不使用检测器的情况下像前沿模型一样操控机器人；(Q2) 训练数据如何在不依赖前沿模型 rollout 的情况下扩展；(Q3) 代码如何让 robot-use agent 达到 VLA 级推理效率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.45377">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">PodeRUA: Pointing and Coding Turn Small VLMs into Robot-Use Agents</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.45377" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.45377" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 PodeRUA，一个在 agent 设计、训练数据生成与推理全环节以代码为核心机制的 robot-use agent（RUA），其 2B 视觉语言模型 PodeRUA-2B 无需外部检测器或前沿模型即可运行。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.45377.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.45377.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.45377.webp" alt="PodeRUA: Pointing and Coding Turn Small VLMs into Robot-Use Agents 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Michigan State University</p>
+        <ul class="article-facts"><li>arXiv 2612.45377</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Michigan State University</strong></li><li><strong>Cisco</strong></li><li><strong>IBM Research</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>PodeRUA</strong>，一个在 agent 设计、训练数据生成与推理全环节以代码为核心机制的 robot-use agent（RUA），其 2B 视觉语言模型 <strong>PodeRUA-2B</strong> 无需外部检测器或前沿模型即可运行。</li><li>论文解决了三类现有范式的痛点：端到端 VLA/WAM 策略将 3D 几何与运动学纠缠在权重中、在空间扰动下退化；前沿模型 agent 依赖昂贵 API 调用与外部检测器/网格；紧凑 VLM agent 则依赖 SAM 3 检测器、辅助 VLA 或粗粒度离散化步骤 token。</li><li>论文围绕三个核心问题展开：(Q1) 小模型如何在不使用检测器的情况下像前沿模型一样操控机器人；(Q2) 训练数据如何在不依赖前沿模型 rollout 的情况下扩展；(Q3) 代码如何让 robot-use agent 达到 VLA 级推理效率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>Agent 层面</strong>：将代码作为动作表示，构建一个无 SAM 3 检测器、无辅助 VLA 策略、无 3D 物体网格、测试时无前沿模型的 robot-use agent，由一个含 9 个原语的轻量 harness 承担 3D 几何与运动学计算。</li><li><strong>数据层面</strong>：让代码自动生成训练数据，per-cluster 的 <strong>code engines</strong> 将离线模拟器 rollout 转为多轮 SFT 数据，无需前沿模型调用即可扩容。</li><li><strong>推理层面</strong>：通过更小词表、8-bit 量化与基于代码模板的投机解码，将每轮延迟从 <strong>1.17 s</strong> 降至 <strong>0.22 s</strong>（约 <strong>5.4×</strong>），单张 RTX A6000 上成功回合仅需 <strong>0.6 s</strong> 模型时间，低于 π0.5、OpenVLA-OFT、Fast-WAM 的 2.1–4.1 s。</li><li><strong>实验层面</strong>：在 82 个任务上验证，<strong>LIBERO 90.2%</strong>、<strong>LIBERO-PRO 58.7%</strong>、<strong>RoboDojo 30.1%</strong>，真实 Franka 机械臂三任务 <strong>84.4%</strong> 成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>检测器无关 harness</strong>：包含三个模块共 9 个原语（约 230 行 Python），全部使用确定性数学运算，且 82 个任务共用同一套原语。</li></ul>
+<p> - <strong>State manager</strong>：<code>robo.tcp_state</code>、<code>robo.gripper_state</code>，输出状态反馈 $s_t=(\mathbf{p}_{\text{tcp}}, w_{\text{grip}}, b_{\text{hold}}, b_{\text{done}})$，并跨轮保存代码历史与已定义变量作为 agent 记忆。</p>
+<p> - <strong>3D vision solver</strong>：<code>robo.observe</code>、<code>robo.depth_at</code>（用 9×9 窗口与 20–80 分位深度差检测边界，避免射线滑落到背景桌面）、<code>robo.deproject</code>（通过相机内参 $\mathbf{K}^{-1}$ 与正运动学外参 $\mathbf{T}_{\text{world}\leftarrow\text{cam}}$ 反投影为 3D 表面点）。</p>
+<p> - <strong>Motion controller</strong>：<code>robo.move_ee</code>（IK 求解）、<code>robo.move_delta</code>、<code>robo.set_gripper</code>、<code>robo.reset_arm</code> / <code>robo.done</code>。</p>
+<ul><li><strong>VLM 作为代码策略</strong>：PodeRUA-2B 每轮输出一个 Python cell，以 harness 原语参数形式给出 2D 点 $(u,v)$ 与 3D 偏移 $\bm{\delta}$，由 harness 解析执行；支持全局/腕部相机切换、由两点计算物体偏航（object yaw）、状态验证与失败恢复。</li><li><strong>代码引擎数据合成</strong>：按任务聚类为每个 cluster 构造 code engine，从离线模拟器 rollout 生成多轮格式化的训练轨迹；通过 <strong>3D-to-2D contact grounding</strong> 将物体表面点 $\mathbf{p}_s^\star$ 与接触点 $\mathbf{p}_c^\star$ 的几何关系转换为监督信号 $\bm{\delta}^\star=\mathbf{p}_c^\star-\hat{\mathbf{p}}_s$；通过 <strong>failure-recovery synthesis</strong> 注入抓取失败扰动（被扰动轮次 mask 出损失），并由后续抬臂、重新定位、重抓的轮次教授恢复能力。</li><li><strong>推理加速</strong>：小词表、8-bit 权重降低单次前向成本，结合代码模板投机解码一次性验证多个 draft token。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用数据集/基准：<strong>LIBERO</strong>、<strong>LIBERO-PRO</strong>、双臂 <strong>RoboDojo</strong>，以及真实 <strong>Franka</strong> 机械臂平台。</li><li>模型规模：<strong>PodeRUA-2B</strong>（2B 参数 VLM 主干）。</li><li>推理/训练资源：单张 <strong>RTX A6000</strong> GPU。</li><li>训练范式：基于 code engine 合成的多轮监督微调（SFT）数据。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：仿真基准 <strong>LIBERO</strong>、扰动的 <strong>LIBERO-PRO</strong>、双臂微米级任务 <strong>RoboDojo</strong>，以及真实 <strong>Franka</strong> 机械臂上的三个任务。</li><li>主要评估指标：任务 <strong>成功率（%）</strong>、每轮延迟与每个成功回合的模型推理时间。</li><li>关键实验结果：</li></ul>
+<p> - <strong>LIBERO</strong>：<strong>90.2%</strong> 成功率。</p>
+<p> - <strong>LIBERO-PRO</strong>：<strong>58.7%</strong>，对比的端到端策略最高仅 <strong>50.0%</strong>。</p>
+<p> - <strong>RoboDojo</strong>：<strong>30.1%</strong>，显著优于 π0.5 的 <strong>6.9%</strong>。</p>
+<p> - <strong>真实 Franka</strong>：三任务 <strong>84.4%</strong> 成功率。</p>
+<p> - <strong>推理效率</strong>：每轮延迟 <strong>1.17 s → 0.22 s</strong>（5.4×），LIBERO-PRO 成功率保持在 <strong>58.3%–58.6%</strong> 之间几乎无损；成功回合模型时间 <strong>0.6 s</strong>，优于 π0.5 的 <strong>4.1 s</strong>。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.45130/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">S$^2$Ctrl: Speculative Steering for Non-Blocking VLA Control</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

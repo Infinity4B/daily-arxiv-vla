@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ACA: Adaptive Action Chunking for Efficient Vision-Language-Action Asynchronous Inference - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ACA，一个面向冻结 Vision-Language-Action（VLA） 策略的 training-free 执行框架 ACA 解决实时机器人控制中两个顺序依赖问题：如何选择当前动作块的执行长度，以及何时发起下一次异步推理 论文目标是保持预训练策略和动作解码器不变，同时减少执行等待、过期观察和交接延迟，提高端到端执行效率并保持或提升任务成功率" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.44403">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">ACA: Adaptive Action Chunking for Efficient Vision-Language-Action Asynchronous Inference</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.44403" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.44403" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ACA，一个面向冻结 Vision-Language-Action（VLA） 策略的 training-free 执行框架</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.44403.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.44403.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.44403.webp" alt="ACA: Adaptive Action Chunking for Efficient Vision-Language-Action Asynchronous Inference 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者来自 Unix AI、Xi’an Jiaotong University、University…</p>
+        <ul class="article-facts"><li>arXiv 2612.44403</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者来自 <strong>Unix AI</strong>、<strong>Xi’an Jiaotong University</strong>、<strong>University of Sydney</strong>、<strong>Shanghai Jiao Tong University</strong>、<strong>Harbin Institute of Technology</strong>、<strong>University of Oxford</strong> 和 <strong>Zhejiang University</strong></li><li>项目主页为 <strong>https://ai-lionel.github.io/ACA/</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ACA</strong>，一个面向冻结 <strong>Vision-Language-Action（VLA）</strong> 策略的 <strong>training-free</strong> 执行框架</li><li><strong>ACA</strong> 解决实时机器人控制中两个顺序依赖问题：如何选择当前动作块的执行长度，以及何时发起下一次异步推理</li><li>论文目标是保持预训练策略和动作解码器不变，同时减少执行等待、过期观察和交接延迟，提高端到端执行效率并保持或提升任务成功率</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>risk-aware adaptive action chunking</strong>：从单次 <strong>Flow Matching</strong> 去噪轨迹中提取动作级尾部活跃度，并在累计风险预算内选择最长可执行前缀</li><li>提出 <strong>delay-aware asynchronous inference scheduling</strong>：基于最近推理延迟和动作时长样本，最小化非对称经验时间成本，平衡迟到等待与过早结果缓冲</li><li>设计异步交接机制：在新预测到达时移除已过期动作，对剩余后缀重新对齐并重新检查风险，保持策略与解码器不变</li><li>在 <strong>LIBERO</strong>、<strong>LIBERO-Pro</strong>、<strong>RoboCasa365</strong> 和真实机器人任务上完成广泛评测，证明 <strong>ACA</strong> 可在保持成功率的同时获得显著端到端加速</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>ACA</strong> 不修改冻结 <strong>VLA</strong> 策略、去噪过程或动作解码器，仅在执行时动态选择执行长度 <strong>K_n</strong> 和下一次推理偏移 <strong>b_n</strong></li><li>风险感知动作块利用 <strong>Flow Matching</strong> 中间状态计算每个动作位置的归一化相邻状态更新，并平均最后 <strong>M_tail</strong> 次更新得到动作级尾部活跃度</li><li>系统只对未过期动作后缀评估累计风险，在固定预算 <strong>B</strong> 和合法长度集合中选择满足风险预算的最长执行前缀</li><li>延迟感知调度维护最近推理延迟窗口和平均动作时长，估计每个候选偏移对应的可用推理窗口</li><li>调度目标同时惩罚推理结果迟到造成的边界等待和过早完成造成的结果缓冲，并枚举候选偏移选择经验成本最低的推理起点</li><li>执行采用非抢占式策略：早到结果缓冲至计划交接边界，晚到结果在边界等待，当前动作块不会被意外延长</li><li>方法还包含 <strong>suffix alignment</strong> 和 <strong>risk rechecking</strong>，用于处理异步推理导致的前缀过期、新预测对齐和后续风险重新评估</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准使用 <strong>LIBERO</strong>，包括 <strong>Spatial</strong>、<strong>Object</strong>、<strong>Goal</strong>、<strong>Long</strong>，详细运行时评测共 <strong>6,000 episodes</strong></li><li>仿真基准还使用 <strong>LIBERO-Pro</strong> 和 <strong>RoboCasa365</strong>，其中 <strong>RoboCasa365</strong> 包含 <strong>90 Atomic Seen</strong>、<strong>80 Composite Seen</strong>、<strong>80 Composite Unseen</strong>，共 <strong>250 episodes</strong></li><li>真实世界实验使用 <strong>ARX X5</strong> 机械臂，任务包括 <strong>Fruit-to-Pot</strong>、<strong>Cube-to-Cup</strong> 和 <strong>Stack Cups</strong></li><li>真实世界感知输入来自两个 <strong>RGB</strong> 相机，分别提供第三人称场景观察和腕部局部观察</li><li>主要策略模型为冻结的 <strong>π0.5</strong>，并在 <strong>LIBERO</strong> 上额外评测 <strong>GR00T N1.7</strong>；论文未报告模型参数量</li><li><strong>π0.5</strong> 运行时配置为预测步长 <strong>H=10</strong>、动作维度 <strong>d_a=7</strong>、<strong>Flow Matching</strong> 更新步数 <strong>M=10</strong></li><li><strong>π0.5</strong> 输入包括两个 <strong>256×256</strong> 相机图像、机器人状态和语言指令</li><li><strong>ACA</strong> 超参数包括候选长度 <strong>K={1,...,10}</strong>、<strong>M_tail=3</strong>、延迟/时长窗口 <strong>N_w=64</strong>、成本权重 <strong>λ_late=4, λ_early=1</strong>、风险预算 <strong>B=2.166</strong></li><li>延迟窗口初始化为 <strong>20</strong> 个预采集样本，用于在线调度前的稳定估计</li><li>方法本身为 <strong>training-free</strong>，不需要重新训练策略；仿真运行时使用 <strong>OSMesa</strong> 渲染、非节拍 CPU 仿真和 PyTorch eager GPU 推理</li><li>仿真评测中每个套件在单一指定 GPU 上串行运行；论文未报告具体 GPU 型号或集群规模</li><li>真实世界任务基于预训练 <strong>π0.5</strong>，每个任务使用 <strong>100 条演示</strong> 独立微调后评测</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境包括 <strong>LIBERO</strong>、<strong>LIBERO-Pro</strong>、<strong>RoboCasa365</strong> 仿真基准和 <strong>ARX X5</strong> 真实操作任务</li><li>主要评估指标包括任务成功率、平均端到端任务执行时间、端到端加速比和边界等待时间</li><li>在 <strong>LIBERO</strong> 上，<strong>π0.5+ACA</strong> 达到 <strong>96.77%</strong> 成功率、<strong>24.30 s/episode</strong> 平均时间和 <strong>1.54×</strong> 端到端加速</li><li>在 <strong>LIBERO</strong> 上，<strong>ACA</strong> 在 <strong>Object</strong>、<strong>Goal</strong>、<strong>Long</strong> 子集上取得最短平均时间，并在 <strong>Goal</strong> 上取得最高成功率 <strong>97.93%</strong></li><li>在 <strong>LIBERO</strong> 上，<strong>GR00T N1.7+ACA</strong> 达到 <strong>93.27%</strong> 成功率和 <strong>35.06 s/episode</strong> 平均时间，相对 <strong>Native-8</strong> 获得 <strong>1.36×</strong> 加速</li><li>在 <strong>LIBERO-Pro</strong> 上，<strong>π0.5+ACA</strong> 将平均时间从 <strong>53.77 s</strong> 降至 <strong>34.34 s</strong>，获得 <strong>1.57×</strong> 加速，成功率为 <strong>58.94%</strong></li><li>在 <strong>RoboCasa365</strong> 上，<strong>π0.5+ACA</strong> 将平均时间从 <strong>130.26 s</strong> 降至 <strong>99.96 s</strong>，获得 <strong>1.30×</strong> 加速，整体成功率为 <strong>27.20%</strong></li><li>在 <strong>RoboCasa365</strong> 上，<strong>ACA</strong> 在 <strong>Atomic Seen</strong> 上取得最高成功率 <strong>62.22%</strong>，并在 <strong>Composite Unseen</strong> 上取得最短平均时间</li><li>消融实验中，完整 <strong>ACA</strong> 达到 <strong>96.77%</strong> 成功率和 <strong>24.30 s/episode</strong>，高于 <strong>w/o delay-aware scheduling</strong> 的 <strong>95.87%</strong> 和 <strong>w/o adaptive chunking</strong> 的 <strong>94.79%</strong></li><li>相比 <strong>Naive Async</strong>，完整 <strong>ACA</strong> 成功率提升 <strong>2.35</strong> 个百分点，仅增加 <strong>0.51 s</strong> 平均执行时间，同时保持 <strong>1.54×</strong> 同步基线加速</li><li><strong>ACA</strong> 的全局平均边界等待为 <strong>0.268 s/episode</strong>，仅占任务总时间的 <strong>1.10%</strong></li><li>相比 <strong>Fixed-5</strong> 的 <strong>13.366 s</strong> 和 <strong>RTC</strong> 的 <strong>4.593 s</strong>，<strong>ACA</strong> 显著降低交接等待时间</li><li>在真实世界任务中，<strong>π0.5+ACA</strong> 平均成功率从 <strong>65.33%</strong> 提升至 <strong>71.33%</strong>，提升 <strong>6</strong> 个百分点</li><li>在真实世界任务中，<strong>π0.5+ACA</strong> 平均端到端时间从 <strong>31.89 s</strong> 降至 <strong>19.24 s</strong>，平均加速为 <strong>1.66×</strong></li><li>单任务真实结果中，<strong>Fruit-to-Pot</strong> 加速 <strong>1.52×</strong>，<strong>Cube-to-Cup</strong> 加速 <strong>1.76×</strong>，<strong>Stack Cups</strong> 加速 <strong>1.65×</strong></li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.44425/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Hi-AM: Efficient World-Action Modeling for Humanoid Loco-Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.44398/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Mochi 2: Scaling Next-Frame Prediction for Generalist Robot Intelligence</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

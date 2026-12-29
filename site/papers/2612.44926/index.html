@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kinvas: Grounding World Action Models with Kinematic Canvases - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究 World Action Models，即同时预测未来视频观测与机器人动作的模型，目标是提升动作与视觉结果之间的一致性 论文要解决的问题是现有 WAM 主要依赖 RGB 外观隐式学习动作到视觉变化的映射，缺少显式 camera geometry 与 3D robot kinematics，导致 action-visual alignment gap 论文提出 Kinvas-WAM，通过标准相机标定和机器人 URDF 生成像素对齐的 kinematic canvas，并与未来视频、动作联合预测，实现轻量级 3D grounding" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.44926">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">Kinvas: Grounding World Action Models with Kinematic Canvases</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.44926" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.44926" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究 World Action Models，即同时预测未来视频观测与机器人动作的模型，目标是提升动作与视觉结果之间的一致性</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.44926.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.44926.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.44926.webp" alt="Kinvas: Grounding World Action Models with Kinematic Canvases 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Meta Reality Labs Research 是论文主要研究机构，部分作者标注工作完成于 Me…</p>
+        <ul class="article-facts"><li>arXiv 2612.44926</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Meta Reality Labs Research</strong> 是论文主要研究机构，部分作者标注工作完成于 Meta</li><li><strong>Technical University of Munich</strong> 作为联合机构参与论文工作</li><li><strong>Munich Center for Machine Learning</strong> 作为相关作者所属机构参与论文工作</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究 <strong>World Action Models</strong>，即同时预测未来视频观测与机器人动作的模型，目标是提升动作与视觉结果之间的一致性</li><li>论文要解决的问题是现有 WAM 主要依赖 RGB 外观隐式学习动作到视觉变化的映射，缺少显式 <strong>camera geometry</strong> 与 <strong>3D robot kinematics</strong>，导致 <strong>action-visual alignment gap</strong></li><li>论文提出 <strong>Kinvas-WAM</strong>，通过标准相机标定和机器人 <strong>URDF</strong> 生成像素对齐的 <strong>kinematic canvas</strong>，并与未来视频、动作联合预测，实现轻量级 3D grounding</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Kinematic Canvas</strong>，将相机射线、相机位姿和机器人正向运动学投影到图像空间，作为 WAM 的像素级辅助监督信号</li><li>提出 <strong>agent-centric foveation</strong>，根据末端执行器位置动态裁剪静态相机视野，将分辨率集中到操作区域且无需外部视觉追踪</li><li>设计可插入现有 WAM 的训练流程，将 <strong>kinematic canvas</strong> 同时作为条件和未来预测目标，仅新增 modality embedding 而不修改主干架构</li><li>在 <strong>RoboLab-120</strong>、<strong>REALM</strong>、<strong>RoboTwin 2.0</strong>、随机相机位姿和真实 <strong>Franka</strong> 机器人上验证其在成功率、泛化性和视角鲁棒性上的提升</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Camera canvas</strong> 使用相机内外参将每个像素映射为机器人基座系下的 3D 射线点，并采用 3 通道 <strong>Raxel</strong> 编码以兼容视频 VAE</li><li><strong>Proprioception canvas</strong> 通过 <strong>forward kinematics</strong> 驱动 <strong>URDF mesh</strong>，并从各相机光栅化机器人表面，将机器人表面 3D 点渲染为像素对齐编码</li><li>相机 canvas 与 proprioception canvas 合并为单一 <strong>kinematic canvas</strong>，前景像素编码机器人表面，背景像素用带符号距离保留射线几何</li><li><strong>Agent-centric foveation</strong> 将末端执行器投影到静态视图并裁剪缩放，提高操作区域有效分辨率，腕部相机保持原始视野</li><li>训练采用 flow-matching 联合预测未来观测、kinematic canvas 和动作，并使用共享 token dropout 保持视频与 canvas 对齐；推理时从当前标定和 proprioception 渲染 canvas，同时生成未来 canvas、视频与动作</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练数据主要使用 <strong>DROID</strong> 中 34,198 个成功恢复相机外参的 episode，约占数据集 50%，为单臂 <strong>Franka</strong> 真实遥操作数据</li><li><strong>RoboTwin 2.0</strong> 实验额外使用每任务 50 条 clean 演示，测试双臂 <strong>ALOHA-AgileX</strong> 形态在 clean 与 randomized 场景中的泛化</li><li>模型基于 <strong>Cosmos3-Nano</strong> 后训练，论文未明确给出具体参数量、GPU/TPU 数量或集群资源</li><li>资源对比信息显示官方 <strong>Cosmos3-Nano policy</strong> 使用完整 <strong>DROID</strong> 和约 8 倍计算量，而 <strong>Kinvas-WAM</strong> 仅使用约一半 <strong>DROID</strong> episode</li><li>真实世界实验使用 <strong>Franka Research 3</strong>、<strong>Robotiq</strong> 夹爪、<strong>ZED Mini</strong> 腕部相机和两台 <strong>ZED 2i</strong> 外部相机，控制频率为 15 Hz</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境包括 <strong>RoboLab-120</strong>、<strong>REALM</strong>、<strong>RoboTwin 2.0</strong>、随机外部相机位姿测试和真实 <strong>Franka</strong> 零样本部署</li><li>主要指标为 <strong>success rate</strong>、<strong>score</strong>、<strong>progression</strong>、步数、抓取失败率和路径长度，消融实验使用 success rate 与 score</li><li>在 <strong>RoboLab-120</strong> 上，<strong>Kinvas-WAM</strong> 达到 44.5% success rate 和 59.0 score，较同数据 <strong>RGB-only</strong> 的 27.7% 和 44.8 提升 16.8 个 success 点</li><li>在 <strong>REALM</strong> 上，<strong>Kinvas-WAM</strong> 达到 68.0% success rate 和 87.3 progression，优于 <strong>RGB-only</strong> 的 56.0% 与 79.7</li><li>在 <strong>RoboTwin 2.0</strong> 上，<strong>Kinvas-WAM</strong> 在 clean 和 randomized 场景分别为 90.2% 与 68.2%，高于 <strong>RGB-only</strong> 的 83.5% 与 59.0%</li><li>随机相机位姿实验中，<strong>Kinvas-WAM</strong> 保持 88.8% success rate，而 <strong>RGB-only</strong> 降至 65.0%，说明其对视角变化更鲁棒</li><li>真实 <strong>Franka</strong> 零样本实验中，<strong>Kinvas-WAM</strong> 在 5 个任务平均成功率 82%，高于 <strong>RGB-only</strong> 的 39%、<strong>π0.5</strong> 的 40% 和 <strong>DreamZero</strong> 的 34%</li><li>消融显示 camera canvas、proprioception canvas 和 foveation 分别贡献约 +4.3、+5.3 和 +4.1 success 点，且同时条件与预测 canvas 效果最佳</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.45006/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Learning to Drive from the Future, Planning Trajectories in One Forward Pass</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.44705/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RoboFlywheel: Towards a Data-Centric Foundation for Embodied AI</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

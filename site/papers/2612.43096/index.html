@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Giving LLM Agents a Body: Zero-Shot Whole-Body Operation of Humanoid Robots - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Agent2Body，一个让现成 LLM CLI agent 直接操作 Unitree G1 人形机器人的零样本全身操作平台。 论文要解决的问题是：VLA 模型通常需要针对任务采集演示数据，且在未见任务上泛化能力下降；而 LLM agent 具备推理、规划和纠错能力，却缺少可操作的身体。 论文目标是在不训练机器人策略、不编写任务专用代码的前提下，让 LLM agent 通过短命令、图像、距离和触觉反馈完成人形机器人家居任务。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.43096">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-27">2026-12-27</time></p>
+        <h1 class="article-title">Giving LLM Agents a Body: Zero-Shot Whole-Body Operation of Humanoid Robots</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.43096" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.43096" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Agent2Body，一个让现成 LLM CLI agent 直接操作 Unitree G1 人形机器人的零样本全身操作平台。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #d84f61; --cover-to: #f29c6b; --cover-spot: #ffd6c4; --cover-ink: #fff7f4" aria-hidden="true">
+  <p class="note-cover-title">Giving LLM Agents a Body: Zero-Shot Whole-Body Operation of Humanoid Robots</p>
+</div></figure>
+        <p class="article-unit">Bournemouth University 的 School of Computing and En…</p>
+        <ul class="article-facts"><li>arXiv 2612.43096</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Bournemouth University</strong> 的 <strong>School of Computing and Engineering</strong></li><li><strong>University of Nottingham Ningbo China</strong> 的 <strong>Department of Electrical and Electronic Engineering</strong></li><li><strong>Wuhan University</strong> 的 <strong>School of Information Management</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Agent2Body</strong>，一个让现成 <strong>LLM CLI agent</strong> 直接操作 <strong>Unitree G1</strong> 人形机器人的零样本全身操作平台。</li><li>论文要解决的问题是：<strong>VLA 模型</strong>通常需要针对任务采集演示数据，且在未见任务上泛化能力下降；而 <strong>LLM agent</strong> 具备推理、规划和纠错能力，却缺少可操作的身体。</li><li>论文目标是在不训练机器人策略、不编写任务专用代码的前提下，让 <strong>LLM agent</strong> 通过短命令、图像、距离和触觉反馈完成人形机器人家居任务。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Agent2Body</strong> 操作平台，将未修改的 <strong>CLI agent</strong> 连接到 <strong>SONIC</strong> 全身控制器，使 agent 能“动、看、感”并逐步完成任务。</li><li>在 <strong>LocoManiLab</strong> 全部 <strong>234</strong> 个人形机器人任务上，<strong>GPT-6.3 Astra</strong> 以 <strong>Agent2Body</strong> 完成 <strong>163</strong> 个任务，超过最佳 <strong>VLA</strong> 基线 <strong>XR-1</strong> 的 <strong>129</strong> 个任务。</li><li>展示了显著更强的任务泛化性：<strong>Astra</strong> 从 seen 到 unseen 任务保持约 <strong>70.0%</strong> 到 <strong>68.3%</strong>，而最佳 <strong>VLA</strong> 从 <strong>86.0%</strong> 降至 <strong>33.3%</strong>。</li><li>分析了能力来源：优势在组合任务上更大，agent 能自我纠错，并能完成许多 <strong>VLA</strong> 无法完成的任务。</li><li>验证了开源本地模型的可行性：<strong>DeepSeek-V4.1-Flash</strong> 可在本地硬件上运行，且无需机器人训练即可达到部分训练过 <strong>VLA</strong> 的水平。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Agent2Body</strong> 位于 <strong>CLI agent</strong> 和 <strong>SONIC</strong> 全身控制器之间，只暴露机器人能力，不把任务逻辑、规划器或重试规则写入平台。</li><li><strong>Act</strong>：agent 每次发送一个短命令，如 <strong>reach</strong>、<strong>right_x</strong>、<strong>both</strong>、<strong>right_grip</strong>、<strong>wrist</strong>、<strong>walk</strong>、<strong>strafe</strong>、<strong>turn</strong>、<strong>posture</strong>、<strong>measure</strong>、<strong>frames</strong>、<strong>wait</strong>、<strong>stop</strong>。</li><li><strong>See</strong>：平台返回动作开始、中间和结束时刻的头相机图像；若使用 <strong>RGB-D</strong>，agent 可通过 <strong>measure</strong> 获取图像点的三维位置和手到目标的距离。</li><li><strong>Feel</strong>：每个动作后返回 receipt，记录实际位移、剩余距离、关节是否到限、运动结束原因，以及手指是否遇到阻力。</li><li>手指触觉通过比较空手闭合角度与实际闭合角度实现，若差值超过 <strong>10 度</strong>，则判断该手指遇到阻力。</li><li><strong>CLI agent</strong> 使用统一操作指南，指南不包含任何任务特定知识；agent 根据图像、距离、receipt 和历史记录自行决定下一步动作。</li><li><strong>SONIC</strong> 以 <strong>50 Hz</strong> 接收全身控制信号，负责平衡、步态和关节协调；agent 工作在意图层，而不是逐关节控制层。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>实验基准为 <strong>LocoManiLab</strong>，包含 <strong>234</strong> 个人形机器人 loco-manipulation 任务。</li><li>环境为 <strong>MuJoCo</strong> 中模拟的 <strong>Unitree G1</strong>，配备两个三指手，并使用 <strong>RoboCasa</strong> 物体和 <strong>Holodeck</strong> 场景。</li><li>任务划分为 <strong>100</strong> 个 seen 任务、<strong>123</strong> 个 unseen 任务和 <strong>11</strong> 个 unseen scene 任务；共 <strong>102</strong> 个原子任务和 <strong>132</strong> 个组合任务。</li><li>使用的 agent 包括 <strong>GPT-6.3 Astra</strong>、<strong>GPT-6.1 Terra</strong> 和开源模型 <strong>DeepSeek-V4.1-Flash</strong>。</li><li>对比的 <strong>VLA</strong> 基线包括 <strong>XR-1</strong>、<strong>DM0.5</strong>、<strong>GR00T N1.7</strong> 和 <strong>π0.5</strong>。</li><li>agent 方法不训练机器人策略；<strong>DeepSeek-V4.1-Flash</strong> 通过 <strong>vLLM</strong> 在一台配备 <strong>4 个 H200 GPU</strong> 的本地服务器上运行。</li><li>论文未完整披露 <strong>GPT-6.3 Astra</strong>、<strong>GPT-6.1 Terra</strong>、<strong>DeepSeek-V4.1-Flash</strong> 的参数量；VLA 基线中 <strong>GR00T N1.7-3B</strong> 对应 <strong>3B</strong> 规模。</li><li>所有实验均在仿真环境中完成，未报告 <strong>VLA</strong> 基线训练所使用的具体 GPU/TPU 资源。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估在 <strong>LocoManiLab</strong> 的 <strong>234</strong> 个任务上进行，所有方法从相同初始状态开始，每次尝试一个任务。</li><li>评估指标主要为成功完成任务数、成功率、seen/unseen/unseen scene 分组成功率，以及配对显著性检验。</li><li>统计检验使用 <strong>McNemar test</strong>，并给出 <strong>95% Wilson intervals</strong>。</li><li><strong>GPT-6.3 Astra</strong> 在全部 <strong>234</strong> 个任务中完成 <strong>163</strong> 个，成功率 <strong>69.7%</strong>；最佳 <strong>VLA</strong> <strong>XR-1</strong> 完成 <strong>129</strong> 个，成功率 <strong>55.1%</strong>。</li><li>在 unseen 任务上，<strong>Astra</strong> 完成 <strong>84/123</strong>，成功率 <strong>68.3%</strong>；<strong>XR-1</strong> 完成 <strong>41/123</strong>，成功率 <strong>33.3%</strong>。</li><li>在 unseen scene 任务上，<strong>Astra</strong> 完成 <strong>9/11</strong>，成功率 <strong>81.8%</strong>；最佳 <strong>VLA</strong> 完成 <strong>3/11</strong>，成功率 <strong>27.3%</strong>。</li><li>在 <strong>123</strong> 个 unseen 任务中，<strong>Astra</strong> 比 <strong>XR-1</strong> 多解决 <strong>53</strong> 个任务，而 <strong>XR-1</strong> 只多解决 <strong>10</strong> 个任务，差异显著。</li><li>在 <strong>76</strong> 个所有四个 <strong>VLA</strong> 基线都失败的 unseen 任务中，<strong>Astra</strong> 完成 <strong>49</strong> 个，成功率 <strong>64%</strong>。</li><li>组合任务优势明显：unseen 组合任务上 <strong>Astra</strong> 成功率为 <strong>76.6%</strong>，<strong>XR-1</strong> 为 <strong>36.4%</strong>。</li><li><strong>Astra</strong> 的 <strong>163</strong> 个成功任务中，<strong>113</strong> 个包含至少一次自我纠错，共记录 <strong>420</strong> 次纠正动作。</li><li>全身使用充分：在全部任务中，<strong>Astra</strong> 发出 <strong>8,812</strong> 条运动命令，其中 <strong>55%</strong> 为手部调整、<strong>11%</strong> 为三维 reach、<strong>11%</strong> 为行走/转身/横移、<strong>19%</strong> 为姿态/躯干/头部运动。</li><li>更强模型带来提升：在相同平台下，从 <strong>Terra</strong> 换到 <strong>Astra</strong> 后，unseen 任务解决数从 <strong>56</strong> 增加到 <strong>84</strong>。</li><li>深度信息有帮助：相比无深度的 <strong>Astra-RGB</strong>，<strong>Astra</strong> 在 unseen 任务上额外解决 <strong>23</strong> 个任务。</li><li>本地开源模型 <strong>DeepSeek</strong> 在 unseen 任务上完成 <strong>34/123</strong>，高于训练过的 <strong>DM0.5</strong>、<strong>GR00T</strong> 和 <strong>π0.5</strong> 的 <strong>30</strong>、<strong>26</strong>、<strong>23</strong>。</li><li><strong>Astra</strong> 成功 episode 的中位运动命令数为 <strong>29</strong>，中位机器人成功时间为 <strong>37 秒</strong>，包含推理的总时间为 <strong>5 分钟</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.43281/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Evaluating Real-Time Generalist Gaming Agents Across a Massive Number of Games</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.43021/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">MidRobo: Verifiable Data Synthesis and Mid-Training for Embodied Coding Agents</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

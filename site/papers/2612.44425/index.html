@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Hi-AM: Efficient World-Action Modeling for Humanoid Loco-Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 Hi-AM，一个面向人形机器人移动操作的 0.9B 紧凑世界-动作模型，目标是在低延迟和嵌入式部署约束下实现强鲁棒性。 论文重新设计世界动力学预测方式：不在视频像素或视频 VAE 潜在空间生成未来，而在冻结视觉编码器的语义特征空间预测未来，使小模型聚焦时序建模。 针对的问题是大视频生成 backbone 导致的高显存/高延迟，以及现有高效 WAM 在分布偏移下性能下降的问题。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.44425">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">Hi-AM: Efficient World-Action Modeling for Humanoid Loco-Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.44425" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.44425" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 Hi-AM，一个面向人形机器人移动操作的 0.9B 紧凑世界-动作模型，目标是在低延迟和嵌入式部署约束下实现强鲁棒性。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.44425.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.44425.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.44425.webp" alt="Hi-AM: Efficient World-Action Modeling for Humanoid Loco-Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">原文可识别署名机构：北京人形机器人创新中心（Beijing Humanoid Robot Innova…</p>
+        <ul class="article-facts"><li>arXiv 2612.44425</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>原文可识别署名机构：<strong>北京人形机器人创新中心</strong>（Beijing Humanoid Robot Innovation Center）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>Hi-AM</strong>，一个面向人形机器人移动操作的 <strong>0.9B</strong> 紧凑世界-动作模型，目标是在低延迟和嵌入式部署约束下实现强鲁棒性。</li><li>论文重新设计世界动力学预测方式：不在视频像素或视频 VAE 潜在空间生成未来，而在冻结视觉编码器的语义特征空间预测未来，使小模型聚焦时序建模。</li><li>针对的问题是大视频生成 backbone 导致的高显存/高延迟，以及现有高效 <strong>WAM</strong> 在分布偏移下性能下降的问题。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>语义潜在世界-动作架构</strong>：深窄 <strong>DiT</strong> backbone 建模时序动态，宽 <strong>DDT</strong> 速度头仅用于训练，推理时丢弃，部署保持 <strong>0.9B</strong> 活跃参数。</li><li>提出 <strong>双 improved mean flows（dual iMF）</strong>：视频分支支持单次前向的未来条件建模，动作分支支持少步去噪，降低实时控制延迟。</li><li>提出 <strong>action-centric visual token reweighting</strong>：轻量 token scorer 根据语言指令、本体感知和 flow time 给视觉 token 分配软注意力权重，仅由动作损失端到端训练。</li><li>引入 <strong>embodied pretraining with spatial supervision</strong>：结合多源机器人数据和仅训练阶段的空间辅助监督，在不增加部署参数的前提下提升性能。</li><li>在仿真和真机上验证 <strong>Hi-AM</strong> 的效率、鲁棒性和可扩展性，优于多个紧凑/大型 <strong>WAM</strong> 基线。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>输入当前观测、本体感知和语言指令，联合预测动作块和未来的语义视觉 latent，动作分支只复用视频分支缓存的 hidden states。</li><li>使用冻结视觉编码器（默认 <strong>DINOv3</strong>）将多视角图像映射为语义 patch tokens，视频分支直接建模这些 semantic latents，而不是重建像素。</li><li>视频分支采用 <strong>deep narrow DiT backbone</strong> 与 <strong>training-only wide DDT head</strong>：backbone 负责时序建模，宽头负责高维速度回归，推理时只保留窄 backbone。</li><li><strong>dual iMF</strong> 中，视频分支在纯噪声输入下做单次前向，并学习指向未来干净端点的区间平均速度；动作分支按少步时间调度积分区间平均速度，支持 <strong>K=2</strong> 或 <strong>K=4</strong> 去噪。</li><li><strong>action-centric visual token reweighting</strong> 为每个视觉 token 生成有界软门控，重新缩放动作 query 对视觉 key 的注意力 logits，保留全部 token 并避免硬剪枝在分布偏移下的失效。</li><li>预训练阶段加入仅训练阶段的空间辅助头，使用几何标注和冻结 <strong>Depth Anything 3</strong> teacher 监督深度、grounding、工具中心点、相对运动、接触和双臂空间关系，导出模型时全部移除。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真评估数据集/基准：<strong>SIMPLE</strong>、<strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>RoboTwin 2.0</strong>。</li><li>预训练机器人数据：<strong>AgiBotWorld-Beta</strong>、<strong>InternData-A1</strong>、<strong>RoboCOIN</strong>、<strong>OXE-DROID</strong>；预训练不使用人类视频。</li><li>空间监督资源：冻结 <strong>Depth Anything 3</strong> teacher 以及 native geometric annotations。</li><li>模型规模：<strong>0.9B</strong> 活跃参数，冻结 <strong>DINOv3-L</strong> 编码器，动作块长度 <strong>H=32</strong>，默认 <strong>K=4</strong> 并额外评估 <strong>K=2</strong>。</li><li>推理/部署硬件：延迟在 <strong>NVIDIA RTX 5090</strong> 上测量，真机推理在 <strong>NVIDIA Jetson Thor</strong> 上运行；原文未提供具体训练 GPU/TPU 规模。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境包括人形移动操作仿真 <strong>SIMPLE</strong>、单臂操作 <strong>LIBERO/LIBERO-Plus</strong>、双臂操作 <strong>RoboTwin 2.0</strong> 和真机双足人形任务。</li><li>主要指标为任务成功率、成功次数、参数量、推理延迟，以及分布偏移下的鲁棒性。</li><li><strong>Hi-AM</strong> 从零训练、<strong>0.9B</strong>、<strong>2-step</strong> 去噪时在 <strong>LIBERO-Plus</strong> 达到 <strong>68.1%</strong>，高于 <strong>Fast-WAM</strong> 的 <strong>53.8%</strong>、<strong>Light-WAM</strong> 的 <strong>58.3%</strong>、<strong>Efficient-WAM</strong> 的 <strong>25.3%</strong>，并略高于预训练 <strong>OpenWAM-α</strong> 的 <strong>67.7%</strong>。</li><li>在 <strong>SIMPLE</strong> 上，<strong>Hi-AM</strong> 取得 <strong>112/180</strong>，即 <strong>62.2%</strong>，优于 <strong>Efficient-WAM</strong> 的 <strong>52.8%</strong>、<strong>Light-WAM</strong> 的 <strong>15.0%</strong>、<strong>π0.5</strong> 的 <strong>51.1%</strong> 和 <strong>GR00T N1.6</strong> 的 <strong>48.9%</strong>。</li><li>结合多源 embodied pretraining 后，同规模 <strong>0.9B</strong> 模型在 <strong>LIBERO-Plus</strong> 提升至 <strong>82.2%</strong>，在 <strong>RoboTwin 2.0</strong> 上达到 <strong>81.4% Clean-to-Clean</strong> 和 <strong>42.5% Clean-to-Randomized</strong>。</li><li>真机实验中，<strong>Hi-AM</strong> 在两套双足人形任务套件中分别达到 <strong>85%</strong> 和 <strong>70%</strong> 成功率，并支持 <strong>NVIDIA Jetson Thor</strong> 机载推理；<strong>2-step</strong> 推理延迟为 <strong>70.4 ms</strong>（<strong>RTX 5090</strong>）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.44465/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CAPO: Real-World Reinforcement Learning for VLA via Corrective Adjoint Policy Optimization</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.44403/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ACA: Adaptive Action Chunking for Efficient Vision-Language-Action Asynchronous Inference</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

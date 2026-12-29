@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Learning to Drive from the Future, Planning Trajectories in One Forward Pass - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 JEWAM（Joint-Embedding World–Action Model），训练时联合预测未来状态表示和全时域驾驶动作，部署时仅保留动作分支并单次前向预测完整轨迹。 论文在统一的时序 world–action 接口下比较 ViT、MAE、CroCo v2、DINOv3 和 V-JEPA 等视觉表示作为历史上下文与未来监督目标的规划效用。 论文要解决的问题是：在 world–action model 中，哪种未来状态表示最适合支撑动作学习，以及未来状态监督的收益是否必须依赖部署时的未来 rollout 或迭代动作生成。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.45006">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">Learning to Drive from the Future, Planning Trajectories in One Forward Pass</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.45006" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.45006" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 JEWAM（Joint-Embedding World–Action Model），训练时联合预测未来状态表示和全时域驾驶动作，部署时仅保留动作分支并单次前向预测完整轨迹。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.45006.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.45006.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.45006.webp" alt="Learning to Drive from the Future, Planning Trajectories in One Forward Pass 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Zhejiang University</p>
+        <ul class="article-facts"><li>arXiv 2612.45006</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Zhejiang University</strong></li><li><strong>Westlake University</strong></li><li><strong>Afari Intelligent Drive</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>JEWAM</strong>（Joint-Embedding World–Action Model），训练时联合预测未来状态表示和全时域驾驶动作，部署时仅保留动作分支并单次前向预测完整轨迹。</li><li>论文在统一的时序 <strong>world–action</strong> 接口下比较 <strong>ViT</strong>、<strong>MAE</strong>、<strong>CroCo v2</strong>、<strong>DINOv3</strong> 和 <strong>V-JEPA</strong> 等视觉表示作为历史上下文与未来监督目标的规划效用。</li><li>论文要解决的问题是：在 <strong>world–action model</strong> 中，哪种未来状态表示最适合支撑动作学习，以及未来状态监督的收益是否必须依赖部署时的未来 rollout 或迭代动作生成。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>JEWAM</strong>：采用 <strong>V-JEPA</strong> 视觉特征进行未来状态监督，并支持单次前向、action-only 的完整轨迹预测。</li><li>建立共享 <strong>world–action</strong> 对比接口，系统比较 <strong>ViT</strong>、<strong>MAE</strong>、<strong>CroCo v2</strong>、<strong>DINOv3</strong>、<strong>V-JEPA</strong> 五种表示，发现 <strong>V-JEPA-300M</strong> 规划效果最强。</li><li>通过消融证明未来状态训练分支可提升动作学习，且其收益在移除未来查询后的 action-only 推理中基本保留。</li><li>证明前馈式全时域预测优于测试的 DiT 迭代变体，并在更低推理成本下取得更高 <strong>EPDMS</strong>。</li><li>在 <strong>NAVSIM v2</strong> 上仅使用前视相机取得比较表中最高规划分数：<strong>NavTest 90.98 EPDMS</strong>、<strong>NavHard 39.86 EPDMS</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 student encoder 编码历史图像，使用 EMA teacher encoder 编码完整片段，并以 stop-gradient 构造未来状态目标，联合预测未来表示和动作。</li><li>采用 <strong>Mixture-of-Transformers</strong> 预测器，包含 future-state expert 和 action expert，共享注意力但使用专家特定归一化、投影和 MLP。</li><li>借鉴 <strong>Metis</strong> 的 asymmetric routing：future-state 查询可读取 action 信息，action 查询不可读取 future-state 信息，使部署路径不依赖未来状态 token。</li><li>最终模型使用 <strong>V-JEPA 2.1</strong> 特征，采用时空 RoPE 和 causal attention；两帧 tubelet 作为一个隐时间步，4 帧历史、8 帧未来对应预测 8 个未来 BEV 位姿。</li><li>训练损失为未来状态 L1 损失与动作 L1 损失之和；推理时移除 teacher 和 future-state 分支，单次前向输出完整轨迹，无未来 rollout 或迭代去噪。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>NAVSIM</strong> 数据基准，基于 <strong>OpenScene</strong>（<strong>nuPlan</strong> 的 2 Hz 重分发），在官方 <strong>navtrain</strong> 上训练，并在 <strong>NAVSIM v2 navtest</strong>、<strong>navhard</strong> 以及附录 <strong>NAVSIM v1 navtest</strong> 上评估。</li><li>输入为 12 帧前视相机图像，分辨率 <strong>240×320</strong>，采样率 <strong>2 Hz</strong>；前 4 帧作为历史上下文，后 8 帧作为未来监督帧。</li><li>视觉编码器最终使用 <strong>V-JEPA 2.1 ViT-G</strong> 初始化；表示对比实验使用 <strong>300M 参数级 V-JEPA ViT-L</strong> 及同级别的 <strong>ViT</strong>、<strong>MAE ViT-L</strong>、<strong>CroCo v2 ViT-L</strong>、<strong>DINOv3 ViT-L</strong>；论文未给出模型总参数量。</li><li>训练使用 <strong>8 张 NVIDIA A800 GPU</strong>，global batch size <strong>128</strong>，优化 <strong>20,000 steps</strong>；优化器 <strong>AdamW</strong>，weight decay <strong>0.02</strong>，encoder/predictor 学习率 <strong>5e-5 / 1e-4</strong>，EMA teacher momentum <strong>0.99925</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准为 <strong>NAVSIM v2 NavTest</strong>、<strong>NAVSIM v2 NavHard</strong>（两阶段 pseudo-closed-loop）和 <strong>NAVSIM v1 NavTest</strong>；主要指标为 <strong>EPDMS</strong> 或 <strong>PDMS</strong>，并报告 <strong>NC</strong>、<strong>DAC</strong>、<strong>DDC</strong>、<strong>TLC</strong>、<strong>EP</strong>、<strong>TTC</strong>、<strong>LK</strong>、<strong>HC</strong>、<strong>EC</strong> 等分项。</li><li><strong>NAVSIM v2 NavTest</strong>：JEWAM 达到 <strong>90.98 EPDMS</strong>，高于表中 <strong>DriveWAM 90.50</strong>、<strong>DriveFine 89.70</strong>、<strong>Latent-WAM 89.30</strong> 等方法。</li><li><strong>NAVSIM v2 NavHard</strong>：JEWAM 最终 <strong>39.86 EPDMS</strong>，高于 <strong>DriveWAM 36.10</strong>、<strong>DriveFine 30.50</strong>、<strong>DiffusionDrive 27.50</strong>；Stage 1 为 <strong>83.30</strong>，Stage 2 为 <strong>46.90</strong>。</li><li><strong>NAVSIM v1 NavTest</strong>：JEWAM 达到 <strong>92.08 PDMS</strong>，为附录比较表中最高分。</li><li>表示消融显示 <strong>V-JEPA-300M</strong> 在 action-only 推理下取得 <strong>NavTest 89.50</strong> 和 <strong>NavHard 38.55</strong>，高于最强图像预训练基线 <strong>DINOv3</strong> 的 <strong>88.51 / 34.43</strong>，<strong>NavHard</strong> 提升 <strong>4.12</strong> 分。</li><li>未来监督消融显示加入 future-state 分支使 <strong>NavHard</strong> 从 <strong>33.19</strong> 提升到 <strong>39.86</strong>（+6.67）；同 checkpoint 的 action-only 推理取得 <strong>90.98 / 39.86</strong>，基本保留未来监督收益。</li><li>预测器消融显示前馈 <strong>FF</strong> 为 <strong>90.98 / 39.86</strong>，DiT 变体 <strong>FD</strong> 和 <strong>DD</strong> 在 15 步去噪下仅 <strong>90.42 / 38.05</strong> 与 <strong>84.56 / 27.43</strong>；增加去噪步数不能超过 <strong>FF</strong>，且 <strong>FF</strong> 推理时间最低。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.45018/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Learning Which Experiences to Reuse in World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.44926/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Kinvas: Grounding World Action Models with Kinematic Canvases</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

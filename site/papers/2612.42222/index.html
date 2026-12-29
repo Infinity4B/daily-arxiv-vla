@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TrajScale-VLA: Trajectory Aligned Scale Autoregressive Action Generation for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究自回归 VLA 中连续机器人轨迹的动作离散化与生成问题，解决细粒度 action tokens 序列过长、层次 token 未显式对齐轨迹时间结构的问题。 提出 TrajScale-VLA，利用 MTR 轨迹监督组织多尺度动作 token，使早期预测捕获粗运动、后续预测恢复局部细节。 目标是提升动作表示的时间结构可预测性、降低顺序解码步数，并提高机器人操作成功率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.42222">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-25">2026-12-25</time></p>
+        <h1 class="article-title">TrajScale-VLA: Trajectory Aligned Scale Autoregressive Action Generation for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.42222" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.42222" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究自回归 VLA 中连续机器人轨迹的动作离散化与生成问题，解决细粒度 action tokens 序列过长、层次 token 未显式对齐轨迹时间结构的问题。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">TrajScale-VLA: Trajectory Aligned Scale Autoregressive Action Generation for Vision-Language-Action Models</p>
+</div></figure>
+        <p class="article-unit">Tsinghua University（College of Artificial Intellige…</p>
+        <ul class="article-facts"><li>arXiv 2612.42222</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Tsinghua University</strong>（College of Artificial Intelligence &amp; School of Vehicle and Mobility；Institute for Interdisciplinary Information Sciences）</li><li><strong>Yinwang Intelligent Technology Co., Ltd.</strong>（2030Lab）</li><li><strong>Southeast University</strong></li><li><strong>University of Science and Technology Beijing</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究自回归 <strong>VLA</strong> 中连续机器人轨迹的动作离散化与生成问题，解决细粒度 <strong>action tokens</strong> 序列过长、层次 token 未显式对齐轨迹时间结构的问题。</li><li>提出 <strong>TrajScale-VLA</strong>，利用 <strong>MTR</strong> 轨迹监督组织多尺度动作 token，使早期预测捕获粗运动、后续预测恢复局部细节。</li><li>目标是提升动作表示的时间结构可预测性、降低顺序解码步数，并提高机器人操作成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>MTR</strong>，对累计 token 表示使用尺度匹配的轨迹目标进行监督，明确每个尺度应编码的时间结构。</li><li>提出 <strong>TrajScale-VLA</strong>，组合轨迹对齐 <strong>multi-scale residual tokenizer</strong> 与 <strong>scale-autoregressive</strong> 动作策略。</li><li>设计两阶段训练：先训练 <strong>Product-VQ</strong> 动作 tokenizer，再冻结 tokenizer 训练策略生成跨尺度 token。</li><li>支持 coarse-to-fine 推理：尺度间自回归、尺度内并行，减少顺序解码轮次。</li><li>在 <strong>LIBERO</strong>、<strong>RoboCasa-GR1</strong> 和真实 <strong>USB Pick-and-Insert</strong> 上超过所比较的 <strong>StarVLA</strong> 基线。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>multi-scale residual quantization</strong>：残差特征下采样到不同时间分辨率，经 <strong>Product-VQ</strong> 量化后上采样并累加到共享潜变量。</li><li>构造 <strong>scale-matched trajectory targets</strong>：将专家动作按时间窗 <strong>average pooling</strong> 后 <strong>linear interpolation</strong> 回原长度，形成由粗到细的监督目标。</li><li><strong>Stage 1</strong> 联合训练 encoder、codebook 和 decoder，损失包括最终重构、时间差匹配、codebook/commitment 和 <strong>MTR</strong>。</li><li><strong>Stage 2</strong> 冻结 tokenizer，使用 <strong>Qwen3-VL-4B</strong> 和 action head 预测 token groups，训练损失为 label-smoothed cross-entropy。</li><li>推理时只编码一次条件输入，跨 <strong>K</strong> 个尺度顺序生成，每个尺度内所有 token 并行生成，再用冻结 decoder 解码动作块。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong>：包含 <strong>Spatial</strong>、<strong>Object</strong>、<strong>Goal</strong>、<strong>Long</strong> 四个 suite，每个 suite 10 个任务、每任务 50 条演示。</li><li>使用 <strong>RoboCasa-GR1</strong>：包含 24 个 <strong>GR1</strong> humanoid 桌面操作任务，每任务 1000 条演示。</li><li>使用真实世界 <strong>xArm</strong> 平台的 <strong>USB Pick-and-Insert</strong> 任务进行分布内和分布外评估。</li><li>模型基于 <strong>StarVLA</strong>，采用 <strong>Qwen3-VL-4B</strong> backbone；动作 horizon 为 8 或 16；尺度为 {1,2,4,8} 或 {1,2,4,8,16}。</li><li>动作 tokenizer 使用 16 个 <strong>Product-VQ</strong> codebooks，每个 codebook 512 entries；<strong>G=16</strong>，对应 <strong>LIBERO</strong> 240 tokens/4 轮、<strong>RoboCasa-GR1</strong> 496 tokens/5 轮。</li><li>训练资源未明确给出 GPU/TPU 数量；使用 <strong>AdamW</strong>，VLM 学习率 1e-5，其他可训练模块学习率为 2e-5（<strong>LIBERO</strong>）或 1e-4（<strong>RoboCasa-GR1</strong>）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为 <strong>StarVLA</strong> 评测基础设施、<strong>LIBERO</strong> 仿真、<strong>RoboCasa-GR1</strong> 仿真和真实 <strong>xArm</strong> 任务。</li><li>主要指标包括任务成功率、中间监督消融中的重构/中间 <strong>MSE</strong>、token 数量与顺序解码轮次、真实世界成功率。</li><li><strong>LIBERO</strong> 平均成功率为 <strong>98.4%</strong>，在 <strong>Spatial</strong>、<strong>Object</strong>、<strong>Goal</strong>、<strong>Long</strong> 上分别达到 99.0%、99.8%、98.8%、96.0%。</li><li><strong>RoboCasa-GR1</strong> 平均成功率为 <strong>59.8%</strong>，超过 <strong>ABot-M0</strong> 1.5 个百分点、超过 <strong>StarVLA-α</strong> 6.0 个百分点。</li><li><strong>MTR</strong> 消融显示相比无 <strong>MTR</strong> 提升 <strong>LIBERO</strong> 2.2 个百分点、<strong>RoboCasa-GR1</strong> 9.0 个百分点，并降低最终重构 <strong>MSE</strong>。</li><li>真实 <strong>USB Pick-and-Insert</strong> 中，相比各设置最佳基线分别提升 <strong>13.3</strong> 和 <strong>26.7</strong> 个百分点（分布内和分布外）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.42242/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">EvoPMG-Nav: Recursive Self-Improvement for Navigation over Physical Memory Graphs</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.42047/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Teaching World Action Models to Put the Future into Words</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

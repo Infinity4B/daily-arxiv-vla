@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Code2World2Action: Code-Guided World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究目标：为世界动作模型（WAM）提供一种可在测试时生成、经过物理验证的任务参考视频，使其无需每个新任务都收集人类演示视频。 核心问题：WAM 仅凭语言指令想象未来视频时容易产生动作规划错误，而人类视频参考既不适配当前机器人本体和场景，也无法保证动作可行。 解决思路：提出 Code2World2Action 流水线，让 coding agent 在代码和模拟孪生世界中先完成任务，再把成功轨迹渲染为 twin video，供 WAM 在真实或仿真环境中闭环执行。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.42338">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-25">2026-12-25</time></p>
+        <h1 class="article-title">Code2World2Action: Code-Guided World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.42338" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.42338" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究目标：为世界动作模型（WAM）提供一种可在测试时生成、经过物理验证的任务参考视频，使其无需每个新任务都收集人类演示视频。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">Code2World2Action: Code-Guided World Action Models</p>
+</div></figure>
+        <p class="article-unit">论文作者所属机构：Anonymous Institution（论文为匿名投稿，未公开具体研究单位）</p>
+        <ul class="article-facts"><li>arXiv 2612.42338</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者所属机构：<strong>Anonymous Institution</strong>（论文为匿名投稿，未公开具体研究单位）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究目标：为<strong>世界动作模型</strong>（WAM）提供一种可在测试时生成、经过物理验证的任务参考视频，使其无需每个新任务都收集<strong>人类演示视频</strong>。</li><li>核心问题：WAM 仅凭语言指令想象未来视频时容易产生动作规划错误，而<strong>人类视频</strong>参考既不适配当前机器人本体和场景，也无法保证动作可行。</li><li>解决思路：提出 <strong>Code2World2Action</strong> 流水线，让 <strong>coding agent</strong> 在代码和模拟孪生世界中先完成任务，再把成功轨迹渲染为 <strong>twin video</strong>，供 WAM 在真实或仿真环境中闭环执行。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>twin video</strong>：一种由 <strong>coding agent</strong> 编程、物理验证，并展示机器人自身在当前场景中执行任务的参考视频。</li><li>提出 <strong>Coding-WAM</strong>：将代码推理、<strong>MuJoCo</strong> 物理验证与 <strong>世界动作模型</strong> 的视觉动作控制连接起来的 <strong>Code2World2Action</strong> 方法。</li><li>提出 <strong>hindsight twin video</strong> 训练数据构造方式：将演示轨迹回放到对应孪生场景中生成参考，无需额外人类视频或视频生成模型。</li><li>在 <strong>RoboTwin 2.0</strong> 七个未见任务上将同条件 WAM 的平均成功率从 <strong>54.6%</strong> 提升到 <strong>61.6%</strong>。</li><li>在真实机器人上验证 <strong>zero-shot</strong> 泛化能力：未见蓝色罐子和新布局下，30 次试验中成功 <strong>24</strong> 次。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>输入为语言指令和机器人传感器包，包括头部 <strong>RGB-D</strong> 图像、内参/外参、腕部图像、关节状态和机器人模型。</li><li><strong>Imagine in Code</strong>：从单张头部 <strong>RGB-D</strong> 图像反投影并拟合简单原语，构建当前场景的 <strong>MuJoCo</strong> 物理孪生体。</li><li><strong>coding agent</strong> 使用 <strong>ImagineKit</strong> 编写包含 <strong>edit</strong>、<strong>plan</strong>、<strong>check</strong> 的短程序，调用 <strong>pick</strong>、<strong>place</strong>、<strong>press</strong> 等技能，在物理仿真中验证任务是否完成。</li><li>每次程序运行后还执行 <strong>K=6</strong> 次随机扰动重放，以检验计划对感知误差和物体位移的鲁棒性。</li><li>验证通过后，从与真实头部相机一致的虚拟视角渲染成功轨迹，均匀重采样为 <strong>61</strong> 帧形成 <strong>twin video</strong>。</li><li><strong>Act in the World</strong>：将 <strong>twin video</strong> 作为 <strong>Zero-WAM</strong> 的 in-context reference，关闭语言输入，用视频流 <strong>classifier-free guidance</strong>（<strong>w=5</strong>）增强参考跟随。</li><li>模型基于 <strong>Zero-WAM</strong> / <strong>Wan2.2-TI2V-5B</strong>，视频与动作流共享注意力层，并用 <strong>flow matching</strong> 预测下一视频块和解码动作块。</li><li>训练时使用 <strong>hindsight twin video</strong> 与机器人演示轨迹配对，使模型学会跟随与其本体和相机视角匹配的孪生参考。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>RoboTwin 2.0</strong>，双臂操作基准，遵循 <strong>Zero-WAM</strong> 的任务划分。</li><li>训练数据：<strong>4,109</strong> 个 scripted-expert episodes，来自 <strong>42</strong> 个训练任务；测试保留 <strong>7</strong> 个未见任务。</li><li>真实机器人数据：<strong>AgileX Piper</strong> 六关节机械臂，配备 front camera 和 wrist camera，使用 <strong>216</strong> 条遥操作演示。</li><li>基础模型：<strong>Zero-WAM</strong>，由 <strong>Wan2.2-TI2V-5B</strong> 视频扩散模型改造而来的因果视频-动作模型；名称指示基础视频模型约为 <strong>5B</strong> 规模。</li><li>训练资源：2 × <strong>NVIDIA RTX PRO 6000 Blackwell</strong> GPUs，每个模型微调 <strong>16,080</strong> 步，约 <strong>16</strong> 小时。</li><li>测试时想象模块：<strong>Claude Opus 5.5</strong> 在 <strong>Claude Code</strong> harness 中作为通用 coding agent，每个仿真测试 episode 预算 <strong>B=10</strong> 次运行。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>仿真评估环境：<strong>RoboTwin 2.0</strong> 七个未见任务：<strong>place object on scale</strong>、<strong>stamp seal</strong>、<strong>open microwave</strong>、<strong>move stapler to pad</strong>、<strong>place bread in basket</strong>、<strong>place empty cup</strong>、<strong>stack blocks three</strong>。</li><li>仿真协议：每个任务 20 个场景种子 × 10 次重复，每任务 <strong>200</strong> episodes，每条件 <strong>1,400</strong> episodes；比较 human video 与 twin video 参考。</li><li>主要指标：任务成功率、参考依赖性的 <strong>action loss</strong>、诊断性成功率，以及想象阶段时间和 token 成本。</li><li>主要结果：<strong>Coding-WAM</strong> 平均成功率 <strong>61.64%</strong>，高于 human video 条件的 <strong>54.57%</strong>，在 <strong>7</strong> 个任务中提升 <strong>5</strong> 个。</li><li>关键增益：<strong>place object on scale</strong> 从 <strong>39.0%</strong> 提升到 <strong>59.0%</strong>；<strong>open microwave</strong> 从 <strong>37.5%</strong> 提升到 <strong>50.5%</strong>；<strong>stamp seal</strong> 提升到 <strong>82.5%</strong>。</li><li>参考依赖性实验：错误参考使 twin-trained 模型 action loss 上升 <strong>18.0%</strong>，human-trained 模型仅上升 <strong>1.5%</strong>，说明 twin video 更被模型依赖。</li><li>训练诊断：测试时使用 agent twin video 成功 <strong>41/70</strong>，scripted expert replay 为 <strong>40/70</strong>，说明 <strong>hindsight twin video</strong> 训练足以支持 agent 计划测试。</li><li>想象成本：35 个新 episode 中，twin video 中位生成时间 <strong>1.7</strong> 分钟，最长 <strong>6.2</strong> 分钟；中位 <strong>2,800</strong> tokens；<strong>23/35</strong> 仅需一次孪生运行。</li><li>真实机器人结果：未见蓝色罐子和新布局下总成功率 <strong>24/30</strong>；bowl <strong>9/10</strong>、plate <strong>8/10</strong>、basket <strong>7/10</strong>。</li><li>真实机器人成本：agent 生成 twin video 中位 <strong>75</strong> 秒，成功执行中位机器人运动时间 <strong>11.6</strong> 秒。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.42510/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Narua-0: An Agentic-Native Model for Embodied Navigation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.42242/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">EvoPMG-Nav: Recursive Self-Improvement for Navigation over Physical Memory Graphs</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

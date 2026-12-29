@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bringing $π_{0.5}$ to 60 Hz: Real-Time Inference for Dynamic Dexterous Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文将开源视觉-语言-动作模型 π0.5 部署到双臂灵巧操作机器人上，目标是实现 60 Hz 实时闭环推理与重规划。 针对动态灵巧操作中的核心瓶颈，即模型推理延迟超过 16.7 ms 控制周期、执行器跟踪延迟高以及观测与计划异步，论文提出单时钟推理-执行架构。 最终在单张 NVIDIA RTX 5090 上完成 P50 9.64 ms 客户端往返推理，并在沙袋投掷-接住任务中验证了高成功率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.42549">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-26">2026-12-26</time></p>
+        <h1 class="article-title">Bringing $π_{0.5}$ to 60 Hz: Real-Time Inference for Dynamic Dexterous Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.42549" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.42549" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文将开源视觉-语言-动作模型 π0.5 部署到双臂灵巧操作机器人上，目标是实现 60 Hz 实时闭环推理与重规划。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">Bringing $π_{0.5}$ to 60 Hz: Real-Time Inference for Dynamic Dexterous Manipulation</p>
+</div></figure>
+        <p class="article-unit">WUJI Technology</p>
+        <ul class="article-facts"><li>arXiv 2612.42549</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>WUJI Technology</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文将开源视觉-语言-动作模型 <strong>π0.5</strong> 部署到双臂灵巧操作机器人上，目标是实现 <strong>60 Hz</strong> 实时闭环推理与重规划。</li><li>针对动态灵巧操作中的核心瓶颈，即模型推理延迟超过 <strong>16.7 ms</strong> 控制周期、执行器跟踪延迟高以及观测与计划异步，论文提出单时钟推理-执行架构。</li><li>最终在单张 <strong>NVIDIA RTX 5090</strong> 上完成 <strong>P50 9.64 ms</strong> 客户端往返推理，并在沙袋投掷-接住任务中验证了高成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>将 <strong>π0.5</strong> 端到端推理延迟从 <strong>JAX P50 53.48 ms</strong> 压缩到机器人 Rust 部署 <strong>P50 9.64 ms / P99 9.95 ms</strong>，实现 <strong>60 plans/s</strong> 重规划。</li><li>提出单系统时钟执行架构：<strong>60 fps</strong> 相机、<strong>60 Hz</strong> 策略请求、<strong>120 Hz</strong> 低层控制器，所有动作绑定到相机时钟并进行重叠计划平均。</li><li>采用 <strong>HybridFlow 两步采样</strong>、<strong>FP8 主干 + BF16 动作专家</strong>、<strong>FlashRT</strong>、<strong>CUDA Graph replay</strong> 和自定义融合 GPU 内核，在保持动作精度的同时降低推理时间。</li><li>设计低延迟遥操作/控制链路：<strong>event-driven 120 Hz pipeline</strong>、速度前馈 PD 控制、约束二次规划 IK，使端到端跟踪延迟从 <strong>P50 88.2 ms</strong> 降至 <strong>P50 25.2 ms</strong>。</li><li>在 <strong>WUJI Hand 2（20-DoF）</strong> 双臂系统上验证动态任务，仅用 SFT 训练的 <strong>π0.5</strong> 策略在 <strong>23,414</strong> 次投掷中达到 <strong>99.7%</strong> 成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基于 <strong>π0.5</strong> 预训练 VLA 模型进行 <strong>SFT</strong>，不依赖在线训练或分布式推理，重点优化推理栈和机器人执行链路。</li><li>推理输入为三相机图像，客户端并行解码并 resize 到 <strong>224×224</strong>，通过共享内存传给服务端，避免服务器侧 resize 和 WebSocket 开销。</li><li>动作专家使用 <strong>HybridFlow</strong> 将通常约十步 flow matching 降低为两步，每次输出 <strong>32-step action chunk</strong> 覆盖 <strong>54 关节</strong>。</li><li>部署 <strong>FP8 calibrated backbone</strong> 与 <strong>BF16 action expert</strong>，并在视觉编码器、前缀编码器、动作解码器中使用自定义融合算子，减少显存读写和 GPU 开销。</li><li>执行循环采用 <strong>real-time chunking</strong>：新计划以左腕相机时间戳 <strong>T</strong> 为锚，第 <strong>j</strong> 个动作调度到 <strong>T+j/60 s</strong>；已提交动作固定，过期动作丢弃，重叠计划平均。</li><li>控制层使用事件驱动 <strong>120 Hz</strong> 流水线、<strong>ProxQP</strong> 求解每臂 7 变量约束 IK，并用模型辨识 PD 增益加速度前馈，减少位置反馈带来的跟踪滞后。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集：论文未明确公开标准基准数据集；使用 <strong>WUJI 自建真机沙袋投掷/接住 SFT 数据</strong> 以及遥操作演示数据验证任务。</li><li>模型规模：使用开源 <strong>π0.5</strong> VLA 模型；原文未报告具体参数量，仅说明其视觉、语言和动作解码结构及部署精度。</li><li>输出配置：每个策略计划输出 <strong>32 步动作</strong>，覆盖 <strong>54 个关节</strong>，相机输入为头部和双腕三视图。</li><li>训练资源：原文未披露 SFT 训练所用 GPU/TPU 规模；强调部署为单 GPU 实时推理。</li><li>推理资源：单张消费级 <strong>NVIDIA RTX 5090</strong>，单台 x86 工控机，ROS 2 Humble，无分布式计算。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>NVIDIA RTX 5090</strong> 单卡推理，三相机 <strong>60 fps</strong> 输入，WebSocket/共享内存传输，以及真机 <strong>Rust 部署</strong> 测试。</li><li>推理基准：原始 <strong>JAX BF16</strong> P50 RTT 为 <strong>53.48 ms</strong>；<strong>FlashRT BF16</strong> 降至 <strong>30.48 ms</strong>；<strong>FP8/BF16</strong> 降至 <strong>17.46 ms</strong>；共享内存降至 <strong>13.57 ms</strong>；最终 Rust 全图部署为 <strong>P50 9.64 ms / P99 9.95 ms</strong>。</li><li>采样对比：<strong>HybridFlow 两步</strong> P50 RTT 为 <strong>13.57 ms</strong>，优于十步 flow matching 的 <strong>20.99 ms</strong>；模型执行时间从 <strong>20.28 ms</strong> 降至 <strong>12.72 ms</strong>，动作精度接近十步。</li><li>机器人稳定性：<strong>43,010 / 43,011</strong> 请求在单个 <strong>16.7 ms</strong> 控制周期内返回；新计划首条命令从时间戳到发布的 P50 延迟为 <strong>35.35 ms</strong>。</li><li>控制性能：端到端跟踪延迟从默认控制器 <strong>P50 88.2 ms / P99 153.2 ms</strong> 降至 <strong>P50 25.2 ms / P99 33.7 ms</strong>；命令发布到关节反馈约 <strong>19.3 ms</strong>，传输延迟 <strong>P50 0.31 ms</strong>。</li><li>跟踪误差：在直径 <strong>150 mm</strong>、周期 <strong>4 s</strong> 的圆形轨迹上，跟踪误差从 <strong>P50 18.9 mm / P99 26.3 mm</strong> 降至 <strong>P50 5.3 mm / P99 8.5 mm</strong>，进一步调参后达到 <strong>P50 1.6 mm / P99 2.2 mm</strong>。</li><li>任务结果：在双 <strong>Tianji Marvin M6S</strong> 机械臂和 <strong>WUJI Hand 2</strong> 灵巧手上，SFT 策略完成 <strong>23,414</strong> 次沙袋投掷，成功率为 <strong>99.7%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.42555/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">LIBERO-Lens: Benchmarking Vision-Language-Action Models under Lens Contamination</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.42533/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ThinkBackVLA: Reason What Broke, Return to the Familiar for Retraining-Free Adaptation to Compound Mid-Task Changes</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

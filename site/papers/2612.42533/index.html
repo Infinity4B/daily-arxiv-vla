@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ThinkBackVLA: Reason What Broke, Return to the Familiar for Retraining-Free Adaptation to Compound Mid-Task Changes - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究 vision-language-action（VLA） 策略在执行任务中遇到 mid-task changes（如目标消失、目标移动、抓取被遮挡、篮筐移动）时如何无重训练地适应 核心发现是：即使推理模型给出正确计划，或将机械手移动到正确位置，frozen VLA 仍可能因当前视觉场景过于陌生而失败 研究目标是提出 ThinkBackVLA，通过“诊断计划破损部件 + 只修复破损部分 + 将策略输入映射回熟悉场景”来提升冻结策略在复合变化下的成功率" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.42533">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-26">2026-12-26</time></p>
+        <h1 class="article-title">ThinkBackVLA: Reason What Broke, Return to the Familiar for Retraining-Free Adaptation to Compound Mid-Task Changes</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.42533" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.42533" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究 vision-language-action（VLA） 策略在执行任务中遇到 mid-task changes（如目标消失、目标移动、抓取被遮挡、篮筐移动）时如何无重训练地适应</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #177e89; --cover-to: #5ec2a8; --cover-spot: #c5f0de; --cover-ink: #f5fffb" aria-hidden="true">
+  <p class="note-cover-title">ThinkBackVLA: Reason What Broke, Return to the Familiar for Retraining-Free Adaptation to Compound Mid-Task Changes</p>
+</div></figure>
+        <p class="article-unit">论文作者为 Tsung-Lung Yang，所属机构为 National University, Sa…</p>
+        <ul class="article-facts"><li>arXiv 2612.42533</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者为 <strong>Tsung-Lung Yang</strong>，所属机构为 <strong>National University, San Diego, CA, USA</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究 <strong>vision-language-action（VLA）</strong> 策略在执行任务中遇到 <strong>mid-task changes</strong>（如目标消失、目标移动、抓取被遮挡、篮筐移动）时如何无重训练地适应</li><li>核心发现是：即使推理模型给出正确计划，或将机械手移动到正确位置，<strong>frozen VLA</strong> 仍可能因当前视觉场景过于陌生而失败</li><li>研究目标是提出 <strong>ThinkBackVLA</strong>，通过“诊断计划破损部件 + 只修复破损部分 + 将策略输入映射回熟悉场景”来提升冻结策略在复合变化下的成功率</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>贡献 1：证明“正确想法”和“正确位置”不足以让 <strong>frozen VLA</strong> 成功，任务失败主要来自陌生视觉输入，而非单纯的语言指令或几何位置错误</li><li>贡献 2：提出 <strong>ThinkBackVLA</strong> 框架，将计划拆成 <strong>WHAT / FROM / HOW / TO</strong> 四个部件，诊断哪些部件被破坏，并只修复这些部件</li><li>贡献 3：设计“熟悉视图”机制，通过坐标变换让 <strong>GR00T N1.7</strong> 策略在“未变化”的场景中表示中执行动作，再把动作映射回真实世界</li><li>贡献 4：构建 <strong>111 个 mid-task change</strong> 受控评测案例，覆盖单部件变化和复合变化，并在所有行动方式中使用同一推理结果进行公平比较</li><li>贡献 5：给出机器人推理的经验结论，包括“发现问题不等于解决问题”、目的性提示可提升替代物选择、可测量几何事实应交给 tracker 而非推理模型</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>ThinkBackVLA</strong> 包裹一个冻结的 <strong>GR00T N1.7</strong> 策略，不修改策略参数，只改变策略看到的输入和应用动作的位置</li><li>使用 <strong>Qwen3-VL-4B-Instruct</strong> 作为推理模型，结合变化前后图像、计划和 object tracker notes，判断 <strong>WHAT / FROM / HOW / TO</strong> 中哪些部件仍可用</li><li>对可测量部分（目标位置、篮筐位置、抓取空间）由 tracker 决定；对需要语义理解的部分（如目标缺失后选择替代物）由推理模型决定</li><li>对每个破损部件追问“它是为了什么”，再选择最熟悉的替代对象或位置，同时保留未破损的计划部分</li><li>关键创新是通过坐标变换构造熟悉视图：真实位置 <strong>x</strong> 被映射为 <strong>x~ = Rψ⁻¹(x-p)+h</strong>，策略输出动作 <strong>a~</strong> 再映射为真实动作 <strong>a = Rψ a~</strong></li><li>与 <strong>Re-Frame</strong> 等“回到熟悉状态”的思路相比，<strong>ThinkBackVLA</strong> 的新意在于将 tracking 与 reasoning 接入 frozen VLA，并统一处理目标缺失、遮挡、篮筐移动及其组合变化</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO-Object</strong> 模拟基准中的 <strong>10 个 pick-and-place</strong> 任务</li><li>主实验包含 <strong>111 个 mid-task change</strong> 案例：<strong>basket moved</strong> 29 例、<strong>target moved + blocked</strong> 24 例、<strong>target missing</strong> 29 例、<strong>missing target + basket moved</strong> 29 例</li><li>冻结策略为 <strong>GR00T N1.7</strong> 的 <strong>LIBERO-Object</strong> checkpoint；推理模型为 <strong>Qwen3-VL-4B-Instruct</strong>，约 <strong>4B</strong> 参数</li><li><strong>GR00T N1.7</strong> 的具体参数量未在原文中明确给出；策略使用 <strong>256-pixel</strong> 外部相机与腕部相机，每 <strong>8 control steps</strong> 查询一次，每 episode 最多 <strong>450 steps</strong></li><li>实验无重训练、无新演示；主实验在配备 <strong>NVIDIA RTX 4080 Laptop GPU（12 GB）</strong> 的笔记本上运行，总耗时约 <strong>3 小时</strong></li><li>替代物对包括 <strong>butter / cream cheese</strong>、<strong>ketchup / BBQ sauce</strong>、<strong>milk / orange juice</strong>；变化位置由随机采样生成，并由 scripted hand 验证可解</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为 <strong>LIBERO-Object</strong> 仿真器；当机械手距目标约 <strong>18 cm</strong> 时触发世界变化，变化持续到 episode 结束</li><li>主要指标为任务成功率，并报告 <strong>95% bootstrap intervals</strong>、按变化类型统计、单/双破损部件统计，以及 lift/place 过程指标</li><li>无变化基线中，<strong>GR00T N1.7</strong> 在 <strong>30 episodes</strong> 中成功率达 <strong>93%</strong>，说明策略本身在原始场景中可用</li><li>主实验平均成功率：<strong>ThinkBackVLA 69% [61, 77]</strong>、<strong>Go there 21% [15, 27]</strong>、<strong>Say it 1% [0, 3]</strong>、<strong>No reasoning 1/111</strong>、<strong>correct-thought upper limit 90/111（81%）</strong></li><li>单部件破损时，<strong>ThinkBackVLA</strong> 为 <strong>72%</strong>，<strong>Go there</strong> 为 <strong>36%</strong>，领先 <strong>36</strong> 个百分点；双部件复合破损时分别为 <strong>65%</strong> 与 <strong>6%</strong>，领先 <strong>59</strong> 个百分点</li><li>按变化类型统计：<strong>basket moved</strong> 为 <strong>26/29（90%）</strong>，<strong>target moved + blocked</strong> 为 <strong>19/24（79%）</strong>，<strong>target missing</strong> 为 <strong>16/29（55%）</strong>，<strong>missing + basket moved</strong> 为 <strong>15/29（52%）</strong></li><li>在 <strong>93 个正确 thought</strong> 案例中，<strong>ThinkBackVLA</strong> 成功率约 <strong>82%</strong>；错误选择替代对象的 <strong>18/58</strong> 缺失目标案例全部失败</li><li>熟悉视图的收益体现在两个阶段：<strong>ThinkBackVLA</strong> 在正确 thought 案例中抓起 <strong>83/93</strong> 个对象，而 <strong>Go there</strong> 仅抓起 <strong>47/93</strong>；抓起后放入篮筐的比例为 <strong>76/83</strong> vs <strong>24/47</strong></li><li>推理模型独立测试显示：在 <strong>86 个 missing-object</strong> 问题中，step-by-step 推理能发现 <strong>86/86</strong> 目标缺失，但只给出 <strong>1/86</strong> 有效替代物；加入目的性提示后有效替代物提升至 <strong>30/42（71%）</strong></li><li>当目标只是移动时，无需推理的固定 shift rule 可把成功率从 <strong>0%</strong> 提升到 <strong>87%</strong>，两次移动时提升到 <strong>97%</strong>，说明可测量变化应交给 tracker 或规则处理</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.42549/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Bringing $π_{0.5}$ to 60 Hz: Real-Time Inference for Dynamic Dexterous Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.42510/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Narua-0: An Agentic-Native Model for Embodied Navigation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

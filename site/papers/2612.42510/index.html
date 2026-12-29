@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Narua-0: An Agentic-Native Model for Embodied Navigation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Narua-0，一个面向具身导航的 agentic-native 模型，在 embodied harness 内完成指令理解、规划、观察、空间记忆和错误恢复。 研究目标是解决端到端 VLA 模型训练数据量大、计算昂贵且绑定特定机器人形态，以及闭源云端 VLM 系统无法本地部署的问题。 Narua-0 使用紧凑 VLM 和本地 point-goal controller，仅依赖机载传感器和相对里程计，无需远程模型或密集动作预测。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.42510">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-26">2026-12-26</time></p>
+        <h1 class="article-title">Narua-0: An Agentic-Native Model for Embodied Navigation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.42510" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.42510" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Narua-0，一个面向具身导航的 agentic-native 模型，在 embodied harness 内完成指令理解、规划、观察、空间记忆和错误恢复。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #3f6ee8; --cover-to: #6fa7ff; --cover-spot: #d5e6ff; --cover-ink: #f7fbff" aria-hidden="true">
+  <p class="note-cover-title">Narua-0: An Agentic-Native Model for Embodied Navigation</p>
+</div></figure>
+        <p class="article-unit">EvoVerse Lab at Shenzhen Research Institute of Big…</p>
+        <ul class="article-facts"><li>arXiv 2612.42510</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>EvoVerse Lab at Shenzhen Research Institute of Big Data</strong>（作者：Xiao Liu、Jianghao Leng、Xiongji Yang、Guangxu Zhu）</li><li><strong>AgiBot</strong>（作者：Yifan Du、Minghui Jia、Jinming Li、Qiwei Xu、Senhong Huang）</li><li><strong>The Chinese University of Hong Kong, Shenzhen</strong>（作者：Xiao Liu、Jianghao Leng、Xiongji Yang、Guangxu Zhu）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Narua-0</strong>，一个面向具身导航的 <strong>agentic-native</strong> 模型，在 <strong>embodied harness</strong> 内完成指令理解、规划、观察、空间记忆和错误恢复。</li><li>研究目标是解决端到端 <strong>VLA</strong> 模型训练数据量大、计算昂贵且绑定特定机器人形态，以及闭源云端 <strong>VLM</strong> 系统无法本地部署的问题。</li><li><strong>Narua-0</strong> 使用紧凑 <strong>VLM</strong> 和本地 <strong>point-goal controller</strong>，仅依赖机载传感器和相对里程计，无需远程模型或密集动作预测。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出首个与 <strong>embodied harness</strong> 共同设计的具身导航模型 <strong>Narua-0</strong>，可在真实硬件本地运行而不依赖闭源云端模型。</li><li>设计以拓扑图记忆为核心的 <strong>Embodied Navigation Harness</strong>，提供 <strong>update_plan</strong>、<strong>observe</strong>、<strong>delegate</strong>、<strong>observe_map</strong>、<strong>tag_node</strong>、<strong>retrace</strong> 和 <strong>stop</strong> 等紧凑工具。</li><li>提出 <strong>ARGR</strong>（Autonomous Rollout with GT-Guided Recovery），将失败 rollout 转化为保留真实错误和恢复步骤的闭环训练数据。</li><li>通过 <strong>RUFT</strong> 和在 harness 内的在线 <strong>GRPO</strong> 后训练，仅用 <strong>4.3k</strong> 模拟 episode 和 <strong>18 H100 GPU-hours</strong> 将基座模型成功率从 <strong>9.3%/10.4%</strong> 提升到 <strong>71.5%/73.3%</strong>。</li><li>仅使用仿真训练即可获得零样本迁移能力，支持真实机器人部署、跨控制器迁移和长时程重建场景导航。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Narua-0</strong> 以 <strong>Qwen3.5-9B</strong> 初始化，保留视觉编码器、tokenizer 和原生 tool-call 格式，每个回合输出简短思考与结构化工具调用。</li><li>模型运行在共享 harness 接口中：harness 执行工具调用、返回紧凑反馈，并维护 append-only 多轮上下文和 <strong>KV-cache prefix reuse</strong> 以加速长程推理。</li><li>局部运动由冻结的 <strong>point-goal controller</strong> 完成：VLM 只选择相机视角和二维地面点，harness 用深度图投影到三维目标，控制器基于传感器、里程计和目标输出低层动作。</li><li><strong>Embodied harness</strong> 从机载 RGB-D 和相对里程计构建动态拓扑图，节点保存位姿、楼层高度和可选语义标签，边保存可回放里程计路径，用于地图回忆、错误回溯和闭环数据采集。</li><li>数据生成 <strong>ARGR</strong> 让专家 VLM 自主导航，仅在偏离路线、停滞或错过停止点时提供短时真值引导，并在导出前移除引导信息，保留错误与恢复轨迹。</li><li>后训练分为两阶段：先用 turn-masked <strong>RUFT</strong> 只更新自主决策轮次，同时独立训练 point-goal controller；再用 <strong>GRPO</strong> 在 harness 内采样整条 rollout，使用二元终端成功奖励、组内优势中心化和逐轨迹平均损失。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>评测使用 <strong>Habitat</strong> 模拟器中的 <strong>R2R-CE</strong> 和 <strong>RxR-CE</strong> 的 <strong>val_unseen</strong> 划分。</li><li>训练数据为 <strong>ARGR</strong> 生成的 <strong>4.3k</strong> 仿真 episode 闭环轨迹，不依赖百万级人工或离线大规模导航样本。</li><li>模型规模：VLM 为 <strong>9B</strong> 参数的 <strong>Narua-0 9B</strong>（基于 <strong>Qwen3.5-9B</strong>）；point-goal controller 为独立小型冻结/训练控制器，正文未给出具体参数量。</li><li>控制器包括附录提到的 <strong>Flow-Critic RGB-D controller</strong> 和 <strong>SRU pure-depth controller</strong>，用于支持仿真训练、真实部署和跨控制器迁移。</li><li>训练资源为 <strong>18 H100 GPU-hours</strong>，主要覆盖 harness 内后训练流程；推理和部署强调本地 onboard 运行。</li><li>额外验证包含真实机器人部署、零样本 object-goal navigation 和长时程重建场景，但正文摘录未给出统一数据集名称。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>主要指标包括 <strong>NE</strong>、<strong>OSR</strong>、<strong>SR</strong>、<strong>SPL</strong>（R2R-CE）以及 <strong>NE</strong>、<strong>SR</strong>、<strong>SPL</strong>、<strong>nDTW</strong>（RxR-CE）。</li><li><strong>Narua-0 9B RUFT</strong> 在 <strong>R2R-CE</strong> 达到 <strong>66.7% SR</strong>，在 <strong>RxR-CE</strong> 达到 <strong>69.4% SR</strong>，已超越多个零样本闭源 VLM 系统和开源端到端 VLA。</li><li>加入在线 <strong>GRPO</strong> 后，<strong>Narua-0 9B</strong> 在 <strong>R2R-CE</strong> 达到 <strong>71.5% SR</strong>、<strong>3.67 m NE</strong>、<strong>82.1% OSR</strong> 和 <strong>54.1% SPL</strong>；在 <strong>RxR-CE</strong> 达到 <strong>73.3% SR</strong>、<strong>3.19 m NE</strong>、<strong>48.2% SPL</strong> 和 <strong>52.8% nDTW</strong>。</li><li>相比基座模型的 <strong>9.3%</strong> 和 <strong>10.4%</strong> 成功率，方法提升显著，且训练计算量比大型 <strong>VLA</strong> 少约 <strong>20 到 200 倍</strong>。</li><li>在无 <strong>NavMesh</strong> 路径规划的方法中，<strong>Narua-0</strong> 的 <strong>R2R-CE OSR（82.1%）</strong> 和 <strong>RxR-CE NE（3.19 m）</strong> 处于第二，仅低于 <strong>NavGPT-3</strong>。</li><li>冻结模型零样本迁移到真实机器人和长时程重建场景，证明同一 harness 接口支持仿真到真实部署。</li><li>消融和迁移实验验证了 harness、<strong>RUFT</strong>、在线 <strong>RL</strong>、<strong>KV-cache prefix reuse</strong>、跨控制器迁移、零样本 object-goal 和真实部署的有效性（具体数值因原文截断未完整展示）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.42533/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">ThinkBackVLA: Reason What Broke, Return to the Familiar for Retraining-Free Adaptation to Compound Mid-Task Changes</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.42338/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Code2World2Action: Code-Guided World Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

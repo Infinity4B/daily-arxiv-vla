@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Don&#x27;t Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究分层 VLA 机器人智能体中慢速视觉语言规划器与快速 VLA 策略之间的运行时调度问题，且不需要重新训练 planner 或 VLA。 核心问题是规划器延迟会同时造成等待带来的时间税、继续执行已完成子目标的错误税，以及提前请求计划导致的过期坐标错误。 目标是设计免训练调度器 Prefetch-ReGround / PR-deadline，在闭环延迟仿真中提升按时任务成功率，并在延迟或截止期变化时自适应运行。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.41960">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-25">2026-12-25</time></p>
+        <h1 class="article-title">Don&#x27;t Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.41960" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.41960" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究分层 VLA 机器人智能体中慢速视觉语言规划器与快速 VLA 策略之间的运行时调度问题，且不需要重新训练 planner 或 VLA。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">Don&#x27;t Wait for the Brain: Latency-Aware Plan Prefetching and Re-grounding for Hierarchical VLA Agents</p>
+</div></figure>
+        <p class="article-unit">华南农业大学 数学与信息学院</p>
+        <ul class="article-facts"><li>arXiv 2612.41960</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>华南农业大学</strong> 数学与信息学院</li><li><strong>电子科技大学（中山研究院）</strong> 计算机学院</li><li><strong>苏州工学院</strong> 电气与自动化学院</li><li><strong>深圳技术大学</strong> 大数据与互联网学院、人工智能学院</li><li><strong>伍伦贡大学</strong> 计算与信息技术学院</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究分层 <strong>VLA</strong> 机器人智能体中慢速视觉语言规划器与快速 <strong>VLA</strong> 策略之间的运行时调度问题，且不需要重新训练 planner 或 VLA。</li><li>核心问题是规划器延迟会同时造成等待带来的时间税、继续执行已完成子目标的错误税，以及提前请求计划导致的过期坐标错误。</li><li>目标是设计免训练调度器 <strong>Prefetch-ReGround / PR-deadline</strong>，在闭环延迟仿真中提升按时任务成功率，并在延迟或截止期变化时自适应运行。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>论文用配对控制实验分离并量化三种失败机制：等待规划器的时间税、继续旧子目标的错误税、缓存计划坐标过期导致的误差税。</li><li>提出免训练调度层 <strong>PR-deadline</strong>，组合子任务时长触发的预取请求、基于前瞻准确率和截止期的预取深度选择，以及采纳时基于当前图像的 <strong>re-grounding</strong>。</li><li>在 <strong>RoboMME</strong> 的 350 个测试场景、超过 65,000 次 rollout 上进行配对评估，覆盖 oracle 组件、学习组件和实测计算成本，明确方法有效区间与失效区间。</li><li>对比按条件验证选择的固定规则，证明 <strong>PR-deadline</strong> 在真实规划器上可匹敌且无需逐条件搜索；selector 冻结后在 18 次条件迁移中 15 次落后，延迟变化最多落后 38 个百分点。</li><li>给出边界结论：对 <strong>17.6 s</strong> 推理规划器可把 on-time success 从 2.9% 提升到 9.7%，对 <strong>1.4 s</strong> 本地规划器无统计显著收益，且全学习组件下绝对成功率仍低。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>调度器作为黑盒层插在冻结 planner 与 <strong>π0.5-based VLA</strong> 之间，不训练 planner/VLA，仅从 rollout 估计时长表和准确率表。</li><li>请求时机使用零延迟训练 rollout 得到的子任务时长分位数，当剩余最可能结束时间不超过当前请求延迟时提前请求下一计划。</li><li>预取深度由 <strong>deadline-aware horizon</strong> 决定：估计当前提前询问的准确率、稍后询问的准确率、剩余时间、延迟和截止期，用正态 CDF 判断 reactive 是否可能按时，再选择最靠前且可靠的前缀。</li><li>对提前返回的计划保留文本并缓存，在采纳时用当前图像重新定位坐标，执行约 0.3 s 的固定 hold 以匹配 4B grounding 成本。</li><li>移除 timing oracle 时，用基于本体感知的梯度提升分类器预测子任务完成，并以延迟切换轨迹训练，配合 believed subtask 索引和 watchdog。</li><li>创新点是将 planner 前瞻准确率与 deadline/latency 权衡结合，并用廉价 re-grounding 修复缓存坐标过期，而非依赖固定 horizon 或逐条件选择器。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>RoboMME</strong> 操作用基准的 7 个任务：PickXtimes、SwingXtimes、ButtonUnmaskSwap、VideoUnmaskSwap、BinFill、PatternLock、RouteStick，测试集每任务 50 episodes，共 350 scenarios。</li><li>使用 validation split 校准调度器与 selector；零延迟 rollout 用于时长表，140 个 validation episodes 用于 per-condition selector 比较；总实验超过 65,000 rollouts。</li><li>模型包括冻结的 <strong>π0.5-based VLA</strong>（<strong>MME-VLA</strong> grounded-subgoal 变体，16-action chunks、20 Hz）、zero-shot <strong>Qwen3-VL-8B</strong> planner、8B grounder、gradient-boosted completion detector 和 synthetic planner；论文未给出 VLA 总参数量，但涉及 4B/8B 本地规划器。</li><li>训练/计算资源以闭环仿真为主，使用 <strong>A800</strong> 报告本地 4B/8B planner 时延，注入延迟为 0.3、1、3、6、20 s，额外 subgoal 成本 0.3 s，re-ground hold 0.3 s；调度层免训练，完成检测器单独训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境是 <strong>RoboMME</strong> 闭环仿真并注入 planner 延迟，报告 success@4000（200 s）和 success@1300（65 s / on-time success），按场景、VLA seed 和 GPU 类型配对，使用 95% bootstrap 区间。</li><li>主要指标包括 success@4000、success@1300、steps to success、latency overhead recovery、相对最佳规则的 maximum gap，以及条件迁移中的 paired success difference。</li><li>等待规划器造成显著时间税：3 s 延迟下 steps 约 1.9 倍，20 s 下约 5.9 倍；继续执行旧子目标使 3 s 下 success 从 92% 降到 60%，官方逐 chunk 查询协议在 3 s 下 success@1300 降到 33%。</li><li>在 oracle plan content 下，<strong>PR-deadline</strong> 将 6 s 延迟下 success@1300 提高约 16.3 个百分点（74% 到 90%），20 s 下提高约 60.3 个百分点（20% 到 81%），且 re-grounding 在 3/6/20 s 下分别增加约 4.6、6.0、3.7 个百分点 success@4000。</li><li>在 learned planner/grounder/detector 和 measured computation 下，<strong>17.6 s</strong> 推理规划器的 on-time success 从 2.9% 提升到 9.7%，但 <strong>1.4 s</strong> 本地规划器无统计显著提升，全学习组件绝对成功率仍低。</li><li>在 11 个 planner/latency/deadline 条件下，<strong>PR-deadline</strong> 与最佳规则的最大差距为 6.0 个百分点，固定规则最大差距为 17.1–43.6 个百分点；per-condition selector 在真实规划器上可匹敌，在 synthetic planner 上最多高 6 个百分点，但冻结后迁移性能显著下降。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.41990/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Decoupled Counterfactual Action Distillation: Resolving the Debiasing-Manipulation Conflict in Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.41909/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DexWAR: Reliable Dexterous Manipulation via World Model-Guided Action Refinement</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

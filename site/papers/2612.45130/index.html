@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>S$^2$Ctrl: Speculative Steering for Non-Blocking VLA Control - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 S²Ctrl，一个面向非阻塞式视觉-语言-动作（VLA）控制的推测式引导（speculative steering）框架，让独立的通用 VLM 与预训练 VLA 协作，而无需把 VLM 推理放入控制回路的关键路径。 核心问题：VLM 语义推理延迟高且可能做出有害干预；同时 VLA 在执行期间可能自行解决问题，使早期准备好的纠正信号&quot;过期&quot;。 研究目标：在保持 VLA 原生技能与原地执行节奏的前提下，选择性地把外部分步推理信号注入控制过程，提升泛化（位置/任务/物体/语言扰动）成功率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.45130">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-28">2026-12-28</time></p>
+        <h1 class="article-title">S$^2$Ctrl: Speculative Steering for Non-Blocking VLA Control</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.45130" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.45130" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 S²Ctrl，一个面向非阻塞式视觉-语言-动作（VLA）控制的推测式引导（speculative steering）框架，让独立的通用 VLM 与预训练 VLA 协作，而无需把 VLM 推理放入控制回路的关键路径。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.45130.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.45130.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.45130.webp" alt="S$^2$Ctrl: Speculative Steering for Non-Blocking VLA Control 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">武汉大学 (Wuhan University)：Chujie Wang、Xi Chen、Chu He</p>
+        <ul class="article-facts"><li>arXiv 2612.45130</li><li>6 节精读</li><li>约 14 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>武汉大学</strong> (Wuhan University)：Chujie Wang、Xi Chen、Chu He</li><li><strong>香港科技大学</strong> (The Hong Kong University of Science and Technology)：Yuhao Pan、Zien Wang、Wenchao Xu</li><li><strong>西安电子科技大学</strong> (Xidian University)：Sibo He（共同第一作者）</li><li>论文题为 <strong>S²Ctrl: Speculative Steering for Non-Blocking VLA Control</strong>，arXiv:2612.45130v1 [cs.RO]</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>S²Ctrl</strong>，一个面向非阻塞式视觉-语言-动作（VLA）控制的<strong>推测式引导（speculative steering）</strong>框架，让独立的通用 VLM 与预训练 VLA 协作，而无需把 VLM 推理放入控制回路的关键路径。</li><li>核心问题：VLM 语义推理延迟高且可能做出<strong>有害干预</strong>；同时 VLA 在执行期间可能自行解决问题，使早期准备好的纠正信号"过期"。</li><li>研究目标：在保持 VLA 原生技能与原地执行节奏的前提下，选择性地把外部分步推理信号注入控制过程，提升泛化（位置/任务/物体/语言扰动）成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>推测式引导（Speculative steering）</strong>：将"引导信号生成"与"是否干预的决策"解耦，使独立预训练的 VLM 与 VLA 可协作，同时不阻塞控制环路。</li><li><strong>跨时间语义对齐（Cross-Temporal Semantic Alignment, CTSA）</strong>：轻量模块学习早期引导信号何时应影响当前动作，显式建模"救援（rescue）vs 有害（harm）"的权衡。</li><li><strong>泛化与技能保持</strong>：在 <strong>LIBERO</strong> 与 <strong>LIBERO-Pro</strong> 上共 10,000 配对 episode，四种扰动下平均成功率提升 <strong>+3.31 pp</strong>，且大部分收益来自"保留原有策略技能"。</li><li><strong>负面发现与机制诊断</strong>：揭示"救援最多 ≠ 成功率最高"——去掉 CTSA 后救援从 75 增至 111，但有害干预从 19 暴增至 197，整体成功率反低于基线。</li><li><strong>零重训练迁移</strong>：冻结的 CTSA 可在不同 VLM 与不同 VLA 实现之间直接迁移（如 Qwen3.8-27B → Qwen3.5-9B）。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>推测执行流程</strong>：VLA 按 chunk 持续执行动作 $A_t^\pi=\pi(o_t,\ell)$；独立 VLM 在 $\tau=0$ 对首帧进行单次查询，定位目标/放置点并预测支撑面类型与抓取类型，异步准备候选引导信号。</li><li><strong>效用建模</strong>：定义 $U_k(x_t)=\mathbb{E}[Y_t^k - Y_t^0 \mid x_t]=P_k^{rescue}(x_t)-P_k^{harm}(x_t)$，区分"救援"与"有害干预"。</li><li><strong>异步语义锚点</strong>：通过标定相机反投影盒中心并与支撑面平面求交，获得图像坐标 $(u_{tgt},u_{dst})$ 与 3D 路径点 $(p_{tgt},p_{dst})$；锚点年龄为 $t-\tau$，延迟到达的锚点仍可指导搬运阶段。</li><li><strong>CTSA 架构</strong>：在当前 VLA 主视图特征网格 $F_t$ 上采样目标点、放置点与"策略意图点" $u_\pi(t)$（沿提议运动前 10cm 投影）；六类归一化特征投影到 192 维，加入动作专家 token 与 41 维几何/夹爪/运动/时序特征 $g_t$；两层四头 Transformer 处理 9 个 token，输出 $\hat{u}_k$、$\hat{r}_k$、$\hat{h}_k$ 与有界 3D 修正 $\Delta\hat{p}\in\mathbb{R}^6$。</li><li><strong>选择性执行与三类操作</strong>：接受条件为 $\hat u_k&gt;\alpha_k,\ \hat r_k&gt;\beta_k,\ \hat h_k&lt;\gamma_k$；操作包括<strong>目标重定向</strong>、<strong>抓取恢复</strong>、<strong>目的地重定向</strong>，执行后交还控制权给 VLA。</li><li><strong>反事实学习</strong>：在同一保存的模拟器状态上回滚"仅 VLA"与"先纠正再 VLA"两条续演，构造 $\Delta y\in\{+1,-1,0\}$ 标签；损失由 $\mathcal{L}_{util}+\mathcal{L}_{pass}+\mathcal{L}_{rescue}+\mathcal{L}_{harm}+\mathcal{L}_{fp}+\mathcal{L}_{\Delta p}$ 组成。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：<strong>LIBERO</strong>（Spatial / Object / Goal / Long 四套件，40 个任务、每任务 50 个初始状态）、<strong>LIBERO-Pro</strong>（Position / Task / Object / Language 四种扰动）、<strong>LIBERO-90</strong>（仅用于训练与校准 CTSA，13 个场景 1,522 例训练 + 4 个不相交场景 529 例选择/阈值校准）。</li><li><strong>评估规模</strong>：共 <strong>10,000 配对 episode</strong>（8,000 Pro + 2,000 Standard）；消融子集 2,000 对；训练数据来自 396 个 episode 的 1,546 对反事实样本。</li><li><strong>模型</strong>：VLA 使用冻结的 <strong>π0.5</strong>（RLinf 微调 checkpoint）；VLM 使用冻结的 <strong>Qwen3.8-27B</strong>，迁移实验使用 <strong>Qwen3.5-9B</strong>。</li><li><strong>可训练参数</strong>：仅 CTSA <strong>1.71M</strong> 参数，两个基础模型完全冻结。</li><li><strong>训练/推理资源</strong>：<strong>NVIDIA A800 GPU</strong>，使用 vLLM 并发推理进行在线（live）评测；CTSA 单次前向中位延迟 3.09 ms（折合每步 0.12 ms）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>基线设置</strong>：与共享完全相同初始模拟器状态和确定性 flow-matching 噪声的 <strong>Direct</strong>（纯 π0.5）进行配对比较；主要指标为成功率、百分点差值 Δ(pp)、两侧精确 <strong>McNemar 检验</strong>、干预率与救援/有害计数（R/H）。</li><li><strong>主结果（8,000 LIBERO-Pro 对）</strong>：62.50% → <strong>65.81%</strong>（<strong>+3.31 pp</strong>，$p=1.94\times10^{-24}$，净增 265 次成功）；Position+Task 子集 45.00% → <strong>52.15%</strong>（<strong>+7.15 pp</strong>，$p=5.14\times10^{-43}$），50 个配对队列 <strong>50 胜 0 负</strong>。</li><li><strong>分套件</strong>：Goal <strong>+7.75 pp</strong>（其中 Position 从 38.8% → 56.2%，+17.4 pp）、Spatial <strong>+6.35 pp</strong>；Object 套件 <strong>−1.20 pp</strong>（外观替换导致 VLM 定位错误）。</li><li><strong>技能保持</strong>：Standard 设置仅干预 <strong>14/2,000（0.70%）</strong>，成功率 88.30% vs 88.55%（$p=0.597$）；全部 10,000 对干预率仅 <strong>6.96%</strong>；全部设置 67.71% → <strong>70.31%</strong>（+2.60 pp）。</li><li><strong>选择性消融（2,000 对）</strong>：去 CTSA 后干预 21.90%、R/H = 111/197、成功率 63.85%（低于 Direct 的 67.55%）；恢复 CTSA 后 R/H = <strong>75/19</strong>，有害干预减少 <strong>90.4%</strong>，成功率 <strong>70.90%</strong>（相对无门控控制器 <strong>+7.05 pp</strong>）。</li><li><strong>几何启发式无法替代</strong>：Tuned heuristic（无 CTSA）达 55.75% Task 但产生 124 次有害干预、整体仅 65.85%；S²Ctrl 以 75.1% 更少的目标重定向（50 vs 201）达到 56.00% Task，整体 <strong>+5.05 pp</strong>（$p=2.83\times10^{-12}$）。</li><li><strong>Oracle 3D 锚点</strong>：将有害干预从 19 降至 5，但整体成功率 70.65% 未超过使用冻结 VLM 锚点的 70.90%——说明"执行期仲裁"比单纯定位精度更关键。</li><li><strong>延迟鲁棒性</strong>：锚点释放步从 0 延迟到 100（0–5 s）时，成功率从 52.38% 平滑降至 49.25%，全程仍高于 Direct（44.13%）至少 <strong>+5.13 pp</strong>，有害干预稳定在 4–6 次。</li><li><strong>在线并发效率（240 对）</strong>：S²Ctrl (Live, 27B) 用时 16.6 s/episode、成功率 50.00%；S²Ctrl (Live, 9B) <strong>52.92%</strong>（+5.83 pp，$p=0.0043$）、15.3 s/episode，均优于 Direct（47.08%）和 Harness VLA 在 1×–4× 步数预算下的表现（16.25%–48.33%）。</li><li><strong>开销对比</strong>：相对 Harness VLA 的 10,000 步设置，VLM 轮次减少约 <strong>75×</strong>（0.65 vs 48.8）、输入 token 减少 <strong>&gt;6,000×</strong>（418 vs 2,526,367）；总模拟步数减少 0.96%，被救援 episode 平均步数缩短 <strong>37.6%</strong>（266.2 → 166.0）。</li><li><strong>零重训练迁移</strong>：冻结 CTSA 在替换 VLM（Qwen3.8-27B → Qwen3.5-9B）后仍保持增益（P+T <strong>+8.50 pp</strong>），验证接口级可迁移性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.45377/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">PodeRUA: Pointing and Coding Turn Small VLMs into Robot-Use Agents</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.45040/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">AlphaBrain 2.0: A Brain-Inspired Embodied Foundation Model with Ultra-Long Memory and Safe Control</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
