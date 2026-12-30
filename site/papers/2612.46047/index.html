@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TCR-ARM: Tactile Context Representation and Action Refinement for Contact-Rich Robotic Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 TCR-ARM，一种面向接触丰富机器人操作的视觉-语言-动作（VLA）策略，核心目标是协调“持久触觉上下文”与“选择性局部动作细化”。 论文要解决的问题是：触觉信息不应均匀影响控制；接触状态和交互进度需要持续上下文，而触觉驱动的局部修正应被选择性应用，避免无关或微弱触觉导致不必要修正。 方法通过共享触觉编码器产生两种接口：紧凑触觉上下文用于 VLM 动作生成，空间密集触觉特征用于门控更新腕部视觉 token，并引入 路线感知触觉预训练（RAT） 训练两种接口的协同关系。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46047">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">TCR-ARM: Tactile Context Representation and Action Refinement for Contact-Rich Robotic Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46047" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46047" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 TCR-ARM，一种面向接触丰富机器人操作的视觉-语言-动作（VLA）策略，核心目标是协调“持久触觉上下文”与“选择性局部动作细化”。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46047.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46047.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46047.webp" alt="TCR-ARM: Tactile Context Representation and Action Refinement for Contact-Rich Robotic Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">上海交通大学（Shanghai Jiao Tong University）</p>
+        <ul class="article-facts"><li>arXiv 2612.46047</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>上海交通大学</strong>（Shanghai Jiao Tong University）</li><li><strong>Xense Robotics</strong></li><li><strong>复旦大学</strong>（Fudan University）</li><li><strong>东北大学</strong>（Northeastern University）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>TCR-ARM</strong>，一种面向接触丰富机器人操作的视觉-语言-动作（VLA）策略，核心目标是协调“持久触觉上下文”与“选择性局部动作细化”。</li><li>论文要解决的问题是：触觉信息不应均匀影响控制；接触状态和交互进度需要持续上下文，而触觉驱动的局部修正应被选择性应用，避免无关或微弱触觉导致不必要修正。</li><li>方法通过共享触觉编码器产生两种接口：紧凑触觉上下文用于 VLM 动作生成，空间密集触觉特征用于门控更新腕部视觉 token，并引入 <strong>路线感知触觉预训练（RAT）</strong> 训练两种接口的协同关系。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>TCR-ARM</strong> VLA 策略，通过互补触觉接口同时实现持久触觉上下文和选择性局部动作细化。</li><li>设计腕部视觉条件门控，独立于紧凑触觉上下文调节密集触觉更新，使局部细化强度可随腕部视觉上下文变化。</li><li>提出 <strong>RAT（Route-Aware Tactile Pretraining）</strong>，在预训练中采样无触觉、仅上下文、完整触觉三种路线，编码“细化启用时保留上下文”的非对称依赖。</li><li>在 <strong>6 个真实世界接触丰富机器人操作任务</strong>上取得 <strong>70.3% 平均成功率</strong>，比最强评估基线高 <strong>15.9 个百分点</strong>；RAT 相比全触觉训练提升 <strong>10.9 个百分点</strong>。</li><li>通过路线、门控、空间粒度、未来预测、泛化等消融实验验证两种触觉接口及 RAT 的作用。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>Mixture-of-Transformers</strong> 骨干，将 <strong>QWen3.5-2B VLM</strong> 与连续动作专家结合，生成动作块 <strong>H=40、d_a=20</strong>，每臂采用 10 维末端执行器动作。</li><li>触觉编码器由 <strong>DINOv3 ViT-B/16</strong> 初始化，并与策略联合优化；每侧使用当前触觉图像及前 3 帧历史，通过相对时间嵌入和交叉注意力聚合历史信息。</li><li>共享编码器输出两类表示：<strong>32 个紧凑上下文 token</strong> 进入 VLM 前缀；<strong>128 个空间密集 token</strong> 用于局部动作细化。</li><li>腕部视觉 token 通过交叉注意力查询密集触觉特征，并由腕部视觉条件 sigmoid 门控加权更新，更新结果再条件化动作专家。</li><li>使用冻结的 <strong>V-JEPA 2.1</strong> 编码器提供未来视觉潜在预测监督，并通过未来任务 token 与触觉上下文调制辅助学习。</li><li>加入二值接触状态分类监督，引导共享触觉编码器学习接触相关表示。</li><li>动作学习采用条件流匹配损失；RAT 在预训练中均匀采样 <strong>(0,0)、(1,0)、(1,1)</strong> 三种路线，满足“细化启用时上下文保留”的约束。</li><li>后训练和部署阶段均启用完整触觉路线；部署时接触头、未来预测器和 V-JEPA 教师不参与推理。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>预训练使用 <strong>1,500 小时触觉操作数据</strong>，覆盖 <strong>128 个任务</strong>。</li><li>数据组成包括 <strong>1,000 小时 UMI 数据</strong>和 <strong>500 小时机器人数据</strong>，涵盖整理、插入/装配和精细操作。</li><li>每个目标任务使用 <strong>100 条触觉演示</strong>进行后训练；目标任务的演示不包含在预训练语料中。</li><li>模型规模：VLM 为 <strong>QWen3.5-2B</strong>，触觉编码器为 <strong>DINOv3 ViT-B/16</strong>；原文未明确给出总参数量。</li><li>训练资源：原文未明确说明使用的 GPU/TPU 型号和数量。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>Flexiv Rizon4</strong> 机器人臂上的 6 个真实世界接触丰富任务，包括 <strong>Wipe Plate、Attach Pipette Tip、Insert Optical Module、Cap Pen、Insert Test Tube、Screw Light Bulb</strong>。</li><li>评估协议：每个任务每条件 <strong>20 次试验</strong>，关键实验使用 <strong>3 个随机种子</strong>，报告平均成功率和标准差。</li><li>主要指标：全任务成功率（%），以及消融中的阶段成功率、离线未来潜在 MSE 等。</li><li>主结果：<strong>TCR-ARM 平均成功率 70.3±1.27%</strong>，最强基线 <strong>Dream-Tac 为 54.4±0.48%</strong>，提升 <strong>15.9 个百分点</strong>。</li><li>TCR-ARM 在全部 6 个任务上均取得最高成功率，相对各任务最强基线提升 <strong>3.3 至 26.7 个百分点</strong>；擦盘和光学模块插入提升最大。</li><li>无触觉预训练版本仍达到 <strong>64.4±0.48%</strong>，超过 Dream-Tac <strong>10.0 个百分点</strong>；完整预训练再提升 <strong>5.9 个百分点</strong>。</li><li>RAT 相比全触觉训练 <strong>59.4%</strong> 提升 <strong>10.9 个百分点</strong>；相比独立路线 dropout 的最佳结果 <strong>65.6%</strong> 仍高 <strong>4.7 个百分点</strong>。</li><li>空间粒度消融：紧凑上下文 + 密集细化的组合达到 <strong>85.0% 平均阶段成功率</strong>，高于统一密集 <strong>73.8%</strong> 和统一紧凑 <strong>79.7%</strong>。</li><li>泛化结果：在未见笔颜色或背景变化的 Cap Pen 任务中达到 <strong>85%</strong>；未见纸杯放置任务达到 <strong>40%</strong>，高于对比方法。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46224/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">BAAI REAL: A Unified Evaluation Framework for Physical AI in Real-World Applications</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46019/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Idle-Frame Removal Can Erase Gripper Events: A Data-Export Pitfall in Vision-Language-Action Fine-Tuning</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

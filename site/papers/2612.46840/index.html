@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>InstantWAM: Instant World Action Model via Asymmetric One-Step Decoding - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文指出 World Action Models (WAM) 存在“对称解码（symmetric decoding）”的隐藏低效：每次重规划（replan）都从独立高斯噪声重新做多步生成，尽管上一轮预测中尚未执行的动作后缀已经描述了部分未来。 提出 InstantWAM，遵循“非对称”原则——首个动作规划从零完整生成，之后仅“更新已经在运动的未来”，从而把重复的多步生成降为单步解码。 目标是在不训练、不修改冻结模型的前提下大幅加速 WAM 闭环推理，同时保持与多步解码相当的成功率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46840">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">InstantWAM: Instant World Action Model via Asymmetric One-Step Decoding</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46840" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46840" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文指出 World Action Models (WAM) 存在“对称解码（symmetric decoding）”的隐藏低效：每次重规划（replan）都从独立高斯噪声重新做多步生成，尽管上一轮预测中尚未执行的动作后缀已经描述了部分未来。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46840.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46840.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46840.webp" alt="InstantWAM: Instant World Action Model via Asymmetric One-Step Decoding 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">浙江大学（Zhejiang University）——Guiyi Wu</p>
+        <ul class="article-facts"><li>arXiv 2612.46840</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>浙江大学</strong>（Zhejiang University）——Guiyi Wu</li><li><strong>香港中文大学（深圳）</strong>（The Chinese University of Hong Kong, Shenzhen）——Siyuan Xu（通讯作者）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文指出 <strong>World Action Models (WAM)</strong> 存在“对称解码（symmetric decoding）”的隐藏低效：每次重规划（replan）都从独立高斯噪声重新做多步生成，尽管上一轮预测中尚未执行的动作后缀已经描述了部分未来。</li><li>提出 <strong>InstantWAM</strong>，遵循“非对称”原则——首个动作规划从零完整生成，之后仅“更新已经在运动的未来”，从而把重复的多步生成降为单步解码。</li><li>目标是在<strong>不训练、不修改冻结模型</strong>的前提下大幅加速 WAM 闭环推理，同时保持与多步解码相当的成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>识别 WAM 中的 <strong>对称解码</strong> 低效问题，并提出 <strong>非对称解码</strong> 范式：先生成首个规划，再增量更新正在展开的未来。</li><li>提出 <strong>InstantWAM</strong>：将未执行的规划后缀作为<strong>持久生成状态（persistent generative state）</strong>跨重规划轮次携带，在<strong>一步 NFE</strong> 内完成更新，且完全基于冻结 WAM，无需训练。</li><li>给出误差传播与稳定性分析（时域先验传播界、共享噪声衰减、单步端点稳定性、序贯重规划稳定性的递推界）。</li><li>提出基于 WAM <strong>原生动作注意力（action attention）</strong> 对角线的复用寿命/重规划视界选择准则，替代固定视界或几何型自适应规则。</li><li>实证显示平均 NFE 从 <strong>10 降至 1.62</strong>，规划器调用快 <strong>3.19×</strong>，整回合规划快 <strong>2.47×</strong>，同时在 <strong>RoboTwin</strong> 与 <strong>LIBERO</strong> 上保持与 10 步 FastWAM 接近的性能。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>持久未来状态</strong>：将上一轮预测的动作块 $\widehat{\mathbf{A}}_r$ 中未执行的后缀用 <strong>shift-and-pad 算子</strong> $\mathcal{S}_{H_r}$ 对齐到新的规划窗口，得到“时间动作先验（temporal action prior）”；给出 $D_{r+1}\le\kappa_{H_r}e_r+\Delta_r(H_r)$、$\kappa_{H_r}\le\sqrt{H_r+1}$ 的一致性界。</li><li><strong>重新进入预训练流（re-entering the pretrained flow）</strong>：不以干净端点直接喂给速度场，而是按重入时刻 $\sigma$ 匹配均值与协方差，采样 $\mathbf{X}_{\sigma,r+1}=(1-\sigma)\bar{\mathbf{A}}_{r+1}+\sigma\bm{\epsilon}_r$；并证明<strong>共享噪声完全抵消</strong>，继承误差先被 $(1-\sigma)$ 衰减。</li><li><strong>一步解码</strong>：$\widehat{\mathbf{A}}_{r+1}=\mathbf{X}_{\sigma,r+1}-\sigma v_\theta(\mathbf{X}_{\sigma,r+1},\sigma;\mathbf{o}_{r+1})$，即仅 1 次网络函数评估（1 NFE），首个规划用 $K$ 步 bootstrap。</li><li><strong>稳定性分析</strong>：引入局部 Lipschitz 校正增益 $K_{\sigma,r+1}$、单步积分残差 $c_{\sigma,r+1}$，推导 $e_{r+1}\le\alpha_r e_r+\beta_r$ 与 $\limsup e_r \le \bar\beta/(1-\bar\alpha)$。</li><li><strong>注意力引导的复用寿命</strong>：对层/头平均后的行归一化动作注意力 $\mathbf{M}_r$ 取对角线，用半径 $\rho=2$ 的滑动平均 $s_r(H)$ 在候选集合 $\mathcal{H}$ 中取最小值确定最优执行视界 $H_r^{\star}$；针对注意力对角线呈 <strong>W 形（高–低–高–低–高）</strong> 双谷结构，避免“首个转折即停止”类规则的脆弱性。</li><li><strong>与已有方法的区别</strong>：不同于一致性/蒸馏/flow-map 等需改学习的单步策略（改传输路径），也不同于学习式 warm start 或 Sequential Flow Matching（需学习源分布或后验传输）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>评测基准：<strong>RoboTwin</strong>（含 <strong>RoboTwin 2.0</strong> 与 <strong>RoboTwin-15</strong> 子集）、<strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>。</li><li>涉及模型/基线：<strong>FastWAM</strong>（主要骨干，冻结）、<strong>FasterWAM</strong>、<strong>$\pi_{0.5}$</strong>，以及 <strong>PACE-inspired</strong> 重规划基线、<strong>AutoHorizon</strong> 改造基线。</li><li>模型规模与参数量：所给原文片段中未明确给出。</li><li>训练资源（GPU/TPU）：所给原文片段中未明确给出；方法本身为<strong>免训练（training-free）</strong> 推理加速，不涉及额外训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：闭环机器人操作仿真（RoboTwin 2.0 系列任务）与 LIBERO / LIBERO-Plus 基准，报告已接受随机种子的统计结果与不确定性。</li><li>主要指标：<strong>任务成功率</strong>、<strong>平均 NFE</strong>、<strong>规划器调用加速比</strong>、<strong>回合级规划加速比 / 延迟</strong>、闭环误差传播诊断。</li><li>关键结果：</li></ul>
+<p> - 平均网络函数评估从 <strong>10 NFE 降至 1.62 NFE</strong>。</p>
+<p> - 规划器调用速度提升 <strong>3.19×</strong>，回合级规划速度提升 <strong>2.47×</strong>。</p>
+<p> - <strong>RoboTwin</strong> 成功率 <strong>91.27%</strong>，对比 10 步 FastWAM 的 <strong>91.83%</strong>（几乎无损）。</p>
+<p> - <strong>LIBERO</strong> 成功率 <strong>95.75%</strong>。</p>
+<p> - 在准确性–效率前沿上优于现有 FastWAM 加速器，且无需重训练。</p></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46896/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">When and How to Apply Visual Instructions for Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46774/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Keep What You Know, Fix As You Go: Evolving Vision-Language-Action Models Beyond Demonstrations</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

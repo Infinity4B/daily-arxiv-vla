@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Deixis: Following Counterfactual Robot Instructions through Two Points - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文关注微调后的视觉-语言-动作模型（VLA）在反事实指令下仍重复训练动作、忽视指令的问题。 提出 Deixis：将指令仅通过两个图像点传给策略——一个拾取点和一个放置点，由独立的 pointer 视觉语言模型读取指令与图像后生成。 目标是让策略在固定提示和固定权重下，通过改变输入点来跟随新指令，并研究“策略是否还需要阅读文字”这一关键问题。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46275">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">Deixis: Following Counterfactual Robot Instructions through Two Points</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46275" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46275" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文关注微调后的视觉-语言-动作模型（VLA）在反事实指令下仍重复训练动作、忽视指令的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46275.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46275.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46275.webp" alt="Deixis: Following Counterfactual Robot Instructions through Two Points 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京邮电大学：Zijie Jin、Shuai Zhao（通讯作者）</p>
+        <ul class="article-facts"><li>arXiv 2612.46275</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京邮电大学</strong>：Zijie Jin、Shuai Zhao（通讯作者）</li><li><strong>北京大学</strong>：Chaomin Huang、Changyue Shi、Jianguo Qiu</li><li><strong>中国科学院自动化研究所</strong>：Haoran Tao</li><li><strong>清华大学</strong>：Tianchi Xu</li><li><strong>腾讯</strong>：Yufeng Zhang</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文关注微调后的视觉-语言-动作模型（VLA）在反事实指令下仍重复训练动作、忽视指令的问题。</li><li>提出 <strong>Deixis</strong>：将指令仅通过两个图像点传给策略——一个拾取点和一个放置点，由独立的 pointer 视觉语言模型读取指令与图像后生成。</li><li>目标是让策略在固定提示和固定权重下，通过改变输入点来跟随新指令，并研究“策略是否还需要阅读文字”这一关键问题。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>Deixis 两点接口</strong>：指令不直接进入动作策略，而是转化为拾取点和放置点，避免语言与已学动作记忆竞争。</li><li>在 <strong>X-VLA</strong> 和 <strong>π0.5</strong> 上验证：反事实指令成功率显著提升，错误放置显著下降。</li><li>证明固定策略权重时，仅重训 pointer 即可扩展语言能力：否定指令、翻译指令、三碗场景等均可在不改变策略权重的情况下改善。</li><li>系统比较“策略再读文字”的增益与代价：读文字对 <strong>X-VLA</strong> 的 CF-Object 有帮助，但在否定指令下会显著损害 <strong>π0.5</strong>。</li><li>提供针对两种 VLA 的输入改造与消融：<strong>X-VLA</strong> 使用中心化视图、相对动作参考点和额外 point tokens；<strong>π0.5</strong> 使用三圆盘掩码、局部裁剪和腕部图像控制。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Pointer</strong>：使用 <strong>Qwen3-VL-4B</strong> 全量微调，输入指令和正面相机图像，输出 0–1000 网格上的文本坐标，分别表示拾取点和放置点。</li><li><strong>训练标签</strong>：来自仿真器物体掩码中心；训练图像包括 LIBERO 场景、重排布局、否定表达、翻译指令、三碗场景和 VLABench 帧。</li><li><strong>策略接口</strong>：策略接收相机图像、两个点和固定提示；例如 <strong>X-VLA</strong> 使用固定提示“pick up the object and place it in the basket”，<strong>π0.5</strong> 使用“pick up the marked object and place it on the marked target”。</li><li><strong>X-VLA 适配</strong>：将正面图像平移到灰色画布中央，使当前点居中；动作和夹爪位置相对当前点水平坐标表达；夹爪闭合后切换到放置点；动作头增加 point tokens，并在训练中加入弯曲接近动作。</li><li><strong>π0.5 适配</strong>：正面图像仅在拾取点、放置点和夹爪周围保留三个圆盘，其余置灰；腕部图像在夹爪圆盘与当前点圆盘重叠前置灰；第三图像槽使用当前点附近的 64 像素裁剪。</li><li><strong>VLABench 设置</strong>：pointer 仅在首帧查询一次，两个策略在整个 episode 中复用该点；部分任务只使用拾取点。</li><li><strong>训练策略</strong>：从发布的 LIBERO checkpoint 微调，在 LIBERO-Spatial、LIBERO-Object、LIBERO-90 演示上训练；基线接收原始指令，Deixis 接收 pointer 预测点。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>数据集</strong>：<strong>LIBERO</strong>（Spatial、Object、90）、<strong>LIBERO-CF</strong>（<strong>CF-Spatial</strong>、<strong>CF-Object</strong>）、<strong>LIBERO-PRO</strong> 扰动、否定指令集、配对否定集、<strong>VLABench</strong>，以及中文、西班牙语、德语翻译指令验证集。</li><li><strong>测试设置</strong>：除 LIBERO-PRO 外，多数基准使用新的初始状态；报告三个 policy seeds，并使用 95% bootstrap 区间。</li><li><strong>模型规模</strong>：pointer 为 <strong>Qwen3-VL-4B</strong>；策略为 <strong>X-VLA-0.9B</strong> 和 <strong>π0.5</strong>；原文未明确给出 π0.5 参数量。</li><li><strong>训练数据规模</strong>：π0.5 及其基线额外使用 300 条随机布局脚本化 pick-and-place 演示；“matched data”基线额外使用 2,970 条脚本化机器人演示。</li><li><strong>训练资源</strong>：给定原文未明确说明 GPU/TPU 型号与数量。</li><li><strong>其他模型</strong>：使用 <strong>Qwen3-VL-8B</strong> 作为零样本 pointer 对照；文中还提到 <strong>OpenVLA-OFT</strong> 发布 checkpoint 的反事实失败现象。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：<strong>CF-Spatial</strong>、<strong>CF-Object</strong>、否定指令、配对否定、<strong>LIBERO-PRO</strong>、<strong>VLABench</strong>、翻译指令与消融实验。</li><li><strong>主要指标</strong>：任务成功率、错误对象放置率（Wrong）、首次稳定抓取是否为指令对象（Grasp/Other）、原始指令成功率、配对否定中是否重复放置同一错误碗。</li><li><strong>CF-Spatial 关键结果</strong>：<strong>X-VLA</strong> 成功率从 <strong>7.1%</strong> 提升到 <strong>53.0%</strong>，错误放置从 <strong>54.4%</strong> 降到 <strong>4.3%</strong>；<strong>π0.5</strong> 从 <strong>20.0%</strong> 提升到 <strong>61.4%</strong>，错误放置从 <strong>56.2%</strong> 降到 <strong>8.4%</strong>。</li><li><strong>CF-Object 关键结果</strong>：<strong>X-VLA</strong> 从 <strong>0.0%</strong> 提升到 <strong>23.3%</strong>；<strong>π0.5</strong> 从 <strong>16.7%</strong> 提升到 <strong>35.9%</strong>；错误放置分别从 <strong>70.2%</strong> 降到 <strong>7.9%</strong>、从 <strong>53.3%</strong> 降到 <strong>21.9%</strong>。</li><li><strong>否定指令关键结果</strong>：使用否定 pointer 后，<strong>X-VLA</strong> 成功率从 <strong>0.3%</strong> 提升到 <strong>83.1%</strong>，<strong>π0.5</strong> 从 <strong>0.3%</strong> 提升到 <strong>80.2%</strong>；约从“十里成一”提升到“约八成成功”。</li><li><strong>LIBERO-PRO 关键结果</strong>：目标改变时，<strong>X-VLA</strong> 从 <strong>31.0%</strong> 提升到 <strong>79.3%</strong>，<strong>π0.5</strong> 从 <strong>54.7%</strong> 提升到 <strong>79.7%</strong>；盘子移动时 <strong>X-VLA</strong> 从 <strong>0.0%</strong> 提升到 <strong>59.0%</strong>。</li><li><strong>VLABench 关键结果</strong>：Deixis 下首次抓取更常为指令对象，但任务完成率提升有限；<strong>π0.5</strong> 总任务完成数略增，<strong>X-VLA</strong> 在原始指令上成功率下降（<strong>53.3%→39.3%</strong>）。</li><li><strong>仅重训 pointer</strong>：否定 pointer 使两种策略在否定指令上大幅提升；翻译 pointer 提升中文和德语指令成功率，西班牙语在未重训时已可用。</li><li><strong>阅读文字的消融</strong>：<strong>X-VLA</strong> 在 half-fixed 训练并显示文字时 CF-Object 提升（约 <strong>32.0%–36.7%</strong>）且否定保持约 <strong>89%</strong>；<strong>π0.5</strong> 显示否定文字时成功率从 <strong>81.8%</strong> 降到约 <strong>59.0%</strong>，损害超过 20 个百分点。</li><li><strong>接口消融</strong>：<strong>X-VLA</strong> 改用机器人坐标系并将中心化视图改为带标记全图后，CF-Spatial 成功率约减半、错误放置翻倍；<strong>π0.5</strong> 去掉局部裁剪后 CF-Object 成功率约减半；学习 pointer 与 ground-truth 点在 CF-Spatial 上差距不超过 <strong>1.2</strong> 个百分点。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46477/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">When the Gate Does Not Gate: Bounded Memory Injection with Normalized Direction for Vision-Language-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46243/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">AlterVLA: A Vision-Language-Action Model with Latent Temporal Change Prediction for Autonomous Driving</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

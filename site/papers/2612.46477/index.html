@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>When the Gate Does Not Gate: Bounded Memory Injection with Normalized Direction for Vision-Language-Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究了记忆增强视觉-语言-动作模型（VLA）中“门控（gate）控制记忆注入强度”这一假设，发现该假设在常见设计中普遍失效。 揭示了门控退化现象：门控要么饱和（常接近 1），要么趋近于零，同时记忆投影的尺度向相反方向变化作为补偿；因此输入变化不再体现在门控上。 论文把根因归结为门控与投影之间的尺度耦合（scale coupling）：训练只约束二者乘积，导致门控既不能反映也不能限制实际注入强度。 提出 BIND-VLA（Bounded Injection with Normalized Direction），通过将方向与幅度解耦，使门控可辨识，并让记忆注入显式有界。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46477">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">When the Gate Does Not Gate: Bounded Memory Injection with Normalized Direction for Vision-Language-Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46477" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46477" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究了记忆增强视觉-语言-动作模型（VLA）中“门控（gate）控制记忆注入强度”这一假设，发现该假设在常见设计中普遍失效。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46477.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46477.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46477.webp" alt="When the Gate Does Not Gate: Bounded Memory Injection with Normalized Direction for Vision-Language-Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">上海交通大学（Huawei Ji、Yuanhao Sun）</p>
+        <ul class="article-facts"><li>arXiv 2612.46477</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>上海交通大学</strong>（Huawei Ji、Yuanhao Sun）</li><li><strong>中国科学院自动化研究所</strong>（Siting Wang）</li><li><strong>中国科学院大学</strong>（Siting Wang）</li><li><strong>理想汽车 Li Auto Inc.</strong>（Lei Ren、Kun Zhan、Xie Yan、Yuhui Wan、Cheng Deng）</li><li><strong>英国爱丁堡大学</strong>（Cheng Deng）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究了<strong>记忆增强视觉-语言-动作模型（VLA）</strong>中“门控（gate）控制记忆注入强度”这一假设，发现该假设在常见设计中普遍失效。</li><li>揭示了<strong>门控退化</strong>现象：门控要么饱和（常接近 1），要么趋近于零，同时记忆投影的尺度向相反方向变化作为补偿；因此输入变化不再体现在门控上。</li><li>论文把根因归结为<strong>门控与投影之间的尺度耦合（scale coupling）</strong>：训练只约束二者乘积，导致门控既不能反映也不能限制实际注入强度。</li><li>提出 <strong>BIND-VLA</strong>（Bounded Injection with Normalized Direction），通过将方向与幅度解耦，使门控可辨识，并让记忆注入显式有界。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>首次系统诊断并定位记忆增强 VLA 中的<strong>门控退化</strong>问题；测试了五种常见门控设计（Dot、Scaled Dot、MLP、MLP+Norm、Gated *h*），并给出理论分析：梯度对 log g 和 log s 相同，<code>∂L/∂log g = ∂L/∂log s</code>。</li><li>提出 <strong>BIND-VLA</strong>：把记忆残差更新写为 <code>Δh = ρ·g·‖h‖₂·d</code>；投影只决定方向（先对 h 正交化，再归一化），门控只决定固定更新预算 ρ 中的比例，使门控可辨识且注入严格有界。</li><li>门控值对应一个确定的表示旋转角度 <code>angle(h, h̃) = arctan(ρg)</code>，可视为对隐藏状态施加受控步长的球面旋转。</li><li>外部记忆架构把历史留在骨干网络之外：压缩器把每个过去时间步压成<strong>单个记忆 token</strong>，检索器在第 1 层后用多头交叉注意力为每个 token 单独检索，因此骨干序列长度不变。</li><li>用<strong>重构预训练目标</strong>（因果解码器 + teacher forcing）训练压缩器，提升单 token 瓶颈的摘要质量。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>方向分支</strong>：对投影结果 <code>z = W_O r</code> 去除其沿当前表示 h 的分量，再做 L2 归一化，得到 <code>d ⊥ h, ‖d‖₂ = 1</code>；投影的尺度因此完全不影响更新。</li><li><strong>幅度分支</strong>：两层 MLP 门控以 <code>[h; r]</code> 为输入（读取 r 而非 z，故与 <code>W_O</code> 尺度无关）输出标量 <code>g ∈ (0,1)</code>；相对幅度 <code>α = ρg</code>，其中 ρ 为固定、不可学习的更新预算（默认 <strong>ρ = 0.7</strong>）。</li><li><strong>性质保证</strong>：<code>u = ‖h̃−h‖₂/‖h‖₂ = ρg ≤ ρ</code>，门控可直接由更新读出（<code>g = u/ρ</code>）；缩放 <code>W_O</code> 不改变 d、g 与 Δh，尺度耦合消失。</li><li><strong>记忆压缩</strong>：冻结视觉编码器提取腕部与俯视视图特征 <code>X_τ</code>，拼接后加入可学习查询 <code>q_mem</code>，经 Transformer 编码器 <code>E_θ</code>，只保留查询位置输出为记忆 token；<code>M_t = [m_0; …; m_{t-1}]</code>。</li><li><strong>重构预训练</strong>：因果解码器 <code>D_φ</code> 以 <code>m_τ</code> 为首 token 重建特征，最小化 <code>L_rec</code> 均方误差；解码器在预训练后丢弃。</li><li><strong>上下文检索</strong>：在第 1 个骨干层后执行 <code>R_t = MHA(H_t, M_t, M_t)</code>，记忆仅作 key/value，不占骨干序列位置。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>MIKASA-Robo</strong>：记忆依赖操作基准，使用 9 个 Remember 任务（Remember Color 3/5/9、Remember Shape 3/5/9、Remember Shape–Color 3×2/3×3/5×3），另加 ShellGameTouch 与 InterceptMedium 用于对比已有工作。</li><li><strong>LIBERO</strong>：标准操作基准，使用 Spatial、Object、Goal、LIBERO-10 四个套件（几乎不需要历史，用于检验记忆是否损害无记忆策略）。</li><li>骨干模型：预训练 <strong>π0.5</strong> 策略，视觉编码器冻结。</li><li>训练资源：<strong>24 张 NVIDIA A800 GPU</strong>，两阶段各训练 <strong>10k 步</strong>（先以 L_rec 预训练压缩器，再联合优化策略与完整记忆模块）。</li><li>评估规模：MIKASA-Robo 每任务 100 回合，LIBERO 每任务 50 回合，每回合重置记忆库。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>主要指标：<strong>任务平均成功率（%）</strong>；诊断指标包括门控均值、投影尺度 <code>s = ‖z‖₂/‖h‖₂</code>、相对更新 <code>u = ‖h̃−h‖₂/‖h‖₂</code> 以及<strong>门控变异系数（CV）</strong>。</li><li><strong>9 个 Remember 任务</strong>：BIND-VLA 平均成功率 <strong>38.4%</strong>，比同架构的点积门控（32.4%）高 <strong>6.0</strong> 个点，比同 MLP 门控（28.1%）高 <strong>10.3</strong> 个点，证明增益来自融合规则，不只来自门控形式。</li><li><strong>5 个 MIKASA-Robo 任务</strong>：平均 <strong>52.2%</strong>，超过此前最强方法 <strong>MemoryVLA（41.2%）11.0</strong> 个点；在 RememberColor5/9 上分别领先 26 与 10 个点（56% 和 30%，随机水平 20% / 11%）。在相同 π0.5 骨干下，无记忆为 25.8%、Dot 为 46.4%、MLP 为 42.4%。</li><li><strong>LIBERO</strong>：BIND-VLA 平均 <strong>92.4%</strong>，与无记忆策略 <strong>92.2%</strong> 持平（并在 Goal 93.4、LIBERO-10 92.2 上最优）；而点积融合降至 <strong>84.8%</strong>，落后 <strong>7.4</strong> 个点。</li><li><strong>门控不再退化</strong>：BIND-VLA 门控变异系数约 <strong>50%</strong>，点积门控低于 <strong>5%</strong>；把门控固定为其均值会使平均成功率下降 <strong>9.2</strong> 个点，说明其输入依赖性真实有效。</li><li><strong>训练动态</strong>：Dot 门控很早就失去变化，BIND-VLA 门控的变异性持续增长；BIND-VLA 投影尺度增长超过两个数量级，但更新始终被 ρ 限制住，而 Dot 的更新随投影同步增长。</li><li><strong>消融</strong>：MLP+Norm（14.1%）、Dot+Ortho（11.3%）等变体均显著退化；另对注入层位置与更新预算 ρ 做了敏感性分析。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46521/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">DuoFrame: Steering Vision-Language-Action Models Towards Robust Spatial Grounding</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46275/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Deixis: Following Counterfactual Robot Instructions through Two Points</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

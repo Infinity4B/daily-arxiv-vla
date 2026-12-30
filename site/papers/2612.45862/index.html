@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Where and When to Steer: Training-Free Dual-Space Guidance for Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究 视觉-语言-动作（VLA）策略 因视觉捷径（visual shortcut）而“抓错物体”的失败问题：场景中出现多个物体时，模型常依据熟悉的场景配置而非语言指令去抓取已演示过的物体。 提出两个核心问题：引导应当作用在何处（Where） 与 引导应当在何时停止（When）；现有 反事实动作引导（CAG） 虽能提升语言响应性，但全时域持续引导会带来高计算开销，并干扰抓取与放置。 目标是在无需额外训练（training-free） 的前提下，对冻结的 flow-based VLA 进行自适应、双空间（视觉表征 + 去噪速度场）引导，并按本体感知信号及时交还控制权。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.45862">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">Where and When to Steer: Training-Free Dual-Space Guidance for Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.45862" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.45862" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究 视觉-语言-动作（VLA）策略 因视觉捷径（visual shortcut）而“抓错物体”的失败问题：场景中出现多个物体时，模型常依据熟悉的场景配置而非语言指令去抓取已演示过的物体。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.45862.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.45862.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.45862.webp" alt="Where and When to Steer: Training-Free Dual-Space Guidance for Vision-Language-Action Policies 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京邮电大学（Beijing University of Posts and Telecommunic…</p>
+        <ul class="article-facts"><li>arXiv 2612.45862</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京邮电大学</strong>（Beijing University of Posts and Telecommunications, Beijing, China）</li><li><strong>耀雾（深圳）科技有限公司</strong>（Yaowu (Shenzhen) Technology, Co. Ltd）</li><li>通讯作者：<strong>Qiang Wang</strong>（wangq@bupt.edu.cn）</li><li>作者：Tong Wang、Qiang Wang、Fangyi Jiang、Donghai Shi</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究 <strong>视觉-语言-动作（VLA）策略</strong> 因视觉捷径（visual shortcut）而“抓错物体”的失败问题：场景中出现多个物体时，模型常依据熟悉的场景配置而非语言指令去抓取已演示过的物体。</li><li>提出两个核心问题：<strong>引导应当作用在何处（Where）</strong> 与 <strong>引导应当在何时停止（When）</strong>；现有 <strong>反事实动作引导（CAG）</strong> 虽能提升语言响应性，但全时域持续引导会带来高计算开销，并干扰抓取与放置。</li><li>目标是在<strong>无需额外训练（training-free）</strong> 的前提下，对冻结的 flow-based VLA 进行自适应、双空间（视觉表征 + 去噪速度场）引导，并按本体感知信号及时交还控制权。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>通过<strong>机理诊断</strong>发现：中间视觉层（<strong>L6–L11</strong>）的短时表征编辑可重定向错误的抓取目标，而深度编辑（L12–L17）或全层编辑会产生大量 <strong>Type C</strong> 停滞/模糊行为失败。</li><li>提出<strong>语法匹配的视觉参考指令 GENERIC</strong>：将物体与空间限定词替换为“the object”，保留动词与目的地，使视觉方向与原指令 oracle 的余弦对齐从 <strong>0.3936（EMPTY）提升至 0.5008</strong>。</li><li>提出<strong>免训练自适应双空间路由器</strong>：用首个去噪步在有无指令下的速度差异 <strong>Δv₀</strong> 一次性选择 <strong>Hybrid（短时联合视觉+速度引导）</strong> 或 <strong>CAG（仅速度引导至抬起）</strong> 分支，开发集 AUROC 达 <strong>0.9643</strong>。</li><li>提出<strong>本体感知交接机制（Proprioceptive Handoff）</strong>：用夹爪开合带宽与抬升高度 <strong>z_t − z_grasp ≥ 30 mm</strong> 检测抬起后永久交还 Native 策略，检测到全部 224 次符合条件的抬升。</li><li>在 <strong>LIBERO-CF</strong> 上相对全时域动作空间与速度空间 CAG 分别提升 <strong>11.6 / 10.0 个百分点</strong> 的忠实成功率，并减少 <strong>23.4% / 29.0%</strong> 的 VLM 调用；在 <strong>WidowX-250S</strong> 真机上取得 <strong>56%</strong> 总体成功率（两个基线均为 40%）。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>基础策略</strong>：冻结的 flow-based VLA <strong>π₀.₅</strong>（基于 <strong>PaliGemma</strong> 骨干），输入语言指令、双相机视角与本体感知，输出动作块的速度场；执行前若干动作后重新规划。</li><li><strong>分支选择（第 0 块探测）</strong>：Δv₀ = ‖v₀(l) − v₀(l_∅)‖₂（EMPTY 清空全部指令），若 <strong>Δv₀ &lt; τ</strong> 选 Hybrid，否则选 CAG；仿真阈值 <strong>τ = 0.65</strong>，真机 <strong>τ = 4.95</strong>，均在评测前冻结。</li><li><strong>视觉空间编辑</strong>：对 <strong>L6–L11</strong> 有效视觉 token 施加 ĥ_j(l) = h_j(l) + α(h_j(l) − h_j(l_gen))，取 <strong>α = 0.5</strong>，仿真 <strong>K = 5</strong> 块、真机 <strong>K = 2</strong> 块；一次 GENERIC 前向同时提供视觉残差与速度参考缓存。</li><li><strong>速度空间引导</strong>：v_g(x,s) = v_c(x,s) + ω[v_c(x,s) − v(x,s;r)]，Hybrid 用 <strong>r = l_gen, ω = 1.0</strong>；CAG 用 <strong>r = l_∅, ω = 1.5</strong>（仿真）/ <strong>1.0</strong>（真机）。</li><li><strong>交接判据</strong>：连续四次落在 <strong>2 mm</strong> 开启带宽内的读数锁定 <strong>z_grasp</strong>，抬升超过 <strong>30 mm</strong> 即丢弃待执行动作并以 Native 重新查询；真机额外设 <strong>6 块 CAG 上限</strong>。</li><li>基线为 <strong>TF-CAG (Act.)</strong>（动作空间混合，w = 1.5）与 <strong>TF-CAG (Vel.)</strong>（全时域速度引导，ω = 1.5）。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO-CF</strong> 配对反事实基准：<strong>500</strong> 个配对回合，来自 50 个任务，含 <strong>CF-Spatial（150）</strong>、<strong>CF-Object（100）</strong>、<strong>CF-Long（100）</strong>、<strong>CF-OOD（150）</strong> 四个划分。</li><li><strong>原始 LIBERO</strong>（in-distribution 保留测试）：<strong>ID-80</strong>，4 个 suite 各取 2 个官方初始状态。</li><li>仿真环境：<strong>OpenPI JAX + OSMesa</strong>，随机种子 <strong>7</strong>，每次查询 10 步去噪、执行 10 个预测动作中的前 5 个；时限 220/280/500 步。</li><li>真机平台：<strong>WidowX-250S</strong>，共 <strong>25 次/方法</strong>（<strong>Real-ID</strong> 10 次、<strong>Real-Object</strong> 15 次），使用 50 条离线示教（8 训练 / 2 验证）。</li><li>基础模型规模：<strong>π₀.₅</strong>（冻结，无额外训练/微调）；未给出显式参数量与 GPU/TPU 型号信息。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估指标</strong>：<strong>Faithful Grounding (FG)</strong>、<strong>Faithful Success (FS)</strong>、<strong>Biased Grounding (BG)</strong>、<strong>Biased Success (BS)</strong>；统计采用精确双侧 <strong>McNemar</strong> 检验与 <strong>Holm</strong> 校正。</li><li><strong>LIBERO-CF 汇总（500 回合）</strong>：本文 FS <strong>31.8%</strong>，Native 15.0%，TF-CAG (Act.) 20.2%，TF-CAG (Vel.) 21.8%；FG 58.0%、BG 41.4%、BS 31.8%，四项指标均为最优。</li><li><strong>分划分表现</strong>：CF-Spatial FS 42.7%（Native 29.3%）、CF-Object 23.0%（Native 5.0%）、CF-Long 32.0%（Native 11.0%）、CF-OOD 26.7%（Native 10.0%），每划分均领先四个对比方法。</li><li><strong>原始 LIBERO（ID-80）保留</strong>：本文 <strong>70/80（87.5%）</strong>，Native 79/80，TF-CAG (Vel.) 52/80（65.0%），提升 <strong>22.5 pp</strong>（Holm p &lt; 0.001）。</li><li><strong>效率</strong>：LIBERO-CF 上 VLM 调用较动作空间/速度空间全时域 CAG 少 <strong>23.4% / 29.0%</strong>；ID-80 上少 <strong>42.1%</strong> 并取得 <strong>1.80×</strong> 推理加速。</li><li><strong>消融</strong>：Always-CAG+Proprio 22.8%、Always-Hybrid 30.8%、特权路由器 31.2%、本文 31.8%、per-episode Oracle 39.8%；最坏情形遗憾仅 <strong>5.0 pp</strong>（Always-Hybrid 为 10.0 pp，降幅分别为 50% 与 75%）。</li><li><strong>真机（WidowX-250S，25 次/方法）</strong>：本文总体忠实成功 <strong>56%</strong>（14/25），Native 与 TF-CAG (Vel.) 均为 <strong>40%</strong>；Real-Object 子集 40.0%（基线 6.7% / 26.7%），错误抓取仅 1 次（4.0%）。</li><li><strong>其他结论</strong>：嵌套置换检验表明 <strong>90.6%</strong> 的路由增益来自跨划分与跨任务差异；将 w 从 1.5 提高到 2.5 可改善 grounding 与降低 biased success，但 FS 无显著提升（p = 0.260）。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.45925/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Visually Similar, Materially Different: A Dataset for Robot Material Discrimination and Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.45830/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">LongcheerVLA-1: Gaze-Regularized Cross-Tower Conditioning for Vision-Language-Action Pretraining</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

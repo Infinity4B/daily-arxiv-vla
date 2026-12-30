@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Idle-Frame Removal Can Erase Gripper Events: A Data-Export Pitfall in Vision-Language-Action Fine-Tuning - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究 视觉-语言-动作（VLA）策略微调中的数据导出隐患：在遥操作示教数据上执行“移除空闲帧（idle-frame removal）”时，可能删除策略学习“何时开合夹爪”所需的关键帧。 问题根源在于：操作者通常在夹爪动作之前先让机械臂停顿（检查对齐），而基于机械臂运动的暂停移除规则会把停顿区间内部删掉、在停顿处切分示教，正好切在夹爪事件上。 即使存在“夹爪变化后保护 1 秒”的事后保护机制，该机制也只保护事件之后，无法保护事件之前的停顿。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46019">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">Idle-Frame Removal Can Erase Gripper Events: A Data-Export Pitfall in Vision-Language-Action Fine-Tuning</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46019" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46019" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究 视觉-语言-动作（VLA）策略微调中的数据导出隐患：在遥操作示教数据上执行“移除空闲帧（idle-frame removal）”时，可能删除策略学习“何时开合夹爪”所需的关键帧。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46019.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46019.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46019.webp" alt="Idle-Frame Removal Can Erase Gripper Events: A Data-Export Pitfall in Vision-Language-Action Fine-Tuning 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">美国东北大学（Northeastern University）电气与计算机工程系，西雅图，华盛顿州</p>
+        <ul class="article-facts"><li>arXiv 2612.46019</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>美国东北大学（Northeastern University）电气与计算机工程系</strong>，西雅图，华盛顿州</li><li>作者：<strong>Xinlei Li</strong>、<strong>Jing Du</strong>、<strong>Xian Li</strong></li><li>所有模型训练都使用 Northeastern University Research Computing 的 <strong>Explorer 集群</strong></li><li>致谢 <strong>Wenyuan (Sal) Sheng</strong> 参与原始数据采集与推理软件开发</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究 <strong>视觉-语言-动作（VLA）策略微调</strong>中的数据导出隐患：在遥操作示教数据上执行“<strong>移除空闲帧（idle-frame removal）</strong>”时，可能删除策略学习“何时开合夹爪”所需的关键帧。</li><li>问题根源在于：操作者通常在夹爪动作<strong>之前</strong>先让机械臂停顿（检查对齐），而基于机械臂运动的暂停移除规则会把停顿区间内部删掉、在停顿处切分示教，正好切在夹爪事件上。</li><li>即使存在“夹爪变化后保护 1 秒”的<strong>事后保护机制</strong>，该机制也只保护事件<strong>之后</strong>，无法保护事件<strong>之前</strong>的停顿。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>揭示并解释“暂停移除规则 + 事后夹爪保护”如何仍然擦除夹爪事件，并给出仅依赖导出数据与日志即可运行的<strong>审计指标</strong> $A_k$（\|G\|内距切点 ≤ k 行的事件占比）；同时开源脚本（GitHub <code>Xinleilijonathan/gripper-cut-audit</code>，归档 DOI 10.5281/zenodo.25741729）。</li><li>提供离线回放与真实机械臂上的对照证据：两个任务中的模型<strong>仅数据集导出不同</strong>，审计标记最严重的事件类型，也正是裁剪模型失败最多的事件类型。</li><li>提出<strong>受保护窗口导出规则</strong>（保留每个夹爪事件两侧各 1 秒）与一份训练前<strong>检查清单</strong>，且不增加训练算力成本。</li><li>明确界定研究范围：一个机器人、一个策略族、两个任务，报告的是“可测量的数据导出问题与简单检查”，而非基准测试。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>硬件与任务</strong>：<strong>UR12e</strong> 机械臂 + <strong>Robotiq Hand-E</strong> 夹爪（堆叠用原装手指、倾倒用 3D 打印指），腕部 <strong>RealSense D405</strong> 与两台第三人称 <strong>D435IF</strong> 相机（640×480，30 fps）；用 <strong>GELLO</strong> 主手遥操作采集示教。</li><li><strong>任务</strong>：<strong>Stacking</strong>（70 条示教，把红/白块放到紫色方块上）与 <strong>Pouring</strong>（60 条示教，从易拉罐倒入 3D 打印杯并扶正）。</li><li><strong>导出流程</strong>：写入 <strong>LeRobot v3.0</strong> 数据集；每 5 mm 法兰位移或 10/255 夹爪变化采样一行，最长 200 ms 一行；相机掉帧会切分新段，小于 16 行短段被丢弃。</li><li><strong>原始导出（trimmed）的暂停规则</strong>：若出现持续超过 0.5 s、法兰处于 2 mm 盒内、旋转小于 $0.5^\circ$、夹爪变化 ≤2 单位的区间，则仅保留该停顿两端各 0.1 s，并在停顿处切分示教；夹爪变化 ≥10 单位时只保护<strong>之后</strong> 1 s。</li><li><strong>再导出（re-export）</strong>：关闭暂停移除，其余完全相同（stacking 208 vs. 135 段、18,572 vs. 20,071 行；pouring 296 vs. 197 段、31,405 vs. 33,053 行）。</li><li><strong>训练</strong>：四个模型均用 <strong>openpi</strong> 全量微调 <strong>$\pi_{0.5}$</strong> 基座，5,000 步、batch 16、AdamW、峰值学习率 $2.5\times10^{-5}$（余弦衰减）；动作块 $H=50$，实时分块执行，每 8 个动作重新查询。</li><li><strong>审计定义</strong>：夹爪 &gt;50 视为闭合、&lt;40 视为张开；事件时刻取“<strong>onset</strong>”（连续夹爪运动首行）；$d(g)$ 为 onset 行到最近切点的导出行数，$d(g)=0$ 记为<strong>被丢弃</strong>；统计 $A_k$。</li><li><strong>受保护窗口规则</strong>：不删除 $[g-w_{\text{pre}}, g+w_{\text{post}}]$（取 $w_{\text{pre}}=w_{\text{post}}=1$ s）内的帧，并让与窗口重叠的片段免于 16 行下限。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>自建遥操作数据集</strong>：堆叠 70 条、倾倒 60 条示教（LeRobot v3.0 格式）；另有实验室其他数据集（pick-and-place 白/红/新版、push cube、drawer）用于审计对照。</li><li><strong>模型</strong>：<strong>$\pi_{0.5}$</strong> 基座全量微调，共 4 个模型（2 任务 × trimmed/re-exported），导出差异是唯一变量。</li><li><strong>训练与推理资源</strong>：训练在 <strong>Northeastern Explorer 集群</strong>；机器人端 PC 搭载 <strong>RTX 2000 Ada（16 GB）</strong>，推理中位延迟约 <strong>300 ms</strong>。</li><li><strong>代码与数据</strong>：审计脚本、导出日志、回放输出与试验记录均公开（GitHub + Zenodo DOI）。</li><li>论文未报告具体参数量。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估协议</strong>：离线回放 20 个含夹爪事件的再导出片段（每 5 行查询一次；事件定义为 10 行内夹爪变化 &gt;40 单位）；真实机器人试验每模型 5–10 次。采用 <strong>Wilson 95% 区间</strong> 与 <strong>双侧 Fisher 精确检验</strong>；堆叠主指标（目标上方释放）在裁剪模型任何试验前预先声明。</li><li><strong>审计指标（k=3 行）</strong>：堆叠 <strong>49%</strong>（裁剪）vs <strong>5.6%</strong>（再导出）；倾倒 <strong>29%</strong> vs <strong>3.1%</strong>；配对精确 McNemar 检验 $p\approx4\times10^{-19}$ 与 $2\times10^{-10}$。其他裁剪数据集也受影响（19–21%），未裁剪的 drawer 为 3.9%。</li><li><strong>离线回放</strong>：倾倒“闭合”预测 <strong>45% vs 97%</strong>，“释放”几乎不受影响（91% vs 88%）；堆叠“释放”预测 <strong>53% vs 95%</strong>（闭合 67% vs 98%）——<strong>较大的缺陷出现在被审计标记最多的那一类事件上</strong>。</li><li><strong>真机·倾倒</strong>：裁剪模型 <strong>0/5</strong> 抬起罐子（4 次从未发出闭合指令、1 次在空中闭合）；再导出模型 <strong>5/10</strong> 抬起（$p=0.101$），但因操作员接触，不计入释放/成功指标（三例未计入）。</li><li><strong>真机·堆叠</strong>：裁剪模型 3/5 把方块移到方块上方，但仅 <strong>1/5</strong> 在目标上方释放（其中一次耗时 46 s 才释放，两次到 90 s 仍在夹持）；再导出模型 <strong>4/5</strong> 释放，任务成功 <strong>0/5 vs 4/5</strong>（$p=0.048$），释放对比 $p=0.206$ 不显著。</li><li><strong>受保护窗口模拟</strong>：仍能移除 <strong>76%（堆叠）</strong> 与 <strong>90%（倾倒）</strong> 的暂停时间，$A_3$ 降至 <strong>5.6% / 3.1%</strong>（与完全不做暂停移除相同），剩余事件均紧邻相机掉帧；若不免除 16 行下限，则 9 个事件（含 7 个堆叠释放）会被丢弃，$A_3$ 上升至 9.8% 与 3.9%。</li><li><strong>局限</strong>：仅一个机械臂、一个策略族、两个任务、一种裁剪规则；真机对比属于小样本试点（5–10 次）；离线回放使用训练数据；未做盲评、未交错分块运行；<strong>受保护窗口规则尚未在训练中验证</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46047/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">TCR-ARM: Tactile Context Representation and Action Refinement for Contact-Rich Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46016/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Patch2Fly: Aligning Visual Tokens with Action Space for Aerial Vision-Language Navigation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

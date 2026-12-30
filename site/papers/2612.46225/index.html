@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ED-WAM: Execution-Aware Adaptive Denoising for World Action Models - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 ED-WAM（Execution-Aware Adaptive Denoising for World Action Models），一种面向世界动作模型（WAM）的执行感知自适应去噪推理加速方法。 核心问题：世界动作模型通过迭代去噪生成动作序列，但固定推理预算对每个动作块给予相同数量的网络评估，忽略了即将执行的动作在细化过程中如何演变，导致不必要的计算开销。 目标：在不重新训练基础网络、保留完整视觉条件与原始去噪调度前缀的前提下，动态分配去噪计算量，降低策略推理延迟同时保持成功率。 灵感来源于人类操作直觉：先确定下一个动作、按其需求投入细化、在动作计划稳定时提交。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46225">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">ED-WAM: Execution-Aware Adaptive Denoising for World Action Models</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46225" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46225" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 ED-WAM（Execution-Aware Adaptive Denoising for World Action Models），一种面向世界动作模型（WAM）的执行感知自适应去噪推理加速方法。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46225.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46225.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46225.webp" alt="ED-WAM: Execution-Aware Adaptive Denoising for World Action Models 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">UNIX AI</p>
+        <ul class="article-facts"><li>arXiv 2612.46225</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>UNIX AI</strong></li><li><strong>哈尔滨工业大学</strong> (Harbin Institute of Technology)</li><li><strong>西安交通大学</strong> (Xi'an Jiaotong University)</li><li><strong>上海交通大学</strong> (Shanghai Jiao Tong University)</li><li><strong>牛津大学计算机科学系</strong> (Department of Computer Science, University of Oxford)</li><li><strong>浙江大学</strong> (Zhejiang University)</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>ED-WAM</strong>（Execution-Aware Adaptive Denoising for World Action Models），一种面向世界动作模型（WAM）的<strong>执行感知自适应去噪</strong>推理加速方法。</li><li>核心问题：世界动作模型通过迭代去噪生成动作序列，但<strong>固定推理预算</strong>对每个动作块给予相同数量的网络评估，忽略了即将执行的动作在细化过程中如何演变，导致不必要的计算开销。</li><li>目标：在<strong>不重新训练基础网络</strong>、保留完整视觉条件与原始去噪调度前缀的前提下，动态分配去噪计算量，降低策略推理延迟同时保持成功率。</li><li>灵感来源于人类操作直觉：先确定下一个动作、按其需求投入细化、在动作计划稳定时提交。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>执行感知自适应去噪门控</strong>：将下一次执行窗口、动作相位相关的最小预算、以及近几次预测间的一致性组合成一个联合停止准则。</li><li>提出<strong>基于历史的紧凑残差补偿</strong>：复用去噪历史（连续两次预测差）近似被省略的细化结果，系数离线拟合，无需重训练或额外在线动作网络评估。</li><li>提供<strong>完整策略实现</strong>：在 <strong>LIBERO</strong> 与 <strong>RoboTwin 2.0</strong> 上取得与全预算基线相当的聚合成功率，同时实现 <strong>1.7×</strong>（LIBERO）与 <strong>3.5×</strong>（RoboTwin 2.0）的整策略平均加速。</li><li>在 <strong>ARX</strong> 真实机器人平台上验证实际任务执行时间缩短 <strong>33.5%</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>执行窗口（Execution Window）</strong>：动作块长度为 L，控制器在再次观测与重规划前仅执行前 H 个动作，该前缀定义停止决策的作用范围（虽然每次网络评估仍预测完整动作块）。</li><li><strong>执行窗口一致性检验</strong>：在每个窗口前缀上比较累计平移 P、累计旋转 R（SO(3) 上通过叉乘矩阵与矩阵指数复合）以及离散夹爪指令的一致性；使用固定归一化尺度 s_p、s_r 与离线标定阈值 λ 判定。</li><li><strong>夹爪一致性</strong>：要求各位置夹爪 margin 具有相同非零符号，且当前值距切换阈值的距离大于预测间波动幅度。</li><li><strong>动作相位约束</strong>：由净位移 d、累计旋转 r、路径直线度 ρ 与夹爪符号变化定义"平滑搬运"相位；不同相位设定不同的最小去噪预算（K_tr ≤ K_oth &lt; K_max），并要求近三次预测相位一致。</li><li><strong>联合门控与停止步</strong>：B_k = 一致性 × 夹爪一致 × 相位一致 × 预算约束，取满足条件的最小步 k*，否则完成原始全预算求解。</li><li><strong>基于历史的残差补偿</strong>：用两次相邻预测差 Δ_k、Δ_{k−1} 的线性组合（按退出步与通道冻结的系数 β）估计残差，经 clip 限制后仅修正窗口内连续通道，夹爪指令与尾部保持不变。</li><li><strong>离线拟合</strong>：以冻结模型的全预算输出 A^T 为目标，求解带尺度相关惩罚与 L2 正则的最小二乘回归；阈值 λ 按目标平均去噪预算校准。</li><li><strong>兼容性</strong>：RoboTwin 2.0 / ARX 采用正运动学将关节预测映射到末端执行器位姿，双臂取最大差异，双臂夹爪均须通过检验。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>基准数据集</strong>：<strong>LIBERO</strong>（Spatial / Object / Goal / Long 四个套件，每套件 10 个任务，每套件 500 episode，每方法共 2,000 episode）与 <strong>RoboTwin 2.0</strong>（Clean 与 Random 条件各 5,000 episode，每方法共 10,000 episode）。</li><li><strong>真实平台</strong>：<strong>ARX</strong> 主从机械臂平台（放置香蕉与芒果任务）。</li><li><strong>模型设置</strong>：使用 <strong>Fast-WAM</strong> 官方 checkpoint（冻结权重），动作块长度 <strong>L = 32</strong>；LIBERO 使用 2 个相机视角、<strong>H = 10</strong>；RoboTwin 2.0 使用 3 个视角、<strong>H = 24</strong>。</li><li><strong>训练/推理资源</strong>：推理计时使用 <strong>NVIDIA A800 80GB</strong>；LIBERO 计时用 120 个初始观测×3 次重复，RoboTwin 2.0 用 100 个初始观测×6 次重复。</li><li><strong>无额外网络</strong>：残差补偿不需要额外的动作网络前向评估；基础网络保持冻结，不做重训练。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：LIBERO 与 RoboTwin 2.0 仿真基准（遵循 Fast-WAM 的评估协议），以及 ARX 真实机器人闭环执行。</li><li><strong>主要指标</strong>：平均成功率（%）、每动作块的整策略平均推理延迟（ms）、相对 Fast-WAM 的加速比、去噪评估次数、闭环 rollout 时间。</li><li><strong>LIBERO 结果</strong>：ED-WAM 平均成功率 <strong>97.1%</strong> vs Fast-WAM <strong>97.0%</strong>（Spatial 97.4、Object 99.4、Goal 97.4、Long 94.0）；延迟从 <strong>121.4 ms 降至 73.6 ms</strong>（<strong>1.7×</strong>，降幅 39.4%）。</li><li><strong>RoboTwin 2.0 结果</strong>：ED-WAM 总分 <strong>91.4%</strong> vs Fast-WAM <strong>91.4%</strong>（Clean 91.7 vs 91.8，Random 91.1 vs 91.0）；延迟从 <strong>487.8 ms 降至 138.0 ms</strong>（<strong>3.5×</strong>）。</li><li><strong>闭环执行</strong>：单个 LIBERO episode 中，去噪评估从 70 次降至 38 次（<strong>45.7%</strong> 减少），rollout 时间 2.358 s vs 2.621 s（<strong>10.0%</strong> 减少）；200 episode 测试中整策略延迟 119.4 → 83.9 ms（<strong>1.42×</strong>）。</li><li><strong>消融（残差补偿）</strong>：RoboTwin 2.0 上成功率从 90.8% 提升至 <strong>91.4%</strong>（+0.6 点），延迟仅 137.8 → 138.0 ms。</li><li><strong>消融（去噪预算）</strong>：固定 K=4/6/8 成功率分别为 82.8%/87.4%/89.6%（105.6/143.0/178.6 ms）；ED-WAM 在 138.0 ms 下达到 <strong>91.4%</strong>，比 K=6 高 4.0 点、比 K=8 高 1.8 点且延迟低 22.7%。</li><li><strong>真实机器人</strong>：ARX 平台上 ED-WAM 任务用时 <strong>32.9 s</strong> vs Fast-WAM <strong>49.5 s</strong>，节省 <strong>16.6 s（33.5%）</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46243/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">AlterVLA: A Vision-Language-Action Model with Latent Temporal Change Prediction for Autonomous Driving</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46224/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">BAAI REAL: A Unified Evaluation Framework for Physical AI in Real-World Applications</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

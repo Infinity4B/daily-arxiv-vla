@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Patch2Fly: Aligning Visual Tokens with Action Space for Aerial Vision-Language Navigation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Patch2Fly，一个面向空中视觉-语言导航（Aerial VLN）的密集动作监督（dense action supervision）框架，用于让无人机根据语言指令与机载前视/下视 RGB 图像自主规划航线并避障抵达目标。 指出当前主流的视觉-语言-动作（VLA）模型依赖传统行为克隆，每个决策步只监督专家实际执行的那一个动作，浪费了专家后续轨迹中隐含的局部导航意图以及同步深度观测所捕捉的场景几何信息。 核心目标：在不增加仿真器交互和人工标注的前提下，用同一条离线专家示范对视野内所有候选飞行动作同时监督任务进度与碰撞风险。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46016">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">Patch2Fly: Aligning Visual Tokens with Action Space for Aerial Vision-Language Navigation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46016" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46016" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Patch2Fly，一个面向空中视觉-语言导航（Aerial VLN）的密集动作监督（dense action supervision）框架，用于让无人机根据语言指令与机载前视/下视 RGB 图像自主规划航线并避障抵达目标。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46016.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46016.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46016.webp" alt="Patch2Fly: Aligning Visual Tokens with Action Space for Aerial Vision-Language Navigation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">北京邮电大学（Beijing University of Posts and Telecommunic…</p>
+        <ul class="article-facts"><li>arXiv 2612.46016</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>北京邮电大学（Beijing University of Posts and Telecommunications, Beijing, China）</strong></li><li>作者：<strong>Yuqi Hu</strong>、<strong>Tao Wang</strong>、<strong>Kejun Ren</strong>、<strong>Li Wang</strong>、<strong>Lianming Xu</strong>、<strong>Lei Jin</strong>（通信作者：jinlei@bupt.edu.cn）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Patch2Fly</strong>，一个面向<strong>空中视觉-语言导航（Aerial VLN）</strong>的<strong>密集动作监督（dense action supervision）</strong>框架，用于让无人机根据语言指令与机载前视/下视 RGB 图像自主规划航线并避障抵达目标。</li><li>指出当前主流的<strong>视觉-语言-动作（VLA）</strong>模型依赖传统<strong>行为克隆</strong>，每个决策步只监督专家实际执行的那一个动作，浪费了专家后续轨迹中隐含的局部导航意图以及同步深度观测所捕捉的场景几何信息。</li><li>核心目标：在不增加仿真器交互和人工标注的前提下，用同一条离线专家示范对视野内<strong>所有候选飞行动作</strong>同时监督任务进度与碰撞风险。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>视觉 token 与飞行动作的几何对齐</strong>：利用相机几何将前视与下视视角的每个图像 patch 映射为固定长度的 <strong>patch action</strong>（三维位移 + 对应偏航旋转），使 <strong>512 个视觉 token</strong> 与候选动作建立一一对应关系。</li><li><strong>无需额外交互的可见动作空间密集监督</strong>：从单条专家轨迹与同步深度观测构建 <strong>Progress Map</strong>（进度图）与 <strong>Clearance Map</strong>（净空图），对 <strong>512 个候选动作</strong>（包括专家未执行的动作）都给出与三维场景几何一致的监督。</li><li><strong>无推理期深度输入的安全约束闭环决策</strong>：单次前向并行预测两张动作图与到达概率，控制器结合净空过滤、视场边界主动重观测与多步到达确认进行闭环导航。</li><li>在仅使用离线专家示范训练的模仿学习方法中取得最高成功率，同时推理效率显著优于 <strong>AeroVLA</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Patch 动作建模</strong>：双视角各划分为 <strong>16×16</strong> patch，按相机射线将 patch 中心映射为三维端点，步长固定为 <strong>5 m</strong>，共 <strong>N=512</strong> 个候选动作，构成当前可见动作空间。</li><li><strong>Progress Map 构建</strong>：沿专家轨迹取弧长 <strong>10 m</strong> 的前视点作为局部导航目标 P，进度定义为 <code>\|\|O−P\|\|−\|\|Q_i−P\|\|</code>（正值表示朝目标靠近，负值表示远离）。</li><li><strong>Clearance Map 构建</strong>：由前后/下视深度反投影得到可见点云，计算每个候选飞行线段到最近障碍点的最小距离作为安全裕度，覆盖整段三维航迹而非仅端点。</li><li><strong>模型架构</strong>：基于 <strong>PaliGemma 2 3B</strong>，使用 <strong>SigLIP</strong> 视觉编码器与多模态投影器；对视觉 token 与指令前缀采用<strong>双向注意力</strong>，使每个视觉 token 可吸收双视角与完整指令信息。</li><li><strong>读出头设计</strong>：共享两通道预测头（LayerNorm + 256 维隐层 MLP + GELU）从各视觉 token 的末层隐状态并行读出 <code>(Ĝ_i, Ĉ_i)</code>；另有独立到达头输出全局着陆概率 <code>p_LAND</code>（UAV 与目标三维距离 ≤ 15 m 记为正）。</li><li><strong>训练目标</strong>：进度与净空分别使用 <strong>Smooth L1</strong> 损失并归一化后在 N 个位置上取平均，到达预测使用加权二元交叉熵，总损失为 <code>L_G + L_C + 0.05·L_LAND</code>。</li><li><strong>参数高效微调</strong>：冻结视觉编码器与语言模型原始权重，在语言模型注意力与前馈层的线性投影上加入 <strong>rank-32 LoRA</strong>，联合更新 LoRA、多模态投影器与两个预测头。</li><li><strong>动作选择与控制</strong>：先按净空阈值 <strong>δ = 5 m</strong> 过滤，再在可行集合中取进度最大者；若选中 patch 位于联合视场外边界，则触发原地转 <strong>45°</strong>、<strong>180°</strong> 或上升 <strong>5 m</strong> 的重观测动作；连续 <strong>3 步</strong> <code>p_LAND &gt; 0.5</code> 才确认到达。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>主数据集</strong>：<strong>UAV-Need-Help</strong>（基于 <strong>OpenUAV</strong> 平台），指令仅含粗略方向提示与目标描述。</li><li><strong>训练数据</strong>：沿用 <strong>AeroVLA</strong> 公开训练列表，共 <strong>7,611 条专家轨迹</strong>（<strong>11 个场景</strong>），其中 <strong>7,511 条用于训练</strong>（401,370 有效帧）、<strong>100 条用于离线验证</strong>（5,313 有效帧）；总有效帧 <strong>406,683</strong>。</li><li><strong>评测划分</strong>：Seen <strong>1,418</strong> 回合、Unseen Object <strong>629</strong> 回合、Unseen Map <strong>958</strong> 回合，与训练/验证集无轨迹重叠。</li><li><strong>模型规模</strong>：<strong>PaliGemma 2 3B PT-224</strong> 作为主干（约 30 亿参数），加 LoRA 与轻量预测头。</li><li><strong>训练资源</strong>：单张 <strong>NVIDIA A800 80 GB GPU</strong>，训练 <strong>3 个 epoch</strong>，AdamW 优化器，有效批大小 <strong>96 帧</strong>，LoRA/投影器峰值学习率 <strong>2×10⁻⁴</strong>，预测头 <strong>10⁻³</strong>。</li><li><strong>推理资源</strong>：单张 <strong>NVIDIA A800</strong>，平均 <strong>40.59 ms/决策</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评测环境</strong>：闭环仿真评测，使用 <strong>AeroVLA</strong> 的评测脚本与无头渲染（含官方仓库动作执行修正），每回合最多 <strong>200 步</strong>；推理仅输入两张 RGB 图与语言指令，不使用深度或目标坐标。</li><li><strong>评估指标</strong>：<strong>NE</strong>（导航误差）、<strong>SR</strong>（成功率，距目标 20 m 内正确终止）、<strong>OSR</strong>（预言成功率）、<strong>SPL</strong>（路径加权成功率）；消融与泛化分析额外报告 <strong>CR</strong>（碰撞终止率）。</li><li><strong>对比方法</strong>：CMA、TravelUAV、TravelUAV-DA、NavFoM、LongFly、AeroVLA、GRID-UAV，以及使用额外交互/偏好数据的 <strong>AeroDPO</strong>、<strong>AeroRSI（SFT-init / DPO-init）</strong>。</li><li><strong>关键结果</strong>：</li></ul>
+<p> - Seen / Unseen Object / Unseen Map 闭环 <strong>SR</strong> 分别为 <strong>77.79%</strong>、<strong>74.88%</strong>、<strong>59.29%</strong>；Unseen Map 经净空尺度标定后升至 <strong>66.18%</strong>。</p>
+<p> - 相比 <strong>GRID-UAV</strong> 分别提升 <strong>29.76</strong>、<strong>18.12</strong>、<strong>16.60</strong> 个百分点。</p>
+<p> - 在 Unseen Map 上超过 <strong>AeroRSI (DPO-init)</strong> <strong>5.74</strong> 个百分点；三划分等权平均成功率为 <strong>70.65%</strong>，对方为 <strong>69.91%</strong>。</p>
+<p> - Seen 划分上 <strong>NE = 39.99 m</strong>、<strong>OSR = 78.91%</strong>、<strong>SPL = 55.55%</strong>，在离线模仿学习方法中取得最佳综合表现。</p>
+<p> - 单次决策 <strong>40.59 ms</strong>，比同设备上的 <strong>AeroVLA</strong> 减少 <strong>81.8%</strong> 的推理时间。</p>
+<ul><li><strong>消融与补充分析</strong>：分别验证了<strong>稠密进度监督</strong>、<strong>路径净空监督与安全约束</strong>的有效性，并分析了<strong>Clearance 监督对进度学习的影响</strong>、首次 LAND 信号高度、连续确认期间距离与净空预测误差、以及<strong>未见地图上的净空尺度标定</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46019/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Idle-Frame Removal Can Erase Gripper Events: A Data-Export Pitfall in Vision-Language-Action Fine-Tuning</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46000/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Accelerating World Action Models at Test Time via Parallel Sampling</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

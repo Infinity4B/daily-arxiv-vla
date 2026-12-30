@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LongcheerVLA-1: Gaze-Regularized Cross-Tower Conditioning for Vision-Language-Action Pretraining - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 LongcheerVLA-1，一种用于机器人操纵的视觉-语言-动作模型，结合逐层跨塔条件化与任务提示引导的注视监督 核心问题是：机器人在同一指令下执行抓取、运输、放置等不同阶段时，需要关注不同的空间关系，VLA 模型需要学会在不同阶段把正确的视觉空间信息传递给连续动作策略 研究目标是利用离线注视热图监督视觉-语言骨干网络的文本到视觉注意力，同时通过逐层 K/V 接口把不同深度的视觉语言特征传递给流匹配动作专家 部署阶段不需要注视教师、热图或额外监督后缀，仅依赖图像、语言指令和机器人状态" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.45830">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">LongcheerVLA-1: Gaze-Regularized Cross-Tower Conditioning for Vision-Language-Action Pretraining</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.45830" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.45830" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 LongcheerVLA-1，一种用于机器人操纵的视觉-语言-动作模型，结合逐层跨塔条件化与任务提示引导的注视监督</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.45830.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.45830.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.45830.webp" alt="LongcheerVLA-1: Gaze-Regularized Cross-Tower Conditioning for Vision-Language-Action Pretraining 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者包括 Guozhong Luo、Jun Zhang、Cheng Ge、Bing Shen、Li…</p>
+        <ul class="article-facts"><li>arXiv 2612.45830</li><li>6 节精读</li><li>约 11 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者包括 <strong>Guozhong Luo</strong>、<strong>Jun Zhang</strong>、<strong>Cheng Ge</strong>、<strong>Bing Shen</strong>、<strong>Lihui Cheng</strong></li><li>提供的 arXiv HTML 原文中未显示具体所属机构信息</li><li>模型名称为 <strong>LongcheerVLA-1</strong>，但原文未明确标注作者单位，因此不能确认具体机构归属</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>LongcheerVLA-1</strong>，一种用于机器人操纵的视觉-语言-动作模型，结合<strong>逐层跨塔条件化</strong>与<strong>任务提示引导的注视监督</strong></li><li>核心问题是：机器人在同一指令下执行抓取、运输、放置等不同阶段时，需要关注不同的空间关系，VLA 模型需要学会在不同阶段把正确的视觉空间信息传递给连续动作策略</li><li>研究目标是利用离线注视热图监督视觉-语言骨干网络的文本到视觉注意力，同时通过逐层 K/V 接口把不同深度的视觉语言特征传递给流匹配动作专家</li><li>部署阶段不需要注视教师、热图或额外监督后缀，仅依赖图像、语言指令和机器人状态</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>逐层跨塔 K/V 条件化</strong>：将 <strong>Qwen3.5-4B</strong> 骨干网络的 8 个全注意力层分别与 8 个 <strong>Action DiT</strong> 块配对，每个动作块读取对应骨干层的观测前缀 K/V</li><li>提出共享的 <strong>60 维状态/动作表示</strong>，支持在人类和机器人演示数据上联合预训练，并通过注意力掩码隔离观测前缀与监督后缀</li><li>设计分阶段梯度流控制：预训练时在 K/V 接口处停止流匹配梯度，使动作专家与骨干网络分别受控更新；后训练时放开梯度，使流匹配目标也能更新骨干网络</li><li>构建<strong>任务提示引导的注视教师</strong>，将人类第一视角注视模型 <strong>GLC</strong> 适配到机器人操纵，通过多区域标注和四种标准化提示生成多区域热图</li><li>使用 <strong>KL 散度损失</strong>将骨干网络的文本到视觉注意力与离线注视热图对齐，实现空间注意力正则化</li><li>在 <strong>LIBERO</strong> 和 <strong>RoboCasa Panda</strong> 上取得优于 <strong>π0.5</strong> 的已发表结果，并开源预训练模型权重</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用两塔架构：视觉-语言骨干为 <strong>Qwen3.5-4B</strong>，包含 32 层、8 个分组，每组由 3 个 <strong>GatedDeltaNet</strong> 层和 1 个全注意力层组成</li><li>动作专家为 <strong>Action DiT</strong>，包含 8 个块，使用<strong>流匹配</strong>生成连续动作块；配置为预测视野 <strong>H=10</strong>、动作维度 <strong>D=60</strong></li><li>在骨干网络的第 <strong>3、7、11、15、19、23、27、31</strong> 层提取观测前缀的 K/V，并分别输入对应的 Action DiT 块</li><li>每个动作块将对应骨干层的 K/V 与自身的 K/V 拼接后进行联合注意力计算，且在流匹配积分过程中复用同一组前缀 K/V</li><li>预训练时将观测编码为前缀 token，将子任务描述和 <strong>FAST</strong> 离散动作 token 放入后缀；注意力掩码阻止前缀关注后缀</li><li>后训练阶段移除监督后缀，仅保留观测前缀，并采用因果注意力掩码</li><li>注视教师基于 <strong>GLC</strong> 改造，使用 <strong>MiniLM</strong> 编码任务提示，通过跨模态注意力、特征调制和残差预测生成 <strong>64×64</strong> 热图</li><li>使用四种提示：<strong>Target Focus</strong>、<strong>Grasp Focus</strong>、<strong>Place Focus</strong>、<strong>Operation Focus</strong>，分别强调目标、夹爪与目标、目标与放置位置、夹爪附近局部工作区</li><li>注视教师训练目标包括预测热图与目标热图之间的 <strong>KL 散度</strong>、<strong>Graded Dice</strong> 损失和提示对损失，权重分别为 <strong>1、1、0.2</strong></li><li>在骨干网络最后一个全注意力层读取文本到视觉注意力，并对主视角视觉 token 的注意力分布归一化后与离线热图计算 KL 损失</li><li>预训练总损失为流匹配损失、子任务 token 预测损失、FAST 动作 token 预测损失和注视 KL 损失的加权和；权重分别为 <strong>1、0.05、0.30、0.001</strong></li><li>后训练损失为流匹配损失与注视 KL 损失之和，权重为 <strong>1</strong> 和 <strong>0.001</strong></li><li>推理时从高斯噪声开始，动作专家使用欧拉积分从 <strong>τ=1</strong> 到 <strong>τ=0</strong> 生成动作块，每次执行 10 个预测动作后重新观测和规划</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>预训练语料包含 <strong>11 个数据来源</strong>，约 <strong>750 万条片段</strong>，总时长约 <strong>13,284 小时</strong></li><li>其中 10 个真实机器人数据集贡献 <strong>3,284 小时</strong>、约 <strong>126 万条 episode</strong></li><li><strong>Open-HumanWAM</strong> 提供 <strong>10,000 小时</strong>第一视角人类视频；训练采样中机器人数据占 <strong>85%</strong>，人类视频占 <strong>15%</strong></li><li>机器人数据覆盖 6 种平台：<strong>A2D、GR2、QingLong、AgiBot G1、AgiBot G2、G2A</strong>，包括夹爪和灵巧手操纵</li><li>注视教师适配使用 <strong>186 条演示</strong>、<strong>13,453 个有效提示标注</strong>、<strong>3,500 个采样时间点</strong></li><li>评估数据集包括 <strong>LIBERO</strong> 的 Spatial、Object、Goal、LIBERO-10 四个套件，以及 <strong>RoboCasa v0.2 Panda</strong> 的 24 任务协议</li><li>主要模型规模包括 <strong>Qwen3.5-4B</strong> 骨干、8 个 <strong>Action DiT</strong> 块、60 维动作/状态表示、10 步动作块</li><li>后训练时每个基准训练 <strong>100,000 步</strong>，批大小为 <strong>256</strong>；LIBERO 报告 30,000 步和 60,000 步结果</li><li>论文未在提供的 HTML 中说明具体 GPU/TPU 型号、数量或训练硬件资源</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：每任务 50 次试验、每套件 10 个任务，共 <strong>2,000 次试验</strong>；使用两个 <strong>224×224</strong> 相机视角和 10 步流积分</li><li><strong>RoboCasa Panda</strong>：24 个任务，每任务 100 次试验，覆盖 5 个厨房场景，包括未见物体实例和两种未见厨房风格；使用三个 <strong>256×256</strong> 相机视角和 5 步流积分</li><li>主要评价指标为闭环任务<strong>平均成功率</strong>；注视教师额外使用 <strong>Graded Dice</strong> 衡量热图与区域标注的重叠</li><li>注视教师在验证集上的 <strong>Graded Dice</strong> 宏平均从 <strong>0.4525</strong> 提升到 <strong>0.6094</strong>，绝对提升 <strong>0.1569</strong>，相对提升 <strong>34.67%</strong></li><li><strong>LIBERO</strong> 平均成功率达到 <strong>98.30%</strong>，比 <strong>π0.5</strong> 的已发表结果 <strong>96.85%</strong> 高 <strong>1.45 个百分点</strong></li><li>LIBERO 各套件结果：Spatial <strong>99.4%</strong>、Object <strong>99.8%</strong>、Goal <strong>98.2%</strong>、LIBERO-10 <strong>95.8%</strong></li><li>与 <strong>π0.5</strong> 相比，LIBERO-10 提升最大，从 <strong>92.4%</strong> 提升到 <strong>95.8%</strong>，提升 <strong>3.4 个百分点</strong>，失败率降低约 <strong>44.7%</strong></li><li><strong>RoboCasa Panda</strong> 平均成功率为 <strong>68.2%</strong>，比 <strong>π0.5</strong> 的 <strong>62.1%</strong> 高 <strong>6.1 个百分点</strong></li><li>注视监督消融中，<strong>Prompt-guided GLC</strong> 的 LIBERO 平均成功率为 <strong>98.30%</strong>，高于 <strong>Standard GLC</strong> 的 <strong>97.85%</strong> 和无注视监督的 <strong>97.45%</strong></li><li>在 LIBERO-Spatial 上，提示引导注视监督达到 <strong>99.4%</strong>，分别比标准 GLC 和无注视监督高 <strong>0.8</strong> 和 <strong>1.4 个百分点</strong></li><li>在 LIBERO-10 上，提示引导注视监督比标准 GLC 高 <strong>0.6 个百分点</strong>，比无注视监督高 <strong>1.2 个百分点</strong></li><li>论文指出未来工作将分别评估物体定位、抓取稳定性和放置精度，并验证空间监督在真实机器人上的效果</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.45862/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Where and When to Steer: Training-Free Dual-Space Guidance for Vision-Language-Action Policies</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46009/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Failure-Driven Flywheel</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

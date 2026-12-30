@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Accelerating World Action Models at Test Time via Parallel Sampling - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文关注 World Action Models（WAMs） 在机器人学习中的应用。这类模型在迭代采样时同时生成视频与动作，但串联采样深度大，推理延迟高，限制了机器人闭环控制的响应速度。 已有加速方法（蒸馏、快速求解器、特征缓存）主要减少模型评估的次数或单次评估的开销，却普遍保留采样步与步之间的顺序依赖，因此难以进一步压低延迟。 论文提出 DASH，一个免训练（training-free） 的并行采样框架；它面向预训练 WAMs，在不改变模型架构与参数的前提下降低串联执行深度，同时控制相对顺序参考采样的动作偏差。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46000">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">Accelerating World Action Models at Test Time via Parallel Sampling</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46000" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46000" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文关注 World Action Models（WAMs） 在机器人学习中的应用。这类模型在迭代采样时同时生成视频与动作，但串联采样深度大，推理延迟高，限制了机器人闭环控制的响应速度。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46000.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46000.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46000.webp" alt="Accelerating World Action Models at Test Time via Parallel Sampling 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University of Illinois Urbana-Champaign（UIUC）</p>
+        <ul class="article-facts"><li>arXiv 2612.46000</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University of Illinois Urbana-Champaign</strong>（UIUC）</li><li><strong>National University of Singapore</strong>（新加坡国立大学）</li><li><strong>University of Pennsylvania</strong>（宾夕法尼亚大学）</li><li><strong>Nanyang Technological University</strong>（南洋理工大学）</li><li><strong>IIIS, Tsinghua University</strong>（清华大学交叉信息研究院）</li><li><strong>Stanford University</strong>（斯坦福大学）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文关注 <strong>World Action Models（WAMs）</strong> 在机器人学习中的应用。这类模型在迭代采样时同时生成视频与动作，但串联采样深度大，推理延迟高，限制了机器人闭环控制的响应速度。</li><li>已有加速方法（蒸馏、快速求解器、特征缓存）主要减少模型评估的次数或单次评估的开销，却普遍保留采样步与步之间的<strong>顺序依赖</strong>，因此难以进一步压低延迟。</li><li>论文提出 <strong>DASH</strong>，一个<strong>免训练（training-free）</strong> 的并行采样框架；它面向预训练 WAMs，在不改变模型架构与参数的前提下降低串联执行深度，同时控制相对顺序参考采样的动作偏差。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>DASH</strong> 并行采样框架：它通过并行精化多个去噪位置来降低串联执行深度，无需修改预训练 WAM 的架构或参数，也不需要额外训练。</li><li>提出 <strong>联合锚点-速度外推初始化</strong>（Anchor-Velocity Extrapolation，AVE）与<strong>累积式接受准则</strong>：该准则显式估计视频与动作两种模态的采样不一致性对最终动作块偏差的贡献。</li><li>建立基于离线校准敏感度矩阵与跨模态传播权重的<strong>残差贡献估计</strong>机制：在线打分不需要额外的模型评估。</li><li>在多模型上验证得：<strong>RoboTwin 2.0</strong> 上达到 <strong>1.89–2.66×</strong> 实际耗时加速，<strong>LIBERO-Plus</strong> 上达到 <strong>1.75–2.04×</strong>，三个真实机器人任务上基于平均推理延迟的加速为 <strong>1.71–2.21×</strong>，且任务性能基本持平。</li><li>提供理论分析（残差恒等式、进展与终止性、动作偏差上界），并说明离线校准得到的是经验指标，不是严格认证误差保证。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>问题设定：预训练流式 WAM 的联合速度场 <strong>f_θ = (f_θ^v, f_θ^a)</strong>，状态 <strong>X_i = (V_i, A_i)</strong> 由未来视频潜变量和动作块组成，噪声水平 <strong>τ_i = (τ_i^v, τ_i^a)</strong> 从 (1,1) 到 (0,0) 采用固定的 Euler 顺序采样，并以此定义“顺序参考” <strong>X_i\</strong>*。</li><li><strong>锚点-速度外推（AVE）</strong>：仅用最后一次被接受状态（锚点）上的一次联合速度预测，通过线性外推初始化新进入窗口的位置；新位置只需状态算术运算，无需多步 WAM 评估。</li><li><strong>并行 Picard 精化</strong>：从固定锚点出发，利用前缀和（prefix sum）公式把各步增量累积起来，得到候选状态；所有速度预测基于更新前估计，因此窗口中多个位置可以并发评估，无需等待新更新的前驱。</li><li><strong>残差引导的窗口推进</strong>：定义局部不一致残差 <strong>d_i = X_i − G_i(X_{i−1}, c)</strong>，并借助校准的非负敏感度矩阵 <strong>L̂_i</strong>（行=输出模态，列=输入模态）与步长对角阵构建 <strong>K_i</strong>；再通过传播乘积 <strong>(I₂+K_T)⋯(I₂+K_{i+1})K_i</strong> 得到终端动作贡献系数 <strong>γ_i^v, γ_i^a</strong>。</li><li><strong>累积接受判据</strong>：按全局去噪位置线性分配总预算 <strong>ε_A</strong>，接受满足 <strong>C_b + Σ_{i=b+1}^{b+j} η_i ≤ ε_A·(b+j)/T</strong> 的最长连续前缀 <strong>s</strong>，并保证 <strong>s ≥ 1</strong>（至多 T 轮终止）。</li><li>关键的实现特点包括：滑动窗口宽度 <strong>p</strong>、锚点固定、未接受的更新估计被保留并继续精化，以及跨模态影响通过非对角敏感度项体现。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真基准：<strong>RoboTwin 2.0</strong>（clean 与 randomized 两种设定，每任务 100 次试验）；训练数据为 <strong>2,500</strong> 条干净演示 + <strong>25,000</strong> 条域随机化演示（变化背景、杂物、桌面高度、光照）。</li><li>分布偏移评估：<strong>LIBERO-Plus</strong>（包含相机视角、机器人初始状态、语言指令、光照、背景、传感器噪声、物体布局扰动）。</li><li>真实世界评估：三个难度递增的<strong>真实机器人操作任务</strong>（含“Fold a Towel”折叠毛巾任务），涉及 Motus、Efficient-WAM、Cosmos Policy。</li><li>评测模型：<strong>Motus</strong>、<strong>Efficient-WAM</strong>、<strong>X-WAM</strong>、<strong>ImageWAM-4B</strong>（4B 参数）；LIBERO-Plus 上额外使用 <strong>Cosmos Policy</strong>、<strong>PrismWAM</strong>。</li><li>训练与推理资源：推理使用 <strong>NVIDIA L40S GPU</strong>；顺序采样器、TeaCache、DPM-Solver++ 各用 <strong>1 张 GPU</strong>，ParaSolver 与 DASH 各用 <strong>5 张 GPU</strong>（等 GPU 数量对比，DASH 亦支持其他 GPU 数量）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>对比基线：<strong>TeaCache</strong>（缓存复用）、<strong>DPM-Solver++</strong>（高阶 ODE 快速求解器）、<strong>ParaSolver</strong>（此前的并行采样 SOTA）；以各模型原始顺序采样器作为参考基线。</li><li>主要指标：平均任务成功率 <strong>SR (%)</strong>、闭环推理延迟 <strong>Latency (ms/chunk)</strong>、相对单 GPU 顺序采样的<strong>加速比</strong>。</li><li>RoboTwin 2.0 结果（clean / random）：<strong>Motus</strong> 89.5%/88.3%（936/949 ms，1.89×/1.93×）、<strong>Efficient-WAM</strong> 87.3%/86.0%（209/221 ms，2.30×/2.22×）、<strong>X-WAM</strong> 90.2%/90.3%（258/267 ms，2.66×/2.60×）、<strong>ImageWAM-4B</strong> 92.7%/93.2%（76/79 ms，2.41×/2.42×）。</li><li>成功率相对原始顺序采样下降<strong>至多 0.5 个百分点</strong>；相对 DPM-Solver++ 在成功率上高出 <strong>3.6–4.8</strong> 个百分点。</li><li>LIBERO-Plus 上达到 <strong>1.75–2.04×</strong> 加速，平均成功率相对顺序采样提升 <strong>1.0–2.4</strong> 个百分点，相对 DPM-Solver++ 提升 <strong>3.9–4.7</strong> 个百分点。</li><li>真实世界任务中，Cosmos Policy 执行折叠毛巾任务获得 <strong>2.13×</strong> 推理加速；三个任务的平均推理延迟加速为 <strong>1.71–2.21×</strong>，表现出良好的性能–延迟权衡。</li><li>消融实验（含锚点-速度外推的消融、接受预算、窗口大小、GPU 数量等）与理论分析共同支撑方法有效性。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46016/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Patch2Fly: Aligning Visual Tokens with Action Space for Aerial Vision-Language Navigation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.45950/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">From In-Distribution to Out-of-Distribution: Rethinking Inference and RoPE in World-Action Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

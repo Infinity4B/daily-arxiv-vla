@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RegICL: In-Context Robot Learning with Region-Level Retrieval - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 RegICL，在检索增强的视觉-语言-动作（VLA）策略中加入目标物体的边界框，用于上下文（in-context）机器人学习；策略参数固定，仅通过推理时检索到的示范帧条件化来适应新任务，无需参数更新。 解决的问题：整图检索无法指出应操作哪个物体及其位置；当场景布局变化、存在重复目标或相似干扰物时，整图相似的检索帧可能把目标放在不同位置，导致 VLA 策略在扰动下性能骤降、重复错误抓取。 目标：通过区域级（box-level）检索与框条件化两条路径，同时改善&quot;该抓哪个物体&quot;和&quot;它在哪&quot;的问题，并分离二者各自的贡献。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.46574">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">RegICL: In-Context Robot Learning with Region-Level Retrieval</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.46574" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.46574" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 RegICL，在检索增强的视觉-语言-动作（VLA）策略中加入目标物体的边界框，用于上下文（in-context）机器人学习；策略参数固定，仅通过推理时检索到的示范帧条件化来适应新任务，无需参数更新。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.46574.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.46574.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.46574.webp" alt="RegICL: In-Context Robot Learning with Region-Level Retrieval 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University College London (UCL)（主机构，通讯作者 Zezhi Tang…</p>
+        <ul class="article-facts"><li>arXiv 2612.46574</li><li>6 节精读</li><li>约 12 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University College London (UCL)</strong>（主机构，通讯作者 <strong>Zezhi Tang</strong> 邮箱 zezhi.tang@ucl.ac.uk）</li><li><strong>The University of Manchester</strong></li><li><strong>University of Liverpool</strong></li><li>作者：<strong>Ningwei Bai</strong>、<strong>Zonghao Yan</strong>、<strong>Jiarui Li</strong>、<strong>Liuhaichen Yang</strong>、<strong>Bojun Long</strong>、<strong>Hanbo Ma</strong>、<strong>Yi Dong</strong>、<strong>Zezhi Tang</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>RegICL</strong>，在检索增强的视觉-语言-动作（VLA）策略中加入<strong>目标物体的边界框</strong>，用于上下文（in-context）机器人学习；策略参数固定，仅通过推理时检索到的示范帧条件化来适应新任务，无需参数更新。</li><li>解决的问题：<strong>整图检索</strong>无法指出应操作哪个物体及其位置；当场景布局变化、存在重复目标或相似干扰物时，整图相似的检索帧可能把目标放在不同位置，导致 VLA 策略在扰动下性能骤降、重复错误抓取。</li><li>目标：通过<strong>区域级（box-level）检索</strong>与<strong>框条件化</strong>两条路径，同时改善"该抓哪个物体"和"它在哪"的问题，并分离二者各自的贡献。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出<strong>框感知检索（box-aware retrieval）</strong>方法：将图像距离与边界框距离归一化后相加排序，无需重新训练策略即可在评估时生效。</li><li>将<strong>物体框集成进上下文 VLA 策略</strong>，并比较<strong>文本框（text boxes）</strong>与<strong>学习得到的框 token（learned box tokens）</strong>两种条件化方式。</li><li>构建<strong>位置随机的 LIBERO-Object 变体</strong>（<code>rand</code> / <code>dup</code> / <code>similar</code>），包含变化布局、重复目标与相似干扰物，并同时生成 7–8 物体与 4 物体版本。</li><li>系统<strong>分离检索与条件化的作用</strong>，并分析<strong>框来源（ground truth / YOLO-World / Qwen3-VL）</strong>与<strong>操作阶段</strong>对 held-out 任务成功率的影响。</li><li>开源/可复现细节包括框噪声训练、检索库规模、配对统计检验（Wilson 置信区间 + 精确 McNemar 检验）。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>物体定位（Object Grounding）</strong>：用开放词汇检测器 <strong>YOLO-World</strong>，在 <strong>LIBERO-90</strong> 帧上用仿真器分割标签微调；阈值 <strong>0.05</strong>，取最高置信候选，否则视为缺失；重复目标按指令中的<strong>左/右关系</strong>选择，腕部视角（相机旋转 180°）需左右反转。</li><li><strong>框感知检索</strong>：检索库 $\mathcal{B}$ 含每个任务所有示范帧 $(o_i, s_i, \ell_i, a_i)$，每步检索 <strong>k=4</strong> 帧。</li><li><strong>图像距离</strong>：图像 resize 至 <strong>224×224</strong>，用 <strong>DINOv2 ViT-B/14</strong> 编码，16×16 patch 特征按 2×2 分组平均后拼接，得到 $\phi(o)\in\mathbb{R}^{D}$，$D=64\cdot 768$，保留粗粒度空间布局；$d_{img}=\lVert\phi(o_q)-\phi(o_i)\rVert_2$。</li><li><strong>框距离</strong>：对目标/目的地两个物体、第三人称/腕部两个视角，取归一化中心与宽高 $(c_x,c_y,w,h)$（不可见填 $(-1,-1,-1,-1)$），拼成 $g\in\mathbb{R}^{16}$；$d_{box}=\lVert g_q-g_i\rVert_2$。</li><li><strong>组合排序</strong>：各自用检索库中帧对距离的<strong>中位数</strong>归一化后相加，取距离最小的 k 帧按升序返回；基线为仅用 $d_{img}$ 的图像检索。</li><li><strong>上下文策略</strong>：以 <strong>π0-FAST</strong> 为 VLA 骨干，输入 k 个示范块（图像、状态、指令、FAST 动作 token 块）+ 1 个查询块，自回归生成 FAST 动作 token；最终分布与<strong>最近检索帧</strong>动作做插值，$\alpha=\exp(-\lambda\, \min(d_{img},d_{max})/d_{max})$，$\lambda=10$；训练用插值分布的交叉熵。</li><li><strong>框条件化</strong>：将目标与目的地在两个视角的框以<strong>文本形式</strong>写入 prompt（物体名 + 0–99 取整角点），<strong>不增加参数</strong>；训练时对框加入类检测器误差的噪声；评估时示范框来自仿真器，查询框来自仿真器或检测器；另与"每框编码为一个学习 token"对比。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO-90</strong>：90 个操作任务，每任务 50 条示范；用 80 个任务训练，<strong>10 个 held-out</strong> 任务评估。</li><li><strong>LIBERO-Object</strong>：10 个任务，每任务 50 条示范；5 个 held-out（策略在 LIBERO-90 + 其余 5 个上训练）。</li><li><strong>位置随机 LIBERO-Object 变体</strong>：<code>rand</code>（随机摆放）、<code>dup</code>（加入完全相同的目标副本，指令指定左/右）、<code>similar</code>（加入视觉相似干扰物）；各变体均有 7–8 物体与 4 物体版本。</li><li><strong>示范数据规模</strong>：脚本专家每任务每变体生成 200 条成功示范，每个物体数量共 <strong>6,000 episodes</strong>；训练使用全部 <strong>4,500</strong> 条 LIBERO-90 episodes + <strong>3,000</strong> 条随机化 episodes（覆盖 5 个目标物体）。</li><li><strong>检索/评估设置</strong>：测试时检索库为每任务 <strong>20 条示范</strong>；每任务每变体 <strong>20 次试验</strong>，7–8 物体检索对比共 <strong>750 次试验</strong>，各策略统计常为 <strong>300 次试验</strong>。</li><li><strong>训练配置</strong>：随机化场景策略均从同一 <strong>π0-FAST</strong> checkpoint 初始化，训练 <strong>30k 步</strong>，<strong>batch size 8</strong>。</li><li><strong>检测器</strong>：<strong>YOLO-World</strong>（在 LIBERO-90 帧上微调）与 <strong>Qwen3-VL</strong> 对比。</li><li><strong>训练资源</strong>：所给正文片段未给出 GPU/TPU 具体型号与数量（该信息未在可见文本中出现）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估基准</strong>：LIBERO held-out 任务与自建位置随机化场景；对照基线为<strong>仅图像检索</strong>（无框）与<strong>直接微调</strong>（无示范、无框）。</li><li><strong>主要指标</strong>：任务<strong>成功率（%）</strong>、<strong>首次接触目标比例</strong>、<strong>夹爪到目标的最近距离（cm）</strong>、最早成功抓取的物体；报告 <strong>95% Wilson 置信区间</strong>，配对比较用<strong>精确 McNemar 检验</strong>。</li><li><strong>总体提升</strong>：真值框下，7–8 物体场景成功率 <strong>1.9% → 15.5%</strong>，4 物体场景 <strong>10.0% → 24.3%</strong>（均 $p&lt;0.001$）。</li><li><strong>与微调对比</strong>：复杂场景 <strong>14.7% vs 5.3%</strong>（$p&lt;0.001$）占优；简单场景持平（$p=0.53$），仅图像检索基线在两处都低于微调，说明仅有示范不足。</li><li><strong>第二划分（交换训练/held-out 物体）</strong>：RegICL <strong>29.7%</strong>，仅图像检索 <strong>4.3%</strong>，微调 <strong>7.0%</strong>（$p&lt;0.001$）。</li><li><strong>定位能力</strong>：7–8 物体下 RegICL <strong>58%</strong> 首次接触目标（基线 <strong>9%</strong>）；到目标最近距离中位数 <strong>1.0 cm vs 5.5 cm</strong>；但仅 <strong>29%</strong> 首次抓起目标，约四分之三成功来自两个盒状物体，瓶颈在<strong>抓取</strong>。</li><li><strong>消融（贡献分离）</strong>：<strong>文本框贡献主要增益</strong>；仅用框感知检索在无框条件下把成功率从 <strong>1.9%</strong> 提升到 <strong>4.9%</strong>（$p&lt;0.001$），有文本框时把首次接触比例从 <strong>53.7%</strong> 提升到 <strong>59.5%</strong>（$p&lt;0.001$），但成功率仍为 <strong>15.5%</strong>；其成功率收益在训练早期最大（10k 步时 <strong>3.3% → 8.0%</strong>，$p=0.004$）。</li><li><strong>框表示形式</strong>：同样坐标以<strong>学习框 token</strong> 形式输入时仅 <strong>2.7%</strong>（$p=0.69$，与无框无异），推测文本框受益于骨干已熟悉的数字与词嵌入。</li><li><strong>检测器框</strong>：仅用 LIBERO-90 训练的 <strong>YOLO-World</strong> 达到 <strong>9.3%</strong>（无框 <strong>2.0%</strong>，真值 <strong>14.0%</strong>）；<strong>Qwen3-VL</strong> 更低（<strong>6.3%</strong>，$p&lt;0.001$），因其几乎总给出框但精度不足；随机/缺失框无增益，说明策略利用的是框<strong>位置</strong>而非额外文本；检测器框同时用于检索时 YOLO-World <strong>11.0%</strong>、Qwen3-VL <strong>5.3%</strong>。</li><li><strong>其他结论（摘要）</strong>：RegICL 仅在更拥挤场景中优于微调；在<strong>固定布局</strong>下边界框不提升成功率。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.46774/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Keep What You Know, Fix As You Go: Evolving Vision-Language-Action Models Beyond Demonstrations</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.46521/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">DuoFrame: Steering Vision-Language-Action Models Towards Robust Spatial Grounding</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
