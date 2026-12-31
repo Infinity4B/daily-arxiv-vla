@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dobot Robotics: Lean Vision-Language Flow Matching for Whole-Body Humanoid Loco-Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Dobot Robotics，一个面向全身 humanoid 行走-操作任务的轻量视觉-语言 flow-matching 策略。 模型仅使用头部 RGB 和本体感知，在 50 Hz 下完成长达 180 s 的双足平衡、双臂或五指接触操作，不依赖腕部相机、深度传感器或特权姿态。 研究目标是验证在零外部机器人动作预训练、单 GPU 训练条件下，能否在 HumanoidDojo 官方基准上达到接近大规模预训练 VLA 的性能，并解决测试时世界模型依赖、触觉零接触漂移、长程闭环稳定性问题。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.47654">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-30">2026-12-30</time></p>
+        <h1 class="article-title">Dobot Robotics: Lean Vision-Language Flow Matching for Whole-Body Humanoid Loco-Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.47654" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.47654" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Dobot Robotics，一个面向全身 humanoid 行走-操作任务的轻量视觉-语言 flow-matching 策略。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.47654.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.47654.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.47654.webp" alt="Dobot Robotics: Lean Vision-Language Flow Matching for Whole-Body Humanoid Loco-Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者 Jingsheng Shi 所属研究机构为 Dobot。</p>
+        <ul class="article-facts"><li>arXiv 2612.47654</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者 <strong>Jingsheng Shi</strong> 所属研究机构为 <strong>Dobot</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Dobot Robotics</strong>，一个面向全身 humanoid 行走-操作任务的轻量视觉-语言 flow-matching 策略。</li><li>模型仅使用头部 RGB 和本体感知，在 50 Hz 下完成长达 180 s 的双足平衡、双臂或五指接触操作，不依赖腕部相机、深度传感器或特权姿态。</li><li>研究目标是验证在零外部机器人动作预训练、单 GPU 训练条件下，能否在 <strong>HumanoidDojo</strong> 官方基准上达到接近大规模预训练 VLA 的性能，并解决测试时世界模型依赖、触觉零接触漂移、长程闭环稳定性问题。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出零外部机器人预训练的单 GPU 轻量架构：基于 <strong>Qwen3.5-4B</strong>、unfrozen ViT、LoRA 和 FP32 <strong>OT-CFM Action-Chunk DiT</strong>，训练只依赖官方 <strong>HumanoidDojo</strong> 演示。</li><li>设计可证明零接触触觉不变性的 <strong>ContactGatedTacEncoder</strong>，并通过 <strong>WujiDex20SynergyHead</strong> 支持 20-DoF 五指手协同控制，消除零接触触觉漂移。</li><li>完成完整官方 <strong>Main-40</strong> 800-episode 评估：单冻结 checkpoint 达到 <strong>38.34% PS</strong> 和 <strong>23.25% SR</strong>，超过 <strong>Fast-WAM</strong> 的 PS，并在 PS/SR 上超过 <strong>π0.5</strong>，且 0 次官方跌倒。</li><li>给出六项受控消融与负结果：辅助世界模型桥剪枝提升速度/显存/误差，medoid K=4 优于 K=1/8，linear Model Soup 因 bilinear LoRA 交叉项崩溃，sqrt 长度重加权改善离线指标但降低闭环性能。</li><li>发布 Apache-2.0 代码、配置、测试和 800-episode 审计资源，强调可复现性。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>Qwen3.5-4B</strong> 作为视觉-语言 backbone：ViT 全解冻，LM 基座冻结并施加 LoRA，采用 text-before-image causal layout 和 cross-layer RMSNorm fusion。</li><li>动作生成采用 14 层 FP32 <strong>OT-CFM Action-Chunk DiT</strong>，生成 32 步、0.64 s 的连续动作块；五指版本使用 10 层 d=512 DiT 和 <strong>WujiDex20SynergyHead</strong>。</li><li>引入训练时专属辅助头 <strong>Roll-JEPA</strong> 和 <strong>ProgressHead</strong>：Roll-JEPA 做 4×8 latent rollout 与双端 action anchor，ProgressHead 预测 normalized episode progress，推理时零成本。</li><li>对触觉使用 hard RMS-pressure deadband 的 <strong>ContactGatedTacEncoder</strong>，保证无接触或低于阈值时输出位级 0.0 drift，并与五指 synergy head 组合。</li><li>闭环部署使用 batched K=4 geometric-medoid 8-step Heun ODE sampling、校准后的 <strong>SONIC</strong> slew rate r=4.2/s 和 strict-past ring buffer，以稳定 50 Hz 全身控制。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练使用官方 <strong>HumanoidDojo</strong> 演示，每任务 50 demos；<strong>Main-44</strong> 共 3,373,512 frames、约 18.74 h，<strong>Main-40</strong> 约 17.42 h。</li><li>评估使用官方 <strong>HumanoidDojo Main-40</strong> 协议：40 tasks × 20 episodes = 800 episodes，180 s/episode，严格评分；五指评估使用 <strong>Wuji-8/Tac-4</strong>。</li><li>模型规模为 <strong>Qwen3.5-4B</strong> 初始化，整体约 4.84B 参数，可训练参数约 629.9M（<strong>Main-44 V3</strong>）。</li><li>主要训练资源为 1× <strong>B300</strong> GPU，训练约 56.3 h；论文还报告了 2-GPU 匹配 A/B 消融设置。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为 <strong>MuJoCo</strong> 模拟的 29-DoF <strong>Unitree G1</strong> humanoid，50 Hz 控制，动作接口为 64-D <strong>SONIC</strong> + 双手，观测仅头部 RGB 和 proprioception。</li><li>主要指标包括 Partial Score (<strong>PS</strong>)、Success Rate (<strong>SR</strong>)、95% confidence interval、official falls、任务覆盖和消融中的 latency/VRAM/MSE。</li><li>在完整 <strong>Main-40</strong> 800-episode 协议中，冻结 checkpoint <strong>V3 s51k</strong> 达到 <strong>38.34% PS</strong>（95% CI [36.22, 40.58]）和 <strong>23.25% SR</strong>（186/800，95% CI [20.88, 25.62]）。</li><li>该结果超过 <strong>Fast-WAM</strong> 的 <strong>38.1% PS</strong>，并在 PS/SR 上超过 <strong>π0.5</strong> 的 <strong>36.0% / 21.5%</strong>；Industry 子集达到 <strong>46.12%</strong>，40/40 任务均有得分，26/40 任务成功。</li><li>安全性上记录 0/800 official falls，0/1,170 unique 180 s rollouts，0/1,432 total sweeps（含 <strong>Wuji-8</strong>）。</li><li>五指 <strong>Wuji-8/Tac-4</strong> 上达到 <strong>30.44% PS / 25.0% SR</strong>，<strong>S03</strong> 达到 100%，notac/withtac 间为 <strong>0.00 pp</strong> 触觉退化。</li><li>消融显示剪枝辅助 world-model bridge 带来 -17.5% latency、-15.7% VRAM、-7.4% MSE；32.3% 官方成功发生在 60 s 后；medoid K=4 优于 K=1/8；Model Soup 线性平均崩溃 -10.52 pp；sqrt length reweighting 使离线 L1 改善但闭环 PS 下降 -5.27 pp。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.47704/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">TideWAM: A Lightweight World-Action Model with Dynamic Memory Routing for Robotic Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.47505/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Robustness Margins for Local Visual Perturbations in Vision-Language-Action Policies with Flow Matching</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

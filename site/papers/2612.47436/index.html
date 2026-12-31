@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Do Successful World Model Rollouts Survive Action Replay? A Paired Analysis of Vision-Language-Action Policies in LIBERO - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究当 世界模型 生成看似成功的操作视频时，对应的 VLA 策略动作序列 在真实模拟器中重放是否仍然可靠。 论文通过 配对评估协议 同时比较 视觉奖励模型接受、固定动作重放 和 策略闭环直接执行，揭示“记录动作序列的可靠性”与“策略在反馈下的任务能力”是两个不同问题。 论文要解决的问题是：视觉成功判定中的假接受率有多高，以及能否在重放前，仅凭生成视频或同任务历史执行结果预测失败。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.47436">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-29">2026-12-29</time></p>
+        <h1 class="article-title">Do Successful World Model Rollouts Survive Action Replay? A Paired Analysis of Vision-Language-Action Policies in LIBERO</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.47436" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.47436" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究当 世界模型 生成看似成功的操作视频时，对应的 VLA 策略动作序列 在真实模拟器中重放是否仍然可靠。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.47436.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.47436.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.47436.webp" alt="Do Successful World Model Rollouts Survive Action Replay? A Paired Analysis of Vision-Language-Action Policies in LIBERO 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University College London（UCL）</p>
+        <ul class="article-facts"><li>arXiv 2612.47436</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University College London</strong>（UCL）</li><li><strong>National University of Singapore</strong>（NUS）</li><li><strong>The University of Manchester</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究当 <strong>世界模型</strong> 生成看似成功的操作视频时，对应的 <strong>VLA 策略动作序列</strong> 在真实模拟器中重放是否仍然可靠。</li><li>论文通过 <strong>配对评估协议</strong> 同时比较 <strong>视觉奖励模型接受</strong>、<strong>固定动作重放</strong> 和 <strong>策略闭环直接执行</strong>，揭示“记录动作序列的可靠性”与“策略在反馈下的任务能力”是两个不同问题。</li><li>论文要解决的问题是：<strong>视觉成功判定中的假接受率有多高</strong>，以及能否在重放前，仅凭生成视频或同任务历史执行结果预测失败。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出并实现 <strong>Paired Evaluation Protocol</strong>，从同一初始状态、策略检查点和种子出发，配对记录 <strong>A（视觉接受）</strong>、<strong>R（动作重放成功）</strong> 和 <strong>D（直接策略执行成功）</strong>。</li><li>在 <strong>LIBERO</strong> 上完成 <strong>4,500</strong> 次 <strong>WoVR</strong> 试验，发现被视觉奖励模型接受的序列中有 <strong>27.0%</strong> 在模拟器重放中失败。</li><li>使用第二个世界模型 <strong>OpenSora</strong> 验证现象，表明 <strong>视觉假接受</strong> 并非仅由 <strong>WoVR</strong> 单独造成。</li><li>通过两轮人类研究证明：观察者只看生成视频时很难预测重放失败，但在对齐比较生成视频和重放视频后，能识别大多数失败差异。</li><li>检验同任务执行历史的价值，发现 <strong>task-specific logistic regression</strong> 和 <strong>nearest-neighbor voting</strong> 在 <strong>LIBERO-Goal</strong> held-out 场景中能过滤更多失败序列，但会误删部分成功序列。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>OpenVLA-OFT</strong> 视觉-语言-动作策略在 <strong>WoVR</strong> 世界模型中生成闭环轨迹，并记录用于后续重放的 <strong>8 步、7 维控制命令</strong>。</li><li>每个试验从同一初始状态记录三种结果：<strong>视觉接受</strong>、<strong>固定动作重放</strong>、<strong>直接策略执行</strong>，以区分动作序列可靠性与策略反馈能力。</li><li>视觉奖励模型对生成帧逐帧打分，原始接受规则为至少 <strong>10 个成功帧</strong>，并对阈值、正帧数和连续性要求进行敏感性分析。</li><li>使用 <strong>OpenSora</strong> 作为第二世界模型，分别做固定动作序列比较和闭环新动作比较，以检验不同生成视频对策略选择和假接受的影响。</li><li>失败预测比较 <strong>task-specific logistic regression</strong>、动作分类器、视觉分类器、<strong>nearest-neighbor voting</strong>、<strong>GPT-6.2 Astra</strong> 检索增强判断和 <strong>Qwen3.5-27B</strong> 推理判断。</li><li>统计方法包括 <strong>scene bootstrap</strong>、<strong>McNemar 检验</strong>、<strong>scene-level sign-flip test</strong> 和 <strong>Holm correction</strong>，用于处理场景相关性与多重比较。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong> 机器人操作基准，包括 <strong>Object</strong>、<strong>Goal</strong>、<strong>Spatial</strong> 三个套件，每套件包含 <strong>10</strong> 个任务和 <strong>50</strong> 个初始状态。</li><li>主实验运行 <strong>4,500</strong> 个 <strong>WoVR</strong> 试验，覆盖 <strong>1,500</strong> 个 scene；其中 <strong>Object</strong> 为 <strong>1,500</strong> 试验、<strong>Goal</strong> 为 <strong>2,000</strong> 试验、<strong>Spatial</strong> 为 <strong>1,000</strong> 试验。</li><li>使用 <strong>WoVR</strong> 世界模型中的 <strong>Wan</strong> 检查点和 <strong>OpenSora</strong> 世界模型；策略侧使用 <strong>OpenVLA-OFT</strong> 相关检查点。</li><li>人类研究抽样 <strong>200</strong> 个视觉接受序列，包含 <strong>120</strong> 个重放失败和 <strong>80</strong> 个重放成功，由 <strong>3</strong> 名独立观察者和 <strong>1</strong> 名研究者进行盲测。</li><li>执行历史数据来自同任务重放结果：Object 约 <strong>45</strong> 条/任务、Goal <strong>60</strong> 条/任务、Spatial <strong>30</strong> 条/任务；held-out 测试包括 Goal <strong>360</strong> 试验和 Spatial <strong>400</strong> 试验。</li><li>模型规模与参数量未在原文中明确报告；评估中使用的语言模型包括 <strong>GPT-6.2 Astra</strong> 和名称含 <strong>27B</strong> 的 <strong>Qwen3.5-27B</strong>。</li><li>原文未明确报告 GPU/TPU 数量或训练计算预算；实验依赖 <strong>rlinf-libero</strong>、<strong>robosuite</strong> 和 <strong>MuJoCo</strong> 模拟器栈。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准包括 <strong>LIBERO-Object</strong>、<strong>LIBERO-Goal</strong>、<strong>LIBERO-Spatial</strong>，以及基于生成视频和重放视频的人类判断实验。</li><li>主要指标包括 <strong>重放失败风险 P(R=0\|A=1)</strong>、视觉接受率、重放成功率、直接策略成功率、<strong>false acceptances</strong>、<strong>false rejections</strong>、<strong>balanced accuracy</strong>、<strong>caught/lost failures/successes</strong> 和 <strong>within-task AUC</strong>。</li><li>在 <strong>WoVR</strong> 主实验中，<strong>3,207</strong> 条序列被视觉模型接受，其中 <strong>865</strong> 条重放失败，失败率为 <strong>27.0% [95% CI 25.2–28.8]</strong>。</li><li>在所有 <strong>1,986</strong> 条重放失败中，有 <strong>43.6%</strong> 被视觉模型接受；另有 <strong>172</strong> 条被拒绝但重放成功的序列，说明假接受和假拒绝可在汇总统计中互相抵消。</li><li>对于 <strong>865</strong> 个视觉假接受试验，同一策略若从相同初始状态使用模拟器反馈闭环执行，成功率为 <strong>71.3%</strong>（<strong>617/865</strong>）。</li><li>套件级结果为：<strong>Object</strong> 假接受重放失败率 <strong>21.8%</strong>、<strong>Goal</strong> <strong>29.9%</strong>、<strong>Spatial</strong> <strong>29.1%</strong>；<strong>OpenSora</strong> 固定动作 Object 假接受率为 <strong>18.7%</strong>，闭环 Spatial 假接受率为 <strong>28.0%</strong>。</li><li>人类盲测中，只看生成视频时独立观察者的重放失败预测 <strong>AUC</strong> 约为 <strong>0.550–0.575</strong>；看到对齐重放后，<strong>120</strong> 个失败中 <strong>97</strong> 个被识别出任务相关差异，而 <strong>80</strong> 个成功中仅 <strong>1</strong> 个被误标差异。</li><li>在 <strong>LIBERO-Goal</strong> held-out 实验中，<strong>task-specific logistic regression</strong> 的 <strong>BA</strong> 为 <strong>79.18%</strong>，<strong>within-task voting</strong> 为 <strong>78.98%</strong>，均显著优于仅视觉筛查的 <strong>69.84%</strong>。</li><li><strong>voting</strong> 捕获 <strong>53/86</strong> 个失败，但丢失 <strong>25/173</strong> 个成功；<strong>regression</strong> 捕获 <strong>59/86</strong> 个失败，但丢失 <strong>31/173</strong> 个成功。</li><li>在 <strong>LIBERO-Spatial</strong> held-out 实验中，voting 将 <strong>BA</strong> 从 <strong>71.02%</strong> 提升到 <strong>76.03%</strong>，但未通过全部预设显著性检验；<strong>OpenSora</strong> 上的第二阶段过滤也未显示显著增益。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.47505/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Robustness Margins for Local Visual Perturbations in Vision-Language-Action Policies with Flow Matching</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.47340/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">What Clean Demonstrations Cannot Teach: Identifiability, Variance, and Contact Stability in Source-Only Bimanual Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

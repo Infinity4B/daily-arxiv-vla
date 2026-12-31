@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>BasisMerge: Continual Merging of Vision-Language-Action Policies with Protected Singular Subspaces - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究 视觉-语言-动作（VLA）策略的持续模型合并，目标是在机器人顺序学习多个多任务策略时，将不同源策略的权重更新整合到共享骨干中，而不重新训练完整模型。 论文指出固定秩预算下持续合并的难点：新增更新可能挤占历史策略依赖的奇异方向，即使方向被保留，共享骨干响应也可能与源策略训练时的响应不兼容。 BasisMerge 提出“合并参考累积更新、执行参考源更新”的两阶段机制，在保持历史响应和源策略兼容性的同时，支持跨任务、跨 embodiment 和真实场景多任务操作。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.47872">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-30">2026-12-30</time></p>
+        <h1 class="article-title">BasisMerge: Continual Merging of Vision-Language-Action Policies with Protected Singular Subspaces</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.47872" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.47872" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究 视觉-语言-动作（VLA）策略的持续模型合并，目标是在机器人顺序学习多个多任务策略时，将不同源策略的权重更新整合到共享骨干中，而不重新训练完整模型。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.47872.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.47872.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.47872.webp" alt="BasisMerge: Continual Merging of Vision-Language-Action Policies with Protected Singular Subspaces 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">上海交通大学（Shanghai Jiao Tong University）</p>
+        <ul class="article-facts"><li>arXiv 2612.47872</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>上海交通大学（Shanghai Jiao Tong University）</strong></li><li><strong>厦门大学（Xiamen University）</strong></li><li><strong>香港科技大学（广州）（The Hong Kong University of Science and Technology (Guangzhou)）</strong></li><li><strong>香港科技大学（The Hong Kong University of Science and Technology）</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究 <strong>视觉-语言-动作（VLA）策略的持续模型合并</strong>，目标是在机器人顺序学习多个多任务策略时，将不同源策略的权重更新整合到共享骨干中，而不重新训练完整模型。</li><li>论文指出固定秩预算下持续合并的难点：新增更新可能挤占历史策略依赖的奇异方向，即使方向被保留，共享骨干响应也可能与源策略训练时的响应不兼容。</li><li><strong>BasisMerge</strong> 提出“合并参考累积更新、执行参考源更新”的两阶段机制，在保持历史响应和源策略兼容性的同时，支持跨任务、跨 embodiment 和真实场景多任务操作。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出固定秩持续合并规则：保护累积更新的主导左/右奇异子空间，保留历史响应，并在剩余秩预算内兼容新策略更新。</li><li>推导带保护约束的低秩更新闭式解：对未保护历史和投影后的新更新进行截断 SVD，保证受保护输入响应和受保护输出坐标在合并后精确保持。</li><li>提出 <strong>专家方向掩码（Expert-Direction Mask, EM）</strong>：在源更新右奇异基上按重构误差选择保留或抑制共享响应，给出闭式二值选择规则，并比逐元素掩码更紧凑。</li><li>提出基于初始图像和语言指令的 <strong>原型路由器</strong>，无需源策略标签即可在 episode 开始时选择对应源分支，实现自主多任务执行。</li><li>在 <strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>RoboTwin 2.0</strong> 和 <strong>Franka Research 3</strong> 实机上系统评估，证明 <strong>BasisMerge</strong> 在合并策略、鲁棒性、跨 embodiment 和真实操作任务中整体领先。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>将每个源策略表示为共享预训练权重加 <strong>LoRA/低秩更新</strong>，合并目标是维护累积更新 <strong>C^(t)</strong> 且满足 <strong>rank(C^(t)) ≤ R</strong>。</li><li>合并阶段按奇异值能量保护累积更新的主导奇异子空间，使用 <strong>ρ=0.125</strong> 的保护比例，并设置骨干 <strong>R=64</strong>、视觉-语言投影器 <strong>R=128</strong> 的秩预算。</li><li>对新增更新进行双侧投影，去除会破坏受保护输入/输出子空间的成分，再对未保护历史与兼容新更新做截断 SVD，得到新的累积更新。</li><li>执行阶段对每个源更新做 SVD，以源更新右奇异向量作为输入方向，比较“保留共享响应”和“抑制共享响应”的加权重构误差，使用 <strong>λ=0.6</strong> 的响应阈值构造 <strong>EM</strong>。</li><li>使用 <strong>原型路由器</strong>：候选骨干处理初始相机图像和指令，通过训练后的注意力读出将冻结视觉/动作查询特征编码为单位查询，并与每源 <strong>32</strong> 个原型匹配，选择 top-2 得分最高的源分支并在该 episode 内固定执行。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>LIBERO</strong>：合并 <strong>Spatial</strong>、<strong>Object</strong>、<strong>Goal</strong>、<strong>Long-10</strong> 四个 suite 的源策略，共评估 <strong>40</strong> 个任务。</li><li><strong>LIBERO-Plus</strong>：在 <strong>纹理、视角、语言、光照、布局、初始状态、噪声</strong> 七类扰动下评估鲁棒性。</li><li><strong>RoboTwin 2.0</strong>：固定双臂任务 <strong>Place Container Plate</strong>，合并 <strong>Aloha-Agilex</strong>、<strong>ARX-X5</strong>、<strong>Piper</strong> 三种机器人平台的策略。</li><li><strong>Franka Research 3</strong> 实机：先训练 <strong>8</strong> 个任务的共享基础策略，再从同一 checkpoint 训练 <strong>4</strong> 个专家，每个专家学习 <strong>2</strong> 个新任务，并在每个任务上进行 <strong>20</strong> 次物理试验。</li><li>模型规模与训练资源：原文未明确报告基础 VLA 模型参数量和训练用 GPU/TPU；合并过程主要依赖低秩更新与奇异子空间操作，掩码比较涉及 <strong>383</strong> 个矩阵。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准：<strong>LIBERO</strong>、<strong>LIBERO-Plus</strong>、<strong>RoboTwin 2.0</strong> 和 <strong>Franka Research 3</strong> 实机多任务操作。</li><li>主要指标：任务成功率；自主选择时路由器的正确源选择比例；<strong>LIBERO-Plus</strong> 按 suite 和扰动类别平均；<strong>RoboTwin</strong> 按三个平台平均；实机按任务平均。</li><li><strong>LIBERO</strong> known-source：<strong>BasisMerge_EM</strong> 平均成功率 <strong>92.25%</strong>，为合并策略中最高；<strong>BasisMerge_TM</strong> 达到 <strong>92.00%</strong>，高于最强 <strong>MergeVLA</strong> 基线 <strong>KnOTS</strong> 的 <strong>91.00%</strong>。</li><li><strong>LIBERO</strong> autonomous-selection：<strong>BasisMerge_EM</strong> 使用原型路由达到 <strong>91.25%</strong>，<strong>BasisMerge_TM</strong> 达到 <strong>91.00%</strong>；在全部基线使用相同原型路由时，<strong>BasisMerge_EM</strong> 仍以 <strong>91.25%</strong> 领先 <strong>KnOTS</strong> 的 <strong>89.75%</strong>。</li><li><strong>LIBERO-Plus</strong>：<strong>BasisMerge_EM</strong> 平均成功率 <strong>65.19%</strong>，优于使用原型路由的最强基线 <strong>TIES</strong> 约 <strong>63.6%</strong>；相比 <strong>BasisMerge_TM</strong> 的 <strong>63.75%</strong>，<strong>EM</strong> 在七类扰动中的六类取得提升。</li><li><strong>RoboTwin 2.0</strong>：<strong>BasisMerge_EM</strong> 跨 embodiment 平均成功率 <strong>40.00%</strong>，高于 <strong>TIES</strong> 的 <strong>33.33%</strong>；在 <strong>Piper</strong> 平台上达到 <strong>64.00%</strong>，明显高于 <strong>TIES</strong> 的 <strong>30.00%</strong>。</li><li><strong>Franka Research 3</strong> 实机：在所有方法均使用正确分支时，<strong>BasisMerge</strong> 在合并策略中取得最高平均成功率；当前正文截断未给出具体实机数值。</li><li>存储与表示效率：<strong>EM</strong> 相比逐元素 <strong>TM</strong> 掩码每个专家减少 <strong>96.71%</strong> 存储元素数，并保留共享更新的秩约束；但当前双精度因子实现所占字节数可能高于位打包 <strong>TM</strong> 掩码。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.47917/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">RoGeTA: A Hierarchical Real-to-Sim-to-Real Agentic AI Framework for General-Purpose Robotic Tasks</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.47722/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Why does $π_0$ forget to speak? Model stitching locates different captioning failures in $π_0$ and $π_{0.5}$</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

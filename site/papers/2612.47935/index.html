@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Reflex-RUA: Fast and Cost-Effective Robot Use Agents via Co-Evolved Wrappers and Mixture-of-Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 Reflex-RUA，一个高效分层 Robot Use Agent (RUA)，将前沿 VLM GPT-6.3 Astra 作为 System 2，并与快速动作策略 System 1 配合执行闭环机器人控制。 论文要解决的核心问题是：每步调用大 VLM 导致机器人控制慢、成本高，同时现有分层 RUA 仍存在指令不匹配、VLM 验证频繁昂贵、新场景失败恢复差等问题。 论文目标是在不显著牺牲成功率和任务进度的前提下，大幅降低机器人 agent 的 API 成本、token 用量和运行时间。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.47935">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-30">2026-12-30</time></p>
+        <h1 class="article-title">Reflex-RUA: Fast and Cost-Effective Robot Use Agents via Co-Evolved Wrappers and Mixture-of-Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.47935" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.47935" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 Reflex-RUA，一个高效分层 Robot Use Agent (RUA)，将前沿 VLM GPT-6.3 Astra 作为 System 2，并与快速动作策略 System 1 配合执行闭环机器人控制。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.47935.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.47935.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.47935.webp" alt="Reflex-RUA: Fast and Cost-Effective Robot Use Agents via Co-Evolved Wrappers and Mixture-of-Policies 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">MMLab, CUHK</p>
+        <ul class="article-facts"><li>arXiv 2612.47935</li><li>6 节精读</li><li>约 13 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>MMLab, CUHK</strong></li><li><strong>Shanghai Jiao Tong University</strong></li><li><strong>Peking University</strong></li><li><strong>ACE Inc.</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>Reflex-RUA</strong>，一个高效分层 <strong>Robot Use Agent (RUA)</strong>，将前沿 VLM <strong>GPT-6.3 Astra</strong> 作为 <strong>System 2</strong>，并与快速动作策略 <strong>System 1</strong> 配合执行闭环机器人控制。</li><li>论文要解决的核心问题是：每步调用大 VLM 导致机器人控制慢、成本高，同时现有分层 RUA 仍存在指令不匹配、VLM 验证频繁昂贵、新场景失败恢复差等问题。</li><li>论文目标是在不显著牺牲成功率和任务进度的前提下，大幅降低机器人 agent 的 API 成本、token 用量和运行时间。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>fast–slow mixture-of-policies</strong>：常规接触密集操作由快策略 <strong>ReflexWAM</strong> 执行，错误恢复、停滞和精度关键步骤由 S2 驱动的 3D-grounded sparse waypoint 慢分支接管。</li><li>提出 <strong>learnable wrapper</strong>：包含 <strong>VLM advisor</strong> 与 <strong>fast judge</strong> 两个轻量 VLM，用于对齐 S2 指令表述并降低在线验证开销。</li><li>提出 <strong>offline recursive co-evolution</strong>：离线外部 agent 审计失败 rollout，迭代改进 harness 策略和诊断流程，同时用闭环 rollout 数据重训 wrapper。</li><li>构建 <strong>agentic subtask data engine</strong>：通过五阶段多模态标注 pipeline 和 coding-agent 适配流程，大规模生成细粒度 subtask 监督数据。</li><li>提供两种运行模式 <strong>Reflex-RUA-Turbo</strong> 与 <strong>Reflex-RUA-Flash</strong>，在 <strong>RoboDojo</strong> 上同时追求高精度、低 API 成本与低运行时间。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>ReflexWAM</strong> 作为快策略，采用两阶段 video–action flow-matching 架构，视频专家初始化自 <strong>Wan2.2-TI2V-5B</strong>，动作专家为 30 层 <strong>ActionDiT</strong>，用于预测未来视觉动态和动作块。</li><li>快策略输入头部与双腕三视图 RGB、本体感知和自然语言 subtask 指令，使用 41 维共享动作空间、二元掩码和 embodiment soft prompt 支持多本体训练。</li><li><strong>ReflexWAM</strong> 引入视觉记忆 latent，包括初始帧记忆和过去 1.6 秒短期视频记忆，以增强长时序操作中的场景一致性。</li><li>慢分支支持 S2 按需查询像素对应的 3D 点，通过多视图几何三角化获得世界坐标；若无可靠匹配，则回退到与桌面平面求交。</li><li>S2 在慢分支中输出 sparse waypoints，由运动规划器 <strong>cuRobo</strong> 生成避障轨迹，并执行目标姿态、夹爪状态和工作空间约束检查。</li><li><strong>VLM advisor</strong> 基于 <strong>Qwen3.5-9B</strong> 使用 LoRA 微调，根据任务目标、初始帧和已完成 subtask 历史，预测与 <strong>ReflexWAM</strong> 训练分布一致的下一步 subtask 表述。</li><li><strong>fast judge</strong> 基于 <strong>Intern-Decision-4B</strong>，对最近 8 帧 clip 单次前向预测 <strong>A/B/C</strong>，分别表示完成、未完成、失败或停滞，从而避免频繁唤醒 S2。</li><li>在线执行中，<strong>fast judge</strong> 默认每 400 ms 轮询；首次出现 <strong>A</strong> 或 <strong>C</strong> 后轮询缩短至 200 ms，连续两次触发时才唤醒 S2 进行审查。</li><li>离线递归共演化中，外部 agent 分析失败轨迹，归因于 phrasing mismatch、验证误触发、快慢路由错误或慢分支执行错误，并只保留闭环验证后有效改进的 harness 更新。</li><li>wrapper data flywheels 将 S2 验证、修订或覆盖后的 rollout 日志转化为新监督，用平衡混合数据继续微调 <strong>VLM advisor</strong> 和 <strong>fast judge</strong>。</li><li>数据引擎包含五个阶段：粗粒度边界探测、视觉运动 snapping 与切分、上下文锚定密集字幕、视觉 grounding 序列组装，以及六维质量控制。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>训练数据来自 12 个公开与内部数据源，包括 <strong>RoboDojo</strong>、<strong>RoboCasa365</strong>、<strong>RMBench</strong>、<strong>EBench</strong>、<strong>InternData-A1</strong>、<strong>RoboTwin 2.0</strong>、<strong>RoboCasa GR1</strong>、<strong>AgiBot World (Beta)</strong>、<strong>ABC-130K</strong>、<strong>Galaxea</strong>、<strong>RoboMIND 2.0</strong> 和 <strong>In-house Data</strong>。</li><li>完整数据规模约 <strong>1.26M episodes / 10.7K hours</strong>，其中原生 subtask 数据为 <strong>70.7K episodes / 2.05K hours</strong>，数据引擎标注 subtask 为 <strong>117.6K episodes / 2.01K hours</strong>。</li><li>结合原生 subtask 标注与数据引擎标注后，论文得到约 <strong>1.56M fine-grained subtasks</strong>，用于训练 <strong>ReflexWAM</strong> 和相关 wrapper 模型。</li><li><strong>VLM advisor</strong> 使用 8 个数据源共 <strong>188.3K subtask episodes</strong> 进行训练。</li><li><strong>fast judge</strong> 使用 6 个数据源共 <strong>161.1K subtask episodes</strong> 进行训练，其中失败或停滞样本同时来自真实失败片段和成功片段中的合成 stall。</li><li>模型规模包括远程前沿 VLM <strong>GPT-6.3 Astra</strong>、基于 <strong>Wan2.2-TI2V-5B</strong> 视频专家加 30 层 <strong>ActionDiT</strong> 的 <strong>ReflexWAM</strong>、<strong>Qwen3.5-9B</strong> 的 advisor 和 <strong>Intern-Decision-4B</strong> 的 judge。</li><li>推理部署中，advisor 通过 <strong>vLLM</strong> 本地服务，fast judge 部署为独立本地服务器，运动规划使用 <strong>cuRobo</strong>；原文未明确给出训练所用 GPU/TPU 数量或具体集群配置。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为 <strong>RoboDojo</strong>，包含 42 个仿真任务，覆盖 <strong>Generalization</strong>、<strong>Precision</strong>、<strong>Long-Horizon</strong>、<strong>Memory</strong> 和 <strong>Open-Vocabulary Instruction Following</strong> 五个维度。</li><li>评估遵循 RoboDojo 官方 RGB-only Agent Track 规则，仅使用标定的头部和腕部 RGB 图像以及本体感知，不使用 simulator depth 或 fingertip force sensors。</li><li>每个 episode 有 1 小时 wall-clock 预算，指标包括 <strong>success rate (SR)</strong>、<strong>progress score</strong>、token 用量、API 成本和 runtime。</li><li><strong>Reflex-RUA-Turbo</strong> 在五维平均上达到 <strong>80.1% SR / 83.5 score</strong>，在四维 Agent Track 上达到 <strong>81.8% SR / 85.3 score</strong>，并在 <strong>Generalization</strong> 维度排名第一，成绩为 <strong>80.4% / 84.2</strong>。</li><li><strong>Reflex-RUA-Turbo</strong> 相比 <strong>RoboProbe</strong> 将 API 成本降低 <strong>86.9%</strong>，相比 <strong>HexaShell</strong> 将 API 成本降低 <strong>31.9%</strong>，且 runtime 缩短 <strong>8.8%</strong>。</li><li>每 episode 成本方面，<strong>Reflex-RUA-Turbo</strong> 为 <strong>$3.42</strong>，runtime 为 <strong>15.88 min</strong>；<strong>Reflex-RUA-Flash</strong> 为 <strong>$1.52</strong>，runtime 为 <strong>11.91 min</strong>。</li><li><strong>Reflex-RUA-Flash</strong> 在五维平均上达到 <strong>71.5% SR / 77.6 score</strong>，在四维 Agent Track 上达到 <strong>72.5% / 79.0</strong>。</li><li><strong>Reflex-RUA-Flash</strong> 相比 <strong>HexaShell</strong> 将 API 成本降低 <strong>69.7%</strong>，runtime 缩短 <strong>31.6%</strong>；相比 <strong>Reflex-RUA-Turbo</strong>，API 成本降低约 <strong>55.6%</strong>，runtime 缩短约 <strong>25.0%</strong>。</li><li>与纯 agent 系统 <strong>HexaShell</strong> 相比，<strong>Reflex-RUA-Turbo</strong> 在 <strong>Precision</strong>、<strong>Long-Horizon</strong> 和 <strong>Memory</strong> 上仍不占优，但五维综合成绩更均衡，且成本与运行时间显著更低。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.48085/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">WeaveWAM: Weaving Public Human and Robotic Data into a Causal World Action Model</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.47917/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RoGeTA: A Hierarchical Real-to-Sim-to-Real Agentic AI Framework for General-Purpose Robotic Tasks</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

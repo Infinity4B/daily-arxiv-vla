@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>WeaveWAM: Weaving Public Human and Robotic Data into a Causal World Action Model - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 WeaveWAM，一个约 31B 的因果世界动作模型，仅使用公开开源 / 开放获取的人类、手持、仿真与机器人数据完成预训练和中训练，目标是构建无需私有遥操作机队的通用操作基础模型。 论文要解决的核心问题是：公开第一视角人视频与机器人数据在融合训练时的三大障碍，包括头戴运动相机与固定机器人相机的视角差异、人类手部 / 叙述文本 / 夹爪动作空间的异质性，以及未来视频生成延迟与闭环实时控制之间的矛盾。 论文通过四阶段训练框架，将公开人类第一视角视频、UMI、仿真数据与多机器人数据编织为一个支持视觉目标条件化、动作条件化未来预测和单卡实时部署的通用操作模型。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.48085">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-30">2026-12-30</time></p>
+        <h1 class="article-title">WeaveWAM: Weaving Public Human and Robotic Data into a Causal World Action Model</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.48085" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.48085" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 WeaveWAM，一个约 31B 的因果世界动作模型，仅使用公开开源 / 开放获取的人类、手持、仿真与机器人数据完成预训练和中训练，目标是构建无需私有遥操作机队的通用操作基础模型。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.48085.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.48085.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.48085.webp" alt="WeaveWAM: Weaving Public Human and Robotic Data into a Causal World Action Model 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Riemann Dynamics</p>
+        <ul class="article-facts"><li>arXiv 2612.48085</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Riemann Dynamics</strong></li><li><strong>上海交通大学</strong></li><li><strong>中国科学技术大学</strong></li><li><strong>南洋理工大学</strong></li><li><strong>清华大学</strong></li><li><strong>复旦大学</strong></li><li><strong>香港中文大学</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>WeaveWAM</strong>，一个约 <strong>31B</strong> 的因果世界动作模型，仅使用公开开源 / 开放获取的人类、手持、仿真与机器人数据完成预训练和中训练，目标是构建无需私有遥操作机队的通用操作基础模型。</li><li>论文要解决的核心问题是：公开第一视角人视频与机器人数据在融合训练时的三大障碍，包括头戴运动相机与固定机器人相机的视角差异、人类手部 / 叙述文本 / 夹爪动作空间的异质性，以及未来视频生成延迟与闭环实时控制之间的矛盾。</li><li>论文通过四阶段训练框架，将公开人类第一视角视频、<strong>UMI</strong>、仿真数据与多机器人数据编织为一个支持视觉目标条件化、动作条件化未来预测和单卡实时部署的通用操作模型。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>公开数据四阶段编织范式</strong>：从人类第一视角预训练、跨具身预训练、观测末端执行器中训练，到仿真后训练与真实双臂部署。</li><li>提出 <strong>目标条件化非对称因果 MoE-MoT 架构</strong>：稀疏视频主干与紧凑动作专家共享块因果注意力，动作查询不能读取未来视频，从而支持免未来视频生成的闭环控制。</li><li>提出 <strong>块对齐外置 PRoPE + 径向 tanh 压缩</strong>：在大规模 6-DoF 头部运动视频训练下保持数值稳定，并可在机器人阶段干净移除。</li><li>构建 <strong>60,000+ 小时公开第一视角数据引擎</strong>：包含相机跳变过滤、3D 手部/相机重建、反后见之明字幕、VLM 审计、58D 手部动作编码和指尖到夹爪映射。</li><li>实现端到端强结果验证：在 <strong>RoboTwin 2.0</strong>、<strong>RoboDojo</strong> 和真实双臂机器人上取得高成功率，并在单张 <strong>RTX 5090</strong> 上实现实时动作生成。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基于 <strong>LingBot-Video-MoE-30B-A3B</strong> 视频 MoE 骨干与 <strong>0.9B 动作 MoT</strong> 分支构建双分支因果架构，并冻结使用 <strong>Qwen3-VL</strong> 与 <strong>Wan VAE</strong> 编码语言、视频和视觉目标。</li><li>采用 <strong>非对称块因果注意力</strong>：训练时未来视频可以条件于动作以学习世界动力学，而动作查询只能读取历史观测，不能读取未来视频，因此部署时可缓存当前观测并跳过未来视频生成。</li><li>引入 <strong>自生成视觉目标隐变量</strong>：从第二阶段开始，在序列起点加入单独加噪的视觉目标，区分“应该发生”的目标状态与“动作导致”的未来动态，并支持稀疏目标复用和周期性/终端式目标统一。</li><li>使用 <strong>整流流匹配</strong> 统一训练动作、视频和未来目标隐变量，并配合 AdamW、FP32 EMA、掩码 L1 重建损失以及多阶段课程训练。</li><li>数据方法包括 <strong>相机跳变隔离、HaMeR 手部跟踪、VGGT 与 Depth Anything 3 重建、反后见之明双语字幕、VLM 九维百分制审计、58D 头部运动补偿手部空间、指尖到夹爪投影</strong> 以及观测末端执行器轨迹标准化。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>第一阶段使用公开第一视角数据集 <strong>Egocentric-100K</strong>、<strong>Xperience-10M</strong>、<strong>EgoVerse</strong>、<strong>Ego4D</strong>，约 <strong>60,000+ 小时</strong>、<strong>~418k 视频</strong>、<strong>17.38M 同步视频-动作-字幕事件</strong>。</li><li>第二和第三阶段使用公开 <strong>外骨骼手套数据、UMI 数据、仿真数据、多具身机器人数据</strong>；第三阶段进一步整理 <strong>17 个公开机器人 / UMI 数据源</strong> 并统一到观测末端执行器轨迹。</li><li>后训练与评测使用 <strong>RoboTwin 2.0</strong>（50 个任务、10,000 个互不重叠片段）和 <strong>RoboDojo</strong>（54 个套件），以及真实 <strong>Tianji Marvin</strong> 双臂机器人平台。</li><li>模型规模约 <strong>31B</strong>：视频主干为 <strong>30B total / 3B active</strong> MoE，动作专家约 <strong>0.9B</strong>；冻结组件包括 <strong>Qwen3-VL</strong> 与 <strong>Wan VAE</strong>。</li><li>训练资源使用 <strong>144 GPU（18×8 A800）</strong>；真实部署使用单张消费级 <strong>RTX 5090</strong>，并采用 <strong>NVFP4 / W4A16</strong> 动作-only 量化运行时。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>第一阶段评测使用验证流匹配损失、3D 腕部 MAE 和 40-DoF 手指角 MAE；<strong>径向 tanh PRoPE</strong> 在 144-GPU 训练中避免发散，并将头转片段上的 3D 腕部 MAE 从 <strong>193.6mm</strong> 降至 <strong>132.4mm</strong>，降幅约 <strong>31.6%</strong>。</li><li>在保留式自回归 rollout 评测中，第一阶段达到 <strong>74.8mm 3D 腕部 MAE</strong> 与 <strong>8.72° 40-DoF 手指角 MAE</strong>，展示刚性、可变形和流体交互下的双臂预测能力。</li><li>在 <strong>RoboTwin 2.0</strong> 上，<strong>WeaveWAM</strong> 达到 <strong>96.68% clean</strong>、<strong>96.06% randomized</strong> 和 <strong>96.37% overall</strong> 成功率，是论文对比基线中最高的 overall 成功率。</li><li>在 <strong>RoboDojo</strong> 上，带视觉历史记忆时裸测为 <strong>28.53% SR（32.33 Score）</strong>，使用三个低接触静态 harness 后达到 <strong>31.48% SR（35.28 Score）</strong>，论文将其作为探索性能力与效率-预测分析结果。</li><li>在真实 <strong>Tianji Marvin</strong> 双臂机器人上，论文按任务报告 <strong>cube-stacking 90.0% SR</strong> 与 <strong>desk-organization 80.0% SR</strong>，概览图同时给出真实双臂 <strong>85.0% SR / 97.1% progress</strong> 的头条结果，并支持单卡 <strong>RTX 5090</strong> 下 <strong>37.76–49.95 actions/s</strong>，约为 30Hz 实时速度的 <strong>1.26–1.66 倍</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.48262/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">CR-VLA: Compression-Robust Vision-Language-Action Models for Remote Deployment</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.47935/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Reflex-RUA: Fast and Cost-Effective Robot Use Agents via Co-Evolved Wrappers and Mixture-of-Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
