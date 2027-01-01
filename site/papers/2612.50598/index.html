@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Serving π0.5 on One Intel Arc Pro B70: Accuracy, Latency and Moving Scenes - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究在单块 Intel Arc Pro B70 上实时服务视觉-语言-动作模型 π0.5 的可行性，并评估其在 LIBERO 和 VLALagBench 移动场景中的精度、延迟与能耗。 核心问题是：现有 π0.5 结果多在 NVIDIA GPU 和“推理暂停世界”的同步评测下获得，而真实机器人部署可能没有 NVIDIA GPU，且场景会随推理延迟变化。 论文同时揭示公开 π0.5 GGUF 检查点的动作归一化统计不匹配问题，并验证 Intel Arc Pro B70 可承担训练与推理一体化部署。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.50598">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">Serving π0.5 on One Intel Arc Pro B70: Accuracy, Latency and Moving Scenes</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.50598" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.50598" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究在单块 Intel Arc Pro B70 上实时服务视觉-语言-动作模型 π0.5 的可行性，并评估其在 LIBERO 和 VLALagBench 移动场景中的精度、延迟与能耗。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.50598.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.50598.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.50598.webp" alt="Serving π0.5 on One Intel Arc Pro B70: Accuracy, Latency and Moving Scenes 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者均来自 Intel Corporation</p>
+        <ul class="article-facts"><li>arXiv 2612.50598</li><li>6 节精读</li><li>约 12 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者均来自 <strong>Intel Corporation</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究在单块 <strong>Intel Arc Pro B70</strong> 上实时服务视觉-语言-动作模型 <strong>π0.5</strong> 的可行性，并评估其在 <strong>LIBERO</strong> 和 <strong>VLALagBench</strong> 移动场景中的精度、延迟与能耗。</li><li>核心问题是：现有 <strong>π0.5</strong> 结果多在 <strong>NVIDIA GPU</strong> 和“推理暂停世界”的同步评测下获得，而真实机器人部署可能没有 <strong>NVIDIA GPU</strong>，且场景会随推理延迟变化。</li><li>论文同时揭示公开 <strong>π0.5</strong> GGUF 检查点的动作归一化统计不匹配问题，并验证 <strong>Intel Arc Pro B70</strong> 可承担训练与推理一体化部署。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>低延迟服务系统</strong>：基于 <strong>vla.cpp</strong>、<strong>ggml SYCL</strong>、<strong>SYCL graph replay</strong> 和 <strong>epilogue fusion</strong>，在单卡 <strong>Intel Arc Pro B70</strong> 上将 <strong>π0.5</strong> 的 10-step BF16 推理从 57.6 ms 优化到 <strong>52.8 ms</strong>，并将混合量化方案优化到 <strong>24.0 ms</strong>。</li><li><strong>低比特高效部署</strong>：提出 <strong>FoldQuant W4A4 prefix + 2-bit action expert</strong> 的混合路径，闭环 p95 低于 30 ms，满足单控制步期限；按额定功率代理计算，单次推理能耗约 <strong>5.5 J</strong>，低于 <strong>RTX 5090</strong> 各配置的 9.6–15.7 J。</li><li><strong>精度与可复现性验证</strong>：混合路径在标准 <strong>LIBERO</strong> 2,000 episodes 上达到 <strong>98.1%</strong> 成功率，在 <strong>LIBERO-10</strong> 上达到 <strong>476–483/500</strong>，不劣于 <strong>openpi</strong> 公开结果及同卡 BF16 结果。</li><li><strong>公开检查点缺陷</strong>：发现 <strong>π0.5</strong> 公开 <strong>GGUF</strong> 的动作统计范围比训练统计窄 0.46–0.84 倍，修正后移动对象任务成功率提升 <strong>+15.0 点</strong>。</li><li><strong>移动场景诊断与平台化微调</strong>：通过特权前瞻 oracle 和两帧输入微调定位动态失败因素，两帧学生模型在移动任务上获得 <strong>+5.6 点</strong> 提升。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>模型架构</strong>：服务 <strong>π0.5</strong> 流匹配 VLA，前缀包含 <strong>SigLIP</strong> 视觉塔和 <strong>Gemma 2B</strong> 语言模型，动作专家为 18 层、宽度 1024 的网络，输出 50×32 动作块并用 10 步 Euler 积分。</li><li><strong>推理栈</strong>：使用 <strong>vla.cpp</strong> 的 <strong>ggml SYCL backend</strong>，结合 <strong>oneDNN</strong> GEMM/fused SDPA、<strong>sycl-tla</strong> INT4 DPAS 内核、<strong>FoldQuant W4A4</strong>、W8A8/W4A8/W2A8 路径和 <strong>SYCL graph replay</strong>。</li><li><strong>关键优化</strong>：实现 graph-recordable attention、GEMM post-ops、GEGLU epilogue fusion、更快 FoldQuant activation quantizer、2-bit expert 权重重排和 normalization folds，减少 kernel launch 与内存读取。</li><li><strong>动态控制评测</strong>：在 20 Hz 仿真中以 50 ms 为控制步，使用 lazy 模式按 p95 延迟计算延迟步长 d，每个 chunk 执行 h=5 行，评测 <strong>basket、cabinet、drawer、plate</strong> 等移动对象任务。</li><li><strong>微调方法</strong>：在 <strong>LeRobot PyTorch XPU</strong> 上对 693M 参数的 action expert 做 flow-matching 微调，冻结 <strong>PaliGemma</strong>，使用 8-rank data parallel、BF16+FP32 master、gradient checkpointing 和 AdamW，随后转换回 <strong>GGUF</strong> 供 <strong>vla.cpp</strong> 服务。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li><strong>评测基准</strong>：标准 <strong>LIBERO</strong>（Spatial、Object、Goal、LIBERO-10）和 <strong>VLALagBench</strong> 动态基准（moving-object tasks），以及 <strong>NVIDIA</strong> 已发布记录请求用于延迟对比。</li><li><strong>模型检查点</strong>：公开 <strong>π0.5</strong> <strong>GGUF</strong>（12.6 GB F32）、<strong>openpi pi05_libero</strong> 权重/统计、<strong>LeRobot</strong> fine-tuned checkpoint、<strong>FoldQuant W4A4</strong> 和 <strong>W4A4 + W2A8 hybrid</strong>。</li><li><strong>模型规模</strong>：未明确给出 <strong>π0.5</strong> 总参数量；公开 GGUF 为 <strong>12.6 GB F32</strong>，微调的 action expert 为 <strong>693M 参数</strong>，混合推理使用 4-bit prefix 与 2-bit/2.25-bit-per-weight action expert。</li><li><strong>推理硬件</strong>：单张 <strong>Intel Arc Pro B70</strong>（32 GB GDDR6、32 Xe cores、256 XMX、230 W 额定功率）作为主实验平台，最多 8 个 policy server 共享一台主机；对比平台包括 <strong>RTX 5090</strong> 和 <strong>H100</strong>。</li><li><strong>训练硬件</strong>：使用一台 <strong>8×Intel Arc Pro B70</strong> 节点进行 action expert 微调，峰值显存约 <strong>23.8 GB/card</strong>，单次训练约 3 小时（约 24 B70-hours）。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li><strong>评估环境</strong>：标准 <strong>LIBERO</strong> 使用官方初始状态、每条件 2,000 episodes；动态基准使用 paired episodes、每配置 480 episodes；延迟测试为 30 warm-up + 300 timed calls，能耗使用 hwmon 计数器。</li><li><strong>主要指标</strong>：任务成功率（standard/dynamic macro success）、engine latency p50/p95、in-loop latency、单次推理能耗、非劣效性检验与 Wilson/cluster-bootstrap 置信区间。</li><li><strong>延迟与能耗</strong>：BF16 engine latency 为 <strong>52.8 ms</strong>，<strong>W4A4 + INT8 ViT</strong> 为 <strong>28.6 ms</strong>，hybrid 为 <strong>24.0 ms</strong>；闭环 p95 低于 30 ms，hybrid 能耗代理为 <strong>5.5 J</strong>，低于 <strong>RTX 5090 FlashRT BF16/FP8/NVFP4</strong> 的 15.7/10.9/9.6 J。</li><li><strong>标准 LIBERO 结果</strong>：hybrid 同步成功率 <strong>98.1%</strong>，100 ms lazy 成功率约 <strong>97.3%</strong>；<strong>FoldQuant W4A4</strong> 同步 <strong>97.2%</strong>、lazy <strong>98.2%</strong>；不劣于 <strong>openpi</strong> 的 <strong>96.85%</strong> 和同卡 BF16 的 <strong>96.8%</strong>。</li><li><strong>LIBERO-10 结果</strong>：<strong>W4A4</strong> 为 <strong>476/500</strong>，hybrid 为 <strong>483/500</strong>，同卡 BF16 为 <strong>466/500</strong>，<strong>H100 openpi</strong> 为 <strong>464/500</strong>，<strong>GR00T N1.7</strong> 为 <strong>446/500</strong>。</li><li><strong>动态场景结果</strong>：修正统计后 <strong>openpi stats</strong> 将动态 macro success 从 <strong>61.8%</strong> 提升到 <strong>76.9%</strong>；FT checkpoint 达到 <strong>80.0%</strong>；特权前瞻 D=16 在移动 cell 上增加 <strong>+6.6 点</strong>，主要改善 <strong>plate</strong> 和 <strong>basket</strong>，而 <strong>drawer</strong> 失败不主要由延迟或缺失运动信息导致。</li><li><strong>微调结果</strong>：两帧学生模型在公开 GGUF 上从 <strong>63.1%</strong> 提升到 <strong>68.8%</strong>（<strong>+5.6 点</strong>），在 FT checkpoint 上从 <strong>79.0%</strong> 提升到 <strong>80.6%</strong>（<strong>+1.7 点</strong>）；直接克隆特权前瞻教师会显著变差，FT 上为 <strong>-16.7 点</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.50662/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">StateKV: Visibility-Aware KV Cache Management for Vision-Language-Action Policies</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.50583/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">SnakeVLA: A Vision-Language-Action Model for Snake Robots</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

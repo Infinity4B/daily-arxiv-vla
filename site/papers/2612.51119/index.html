@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>It Takes Two: Learning from Replayed Robot Failures via Proactive and Reactive Takeovers - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 RoboITT，一种面向视觉-语言-动作模型 VLA 的后训练框架，核心思想是从失败试验中重放并生成“预防”与“恢复”两类矫正演示。 论文要解决的问题是：失败试验能暴露策略不足，但不会直接给出更优动作；同时需要回答“何时接管、如何恢复、监督哪些动作”三个关键问题。 通过在 RoboTwin 2.0 的 50 个双臂操作任务和 5 个物理任务上进行实验，论文证明两轮矫正后训练能显著提升 π0.5 的闭环成功率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.51119">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">It Takes Two: Learning from Replayed Robot Failures via Proactive and Reactive Takeovers</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.51119" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.51119" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 RoboITT，一种面向视觉-语言-动作模型 VLA 的后训练框架，核心思想是从失败试验中重放并生成“预防”与“恢复”两类矫正演示。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.51119.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.51119.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.51119.webp" alt="It Takes Two: Learning from Replayed Robot Failures via Proactive and Reactive Takeovers 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Nanjing University</p>
+        <ul class="article-facts"><li>arXiv 2612.51119</li><li>6 节精读</li><li>约 7 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Nanjing University</strong></li><li><strong>Action Intelligence</strong></li><li><strong>Imperial College London</strong></li><li><strong>Institute of Automation, Chinese Academy of Sciences</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>RoboITT</strong>，一种面向视觉-语言-动作模型 <strong>VLA</strong> 的后训练框架，核心思想是从失败试验中重放并生成“预防”与“恢复”两类矫正演示。</li><li>论文要解决的问题是：失败试验能暴露策略不足，但不会直接给出更优动作；同时需要回答“何时接管、如何恢复、监督哪些动作”三个关键问题。</li><li>通过在 <strong>RoboTwin 2.0</strong> 的 50 个双臂操作任务和 5 个物理任务上进行实验，论文证明两轮矫正后训练能显著提升 <strong>π0.5</strong> 的闭环成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出双轨接管机制：<strong>Proactive takeover</strong> 在错误出现前教学“预防”，<strong>Reactive takeover</strong> 在错误出现时教学“恢复”。</li><li>提出 <strong>Failure Localization</strong> 与 <strong>Verified Replay</strong>，通过多模态日志定位错误锚点，并在仿真或真机上复现到选定状态。</li><li>支持多种矫正动作来源：冻结策略重采样、仿真状态感知程序、程序修复智能体 <strong>Repair Agent</strong>，以及真机人类遥操作。</li><li>提出 <strong>Segment-Level Supervision</strong> 与损失掩码，排除前缀动作和无效动作段，只监督有效且连续的动作片段。</li><li>提出迭代式数据池训练策略，将原始演示、第一轮矫正、第二轮矫正共同聚合训练，形成递归自我改进闭环。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>基础策略采用 <strong>π0.5</strong> 家族的 <strong>flow matching</strong> 方法，每次预测长度为 <strong>H=50</strong> 的动作块，执行前 10 步后重新规划。</li><li><strong>Failure Attribution Agent</strong> 离线审查失败试验，结合多视角图像、夹爪状态、物体位姿和接触信号，定位最早可见错误步 <strong>ℓτ</strong>。</li><li><strong>Proactive takeover</strong> 在错误前搜索候选接管点，优先测试距错误点 5、10、15、20、25 步等更早状态；<strong>Reactive takeover</strong> 固定在错误发生点 <strong>ℓτ</strong> 尝试恢复。</li><li>矫正动作可由 <strong>Model takeover</strong>、<strong>Program takeover</strong> 或 <strong>Human takeover</strong> 生成；仿真中的 <strong>Repair Agent</strong> 会在批次之间修订并验证任务程序。</li><li><strong>Data QC Agent</strong> 对接管后的动作段进行质量筛选，剔除抓空、无效回撤等片段，仅保留有效连续段进入训练。</li><li>训练时使用掩码加权流匹配损失，不对重放前缀和无效偏移计算损失，并将当前轮矫正数据加入历史训练池继续更新策略。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>RoboTwin 2.0</strong> 的全部 <strong>50</strong> 个双臂操作任务，并采用官方 <strong>demo_clean</strong> 演示数据作为初始训练集。</li><li>物理实验使用 <strong>ALOHA–AgileX</strong> 平台，共 <strong>5</strong> 个真实任务，每任务每策略执行 <strong>20</strong> 次试验。</li><li>基础模型为 <strong>π0.5</strong>，采用动作块预测与 <strong>flow matching</strong>，但 HTML 原文未明确具体参数量和模型规模。</li><li>训练设置中，基础行为克隆训练 <strong>60,000 steps</strong>，每轮后训练使用 <strong>20,000 steps</strong>、全局 batch 为 <strong>256 chunks</strong>，并采用 <strong>EMA decay 0.99</strong>。</li><li>离线智能体使用 <strong>GPT-6 Sol</strong> 进行失败归因、接管选择、质量检查和程序修复；HTML 原文未明确 GPU/TPU 等具体训练硬件规模。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境包括 <strong>RoboTwin 2.0</strong> 的 <strong>Clean</strong> 与 <strong>Random</strong> 两种场景，每任务各评估 <strong>100 trials</strong>，并在 <strong>5</strong> 个物理任务上进行真实机器人验证。</li><li>主要指标为闭环任务成功率 <strong>success rate</strong>，并以百分点 <strong>pp</strong> 表示提升幅度。</li><li>在 50 个仿真任务上，<strong>π0.5</strong> 基础策略在 <strong>Clean</strong> 和 <strong>Random</strong> 上分别为 <strong>70.68%</strong> 与 <strong>43.74%</strong>，两轮 <strong>RoboITT</strong> 后提升至 <strong>83.28%</strong> 与 <strong>57.14%</strong>。</li><li>在接管时机实验中，<strong>880</strong> 组配对扫描显示，在最早可见错误前 <strong>15 步</strong> 接管的分支成功率为 <strong>50.34%</strong>，高于错误发生点接管的 <strong>41.93%</strong>。</li><li>消融实验表明，若对重放前缀动作也进行监督，<strong>Clean</strong> 成功率从 <strong>80.16%</strong> 降至 <strong>62.64%</strong>，说明前缀掩码非常关键。</li><li>在 5 个物理任务上，基础策略平均成功率为 <strong>14%</strong>，第一轮 <strong>RoboITT</strong> 后提升至 <strong>67%</strong>，第二轮后进一步提升至 <strong>84%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.51192/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">DreamOne: Video-Only Dreaming Enables Self-Improving Unified World-Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.51061/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Evolving Physics Simulators via Next-Frame Prediction with Agent Swarms</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

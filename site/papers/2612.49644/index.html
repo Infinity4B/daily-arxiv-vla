@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>A Budget-Adaptive Deployment Framework for On-Device Vision-Language-Action Models with Mixed Precision - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出面向 on-device Vision-Language-Action（VLA）模型 的 budget-adaptive deployment framework 研究目标是解决机器人在不同任务下 memory budget 变化时，如何同时保持 task success rate 和稳定 inference latency 论文要解决传统 module-level precision rule 无法适配不同模型与预算，且现有运行时推理时延随位宽变化的问题" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.49644">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">A Budget-Adaptive Deployment Framework for On-Device Vision-Language-Action Models with Mixed Precision</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.49644" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.49644" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出面向 on-device Vision-Language-Action（VLA）模型 的 budget-adaptive deployment framework</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.49644.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.49644.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.49644.webp" alt="A Budget-Adaptive Deployment Framework for On-Device Vision-Language-Action Models with Mixed Precision 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者来自 Electronics and Telecommunications Research…</p>
+        <ul class="article-facts"><li>arXiv 2612.49644</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者来自 <strong>Electronics and Telecommunications Research Institute（ETRI）</strong> 的 <strong>Physical AI Research Laboratory</strong></li><li>具体研究团队位于 <strong>Physical AI Platform Research Division</strong> 的 <strong>On-Device System Software Research Section</strong></li><li>通讯作者 <strong>Seungtae Hong</strong> 同时来自 <strong>University of Science and Technology（UST）</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出面向 <strong>on-device Vision-Language-Action（VLA）模型</strong> 的 <strong>budget-adaptive deployment framework</strong></li><li>研究目标是解决机器人在不同任务下 <strong>memory budget</strong> 变化时，如何同时保持 <strong>task success rate</strong> 和稳定 <strong>inference latency</strong></li><li>论文要解决传统 <strong>module-level precision rule</strong> 无法适配不同模型与预算，且现有运行时推理时延随位宽变化的问题</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出基于 <strong>executed actions 一阶误差贡献</strong> 的跨模块 <strong>bit allocation</strong> 方法，避免为每个模型手动设计动作模块精度规则</li><li>揭示 <strong>residual update magnitude</strong> 会导致同功能 <strong>action modules</strong> 需要不同精度，并验证敏感层位置对任务成功率的影响</li><li>设计可选的 <strong>task-state reallocation</strong> 机制，利用任务状态中的误差方向信息在低预算下进一步减少动作误差</li><li>联合设计 <strong>on-device runtime</strong>，通过 <strong>8-bit truncation</strong>、<strong>mixed-precision kernels</strong> 和 <strong>configuration switch</strong> 在 <strong>Jetson AGX Orin</strong> 上以一致时延执行多种位宽配置</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>Optimizer</strong> 对每个层和位宽估计量化后对累积动作误差的一阶贡献，并在预算约束下最小化平方敏感性之和</li><li>使用原始策略的梯度计算各层对 <strong>accumulated action error</strong> 的贡献，避免对每个候选配置进行闭环评测</li><li>对动作生成层进行可选 <strong>reallocation</strong>，根据任务状态下的有符号误差抵消关系微调位宽，并用留出状态验证改进是否可靠</li><li><strong>Runtime</strong> 保存一份 <strong>8-bit</strong> 权重副本，并派生 2、3、4、6、8-bit 权重，以降低多配置存储开销</li><li><strong>mixed-precision CUDA kernels</strong> 采用寄存器内解包、bit-plane 解码和寄存器重用，使同一层在不同位宽下具有稳定推理时延</li><li><strong>configuration switch</strong> 只替换位宽变化的层，保证切换过程中的内存不超过新旧配置的最大值</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>评估模型包括 <strong>OpenVLA-OFT</strong>、<strong>π0.5</strong> 和 <strong>GR00T N1.7</strong>，覆盖回归头、action expert 和 diffusion transformer 三类动作生成方式</li><li>主要基准使用 <strong>LIBERO</strong> 的 Spatial、Object、Goal、Long 共 40 个任务，以及扰动版 <strong>LIBERO-Plus</strong></li><li>校准数据来自 <strong>LIBERO demonstrations</strong>，其中 <strong>π0.5</strong> 使用 1,536 帧，<strong>OpenVLA-OFT</strong> 和 <strong>GR00T N1.7</strong> 各使用 1,600 帧</li><li>量化方法包括 <strong>8-bit truncation</strong> 和 <strong>HQQ</strong>，位宽包括 2、3、4、6、8 bits，组大小一般为 128 或 2-bit 时 64</li><li>内存预算按每权重约 2.5 到 5 bits 设置，模拟评估在 <strong>NVIDIA RTX Ada Generation GPUs</strong> 上进行，部署实验使用 <strong>Jetson AGX Orin</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估基准为 <strong>LIBERO-Plus</strong> 和 <strong>LIBERO</strong>，主要指标包括 <strong>success rate</strong>、动作误差、内存占用和设备推理时延</li><li>在 <strong>LIBERO-Plus</strong> 上，三个模型在 3-bit 预算下的平均成功损失约 <strong>4 percentage points</strong>，低于最佳先前分配损失的一半</li><li>实验显示模块级精度规则对某些模型可能无害，但在紧预算下可使另一模型成功率最多下降 <strong>56 points</strong></li><li>在 <strong>GR00T N1.7</strong> 的 3-bit uniform HQQ 设置中，将关键第三语言层和动作编码器提升到 6 bits 后，成功率从 <strong>27.8%</strong> 提升到 <strong>69.6%</strong></li><li><strong>Jetson AGX Orin</strong> 部署结果表明框架能执行多种混合精度配置并保持相对一致的推理时延，满足机器人控制对稳定时序的需求</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.49708/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">RoGE: Benchmarking Robot Adaptation in a Changing World</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.49425/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Generalization Across Reference Sequences in Transformer-Based Quadrotor Motor Control</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>PiVLA: Physical-Interaction-aware Vision-Language-Action Policy for Force-Sensitive Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出 PiVLA，一种面向力敏感操作的 Physical-Interaction-aware Vision-Language-Action Policy，目标是解决现有 VLA 模型“动作几何正确但物理交互不一定安全”的问题。 PiVLA 不是简单地把力/接触信号当作额外输入或控制目标，而是学习一个中间 physical interaction representation，用于表示当前视觉、语言和接触上下文所要求的安全交互方式。 论文通过两个真实机器人任务验证方法：一是六类易损农产品各自需要不同抓取力；二是外观相同的空/满纸箱需要互斥的安全抓取区间，只能在接触后通过触觉分辨负载。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.49205">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-30">2026-12-30</time></p>
+        <h1 class="article-title">PiVLA: Physical-Interaction-aware Vision-Language-Action Policy for Force-Sensitive Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.49205" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.49205" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出 PiVLA，一种面向力敏感操作的 Physical-Interaction-aware Vision-Language-Action Policy，目标是解决现有 VLA 模型“动作几何正确但物理交互不一定安全”的问题。</p>
+        <figure class="article-figure"><div class="note-cover" style="--cover-from: #316b57; --cover-to: #8bb174; --cover-spot: #d9e7c7; --cover-ink: #fbfff6" aria-hidden="true">
+  <p class="note-cover-title">PiVLA: Physical-Interaction-aware Vision-Language-Action Policy for Force-Sensitive Manipulation</p>
+</div></figure>
+        <p class="article-unit">主要作者单位： University of Bologna</p>
+        <ul class="article-facts"><li>arXiv 2612.49205</li><li>6 节精读</li><li>约 9 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>主要作者单位： <strong>University of Bologna</strong></li><li>合作作者单位： <strong>Universität Hamburg</strong></li><li>合作作者单位： <strong>Southeast University</strong></li><li>合作作者单位： <strong>Arts et Métiers ParisTech</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出 <strong>PiVLA</strong>，一种面向力敏感操作的 <strong>Physical-Interaction-aware Vision-Language-Action Policy</strong>，目标是解决现有 <strong>VLA</strong> 模型“动作几何正确但物理交互不一定安全”的问题。</li><li><strong>PiVLA</strong> 不是简单地把力/接触信号当作额外输入或控制目标，而是学习一个中间 <strong>physical interaction representation</strong>，用于表示当前视觉、语言和接触上下文所要求的安全交互方式。</li><li>论文通过两个真实机器人任务验证方法：一是六类易损农产品各自需要不同抓取力；二是外观相同的空/满纸箱需要互斥的安全抓取区间，只能在接触后通过触觉分辨负载。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>构建真实机器人数据集 <strong>PiVLA-data</strong>，通过构造方式解耦视觉外观与物理状态，尤其包含外观相同但负载不同、安全抓取区间互斥的纸箱任务。</li><li>提出 <strong>PiVLA</strong> 框架：用融合 <strong>vision-language-contact</strong> 的物理交互 token 表示当前交互需求，并用安全示范交互分布和交互原型进行监督。</li><li>将该物理交互表示直接用于指导 <strong>flow-matching action expert</strong>，而不是仅作为后处理控制器或力目标设定模块。</li><li>在真实机器人主任务、未见中间负载和几何迁移条件下，与 <strong>force-agnostic</strong> 和 <strong>equal-input force-aware</strong> 基线进行对比。</li><li>主实验中 <strong>PiVLA</strong> 达到最高 <strong>safe success</strong>，并在 80 次主评估试验中实现零物体损伤，优于 <strong>π0</strong>、<strong>π0.5</strong> 和 <strong>ForceVLA</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>输入包括第三人称 RGB、腕部 RGB、语言指令、7D 机器人状态，以及 50D 接触信号；接触信号来自左右两个 <strong>5×5 fingertip taxel arrays</strong>，并经过零偏移校正。</li><li>使用冻结的 <strong>SigLIP/PaliGemma-style VLM</strong> 编码图像和语言指令；通过继承自 <strong>ForceVLA</strong> 的 <strong>FVLMoE</strong> 融合模块，使接触 token 能够关注视觉-语言上下文。</li><li>上下文化接触状态被投影为 128D 归一化物理交互隐变量 <strong>z_phy</strong>，并由三个分支读取：分布头、原型头和动作投影器。</li><li>分布头预测每组安全交互对应的高斯分布 <strong>N(μ, σ²)</strong>，使用 forward KL 损失监督；原型头预测 K=6 个交互原型的软分布，使用 soft cross-entropy 损失监督。</li><li>动作专家沿用 <strong>π0</strong> 的 conditional flow matching，生成 8 步、10 Hz 的 7D 动作块；物理引导 <strong>G_phy</strong> 与 <strong>ForceVLA</strong> 的融合引导 <strong>G_fvl</strong> 一起加入动作专家隐状态。</li><li>训练目标为 <strong>L_flow + λ_dist L_dist + λ_proto L_proto</strong>；推理时不需要阶段标注、组目标或原型中心，只需当前观测和每 episode 起始零位。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集名称： <strong>PiVLA-data</strong>，包含 125 条有效示范，共 41,988 帧，采样率 10 Hz。</li><li>任务 1：六类农产品包装，包括 <strong>apple</strong>、<strong>banana</strong>、<strong>cucumber</strong>、<strong>kiwifruit</strong>、<strong>potato</strong>、<strong>tomato</strong>，共 95 条示范。</li><li>任务 2：外观相同的空纸箱约 10 g 与满纸箱约 250 g，共 30 条示范；每个负载条件 15 条。</li><li>数据划分：保留 8 条 episode 用于验证，117 条用于训练；所有触觉统计量、目标分布、原型中心和归一化器均仅使用训练集计算。</li><li>硬件平台： <strong>UR5e</strong> 机械臂、 <strong>Robotiq Hand-E</strong> 夹爪、双边 <strong>5×5</strong> 指尖 taxel 阵列、 <strong>ZED 2i</strong> 第三人称 RGB 相机、 <strong>OAK-D</strong> 腕部 RGB 相机。</li><li>数据采集附加传感器：法兰处六轴力-扭矩传感器仅用于数据采集，不作为策略输入。</li><li>模型规模与参数量：原文未明确报告具体参数量或模型大小；方法基于冻结视觉-语言骨干、可训练动作专家、接触投影器、融合模块和物理分支。</li><li>训练资源：原文未明确报告 GPU/TPU 数量、训练时长或算力成本。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：真实机器人两个任务，任务 1 为六类农产品包装，任务 2 为空/满纸箱搬运；主评估每条件 10 次试验，共 80 次试验。</li><li>主要评估指标： <strong>safe success</strong>，即物体到达目标且无永久损伤；同时统计损伤次数 <strong>Dmg.</strong>、未抬起、掉落等失败类型。</li><li>对比基线包括：无接触输入的 <strong>π0</strong>、无接触输入的 <strong>π0.5</strong>，以及与 <strong>PiVLA</strong> 共享相同 50D 接触输入和融合模块的 <strong>ForceVLA</strong> 等输入基线。</li><li>主结果： <strong>PiVLA</strong> 总体 <strong>safe success</strong> 为 91.3%，任务 1 平均 88.3%，任务 2 平均 100%，并在 80 次主评估中造成 0 次物体损伤。</li><li>基线对比： <strong>ForceVLA</strong> 总体 82.5%， <strong>π0.5</strong> 总体 67.5%， <strong>π0</strong> 总体 63.8%； <strong>PiVLA</strong> 相对 <strong>ForceVLA</strong> 提升 8.8 个百分点，且是唯一零损伤策略。</li><li>消融实验：完整 <strong>PiVLA</strong> 在满纸箱任务达到 10/10 抬起；移除直接物理引导后降为 7/10，仅使用分布监督或原型监督约为 5/10。</li><li>表征分析：物理监督使 <strong>z_phy</strong> 保持多样交互结构，平均样本对 cosine similarity 为 0.10–0.19，而仅架构无监督版本约为 0.99。</li><li>泛化结果：在未见 120 g 和 180 g 中间负载纸箱上， <strong>PiVLA</strong> 均达到 100% <strong>safe success</strong>，高于 <strong>ForceVLA</strong> 的 70%/90%、 <strong>π0</strong> 的 90%/60% 和 <strong>π0.5</strong> 的 80%/60%。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.49308/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">OpenLAM: A Latent Action Foundation Model for World Modeling and Robot Control</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.48454/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">When the Robot&#x27;s Eye is Captured: Diagnosing and Suppressing Object-Anchored Visual Shortcuts in Deployed Robot Foundation Models</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

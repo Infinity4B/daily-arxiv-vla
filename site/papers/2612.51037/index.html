@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Where Do World Action Models Read Language? Instructions Reach the Action Through Video Tokens - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="研究 世界动作模型 在生成机器人动作时如何使用语言指令，重点判断指令是由 action queries 直接读取，还是通过 video tokens 间接传递到动作。 在 RoboLab-120 的 120 个操作任务上，对 Cosmos3-Nano-Policy-DROID 做逐层注意力测量与因果干预，并在 FLUX 3 Action 和 Praxis-1 上验证主要结论。 论文要解决的问题是：注意力权重峰值是否等于模型真正使用指令的位置，以及模糊、具体或缺失指令为什么会改变闭环操作行为。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.51037">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">Where Do World Action Models Read Language? Instructions Reach the Action Through Video Tokens</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.51037" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.51037" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">研究 世界动作模型 在生成机器人动作时如何使用语言指令，重点判断指令是由 action queries 直接读取，还是通过 video tokens 间接传递到动作。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.51037.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.51037.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.51037.webp" alt="Where Do World Action Models Read Language? Instructions Reach the Action Through Video Tokens 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Carnegie Mellon University</p>
+        <ul class="article-facts"><li>arXiv 2612.51037</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Carnegie Mellon University</strong></li><li><strong>Princeton University</strong></li><li><strong>Google DeepMind</strong></li><li><strong>Stanford University</strong></li><li><strong>University of California, Berkeley</strong></li><li><strong>Harvard University</strong></li><li><strong>MIT</strong></li><li><strong>Florida International University</strong></li><li><strong>University of Georgia</strong></li><li><strong>Northeastern University</strong></li><li><strong>EmbodyX Inc</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>研究 <strong>世界动作模型</strong> 在生成机器人动作时如何使用语言指令，重点判断指令是由 <strong>action queries</strong> 直接读取，还是通过 <strong>video tokens</strong> 间接传递到动作。</li><li>在 <strong>RoboLab-120</strong> 的 120 个操作任务上，对 <strong>Cosmos3-Nano-Policy-DROID</strong> 做逐层注意力测量与因果干预，并在 <strong>FLUX 3 Action</strong> 和 <strong>Praxis-1</strong> 上验证主要结论。</li><li>论文要解决的问题是：注意力权重峰值是否等于模型真正使用指令的位置，以及模糊、具体或缺失指令为什么会改变闭环操作行为。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>发现 <strong>Nano</strong> 中指令主要通过 <strong>layers 7 到 13</strong> 的 <strong>video queries</strong> 影响行为，<strong>layer 13</strong> 之后的视频状态会携带指令并驱动后续动作。</li><li>提出可迁移的诊断协议：按 <strong>layer window</strong> 和 <strong>query group</strong> 对文本 key 做 masking/knockout，并用 <strong>video-state interchange</strong> 检验指令的因果路径。</li><li>证明 <strong>attention mass</strong> 与 <strong>causal use</strong> 不一致：<strong>layers 0 到 6</strong> 注意力最高但隐藏指令仅使成功率保持在 <strong>34.6%</strong>，<strong>layers 7 到 13</strong> 隐藏指令使成功率降到 <strong>12.5%</strong>。</li><li>在 <strong>FLUX 3 Action</strong> 和 <strong>Praxis-1</strong> 中复现类似结论：隐藏 <strong>video queries</strong> 的指令访问伤害大，隐藏 <strong>action queries</strong> 的指令访问伤害小。</li><li>实证指令详细程度会影响行为：<strong>specific</strong> 指令提升成功率，<strong>vague</strong> 指令降低成功率并增加抓错物体失败，长度本身不能解释性能收益。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>分析四个已发布 <strong>world action models</strong>：<strong>Cosmos3-Nano-Policy-DROID</strong>、<strong>Cosmos 3 Edge</strong>、<strong>FLUX 3 Action</strong> 和 <strong>Praxis-1</strong>。</li><li>在 <strong>RoboLab-120</strong> 中每任务运行 2 个 episodes，分别使用 <strong>default</strong>、<strong>vague</strong> 和 <strong>specific</strong> 三种指令，并用任务 predicate 判定成功。</li><li>对 <strong>Nano</strong> 的条件分支记录每层、每去噪步骤的 generation queries 对 text keys 的 softmax attention，计算 <strong>attention mass</strong>，并按 <strong>action/state/video</strong> 查询组拆分。</li><li>设计多类干预：删除指令、中性句替换、长度 padding、层窗口 text masking、查询组 masking、指令切换、<strong>video-state interchange</strong> 和指令 attention scaling。</li><li>关键技术是避免只依赖 head-averaged attention maps，而通过层选择和查询选择的 knockout 与状态替换直接测试行为对指令的依赖。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>RoboLab-120</strong> 仿真基准，包含 120 个 manipulation tasks，每个任务提供 <strong>default</strong>、<strong>vague</strong> 和 <strong>specific</strong> 指令。</li><li>使用已发布 <strong>DROID</strong> checkpoints 分析 <strong>Cosmos3-Nano-Policy-DROID</strong>、<strong>FLUX 3 Action</strong> 和 <strong>Praxis-1</strong>，其中 <strong>Nano</strong> 为 <strong>16B</strong> 模型、36 个 generation layers。</li><li><strong>FLUX 3 Action</strong> 使用 28 个 joint blocks，<strong>Praxis-1</strong> 使用 14 个 encoder blocks 和 action expert cross-attention。</li><li>论文未报告模型训练所用 <strong>GPU</strong> 或 <strong>TPU</strong> 资源，因为研究基于已发布模型做推理测量、干预和闭环评测。</li><li>推理设置为 4-step denoising、classifier-free guidance <strong>g=3</strong>，每个 action chunk 执行 32 个 control steps。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为 <strong>RoboLab-120</strong>，120 个任务、每任务 2 个 episodes，主要指标是 <strong>success rate</strong>，并报告 bootstrap 95% CI 与 sign-test p-values。</li><li><strong>Nano</strong> 基线成功率：default <strong>35.4%</strong>、vague <strong>24.6%</strong>、specific <strong>43.3%</strong>、empty <strong>0.4%</strong>、neutral <strong>0.8%</strong>、padded <strong>34.6%</strong>。</li><li><strong>Nano</strong> 层干预：mask all text <strong>L0-6</strong> 降至 <strong>6.3%</strong>，mask all text <strong>L7-13</strong> 降至 <strong>2.9%</strong>，mask all text <strong>L14-35</strong> 保持 <strong>34.2%</strong>。</li><li><strong>Nano</strong> 指令 only 干预：<strong>L0-6</strong> 保持 <strong>34.6%</strong>，<strong>L7-13</strong> 降至 <strong>12.5%</strong>，说明真正关键的指令使用发生在低注意力层。</li><li><strong>Nano</strong> 查询组干预：仅在 <strong>L7-13</strong> 对 <strong>video queries</strong> 隐藏指令降至 <strong>11.2%</strong>，对 <strong>action queries</strong> 隐藏指令仍保持 <strong>39.6%</strong>。</li><li><strong>video-state interchange</strong> 在 <strong>layer 13</strong> 后替换为另一指令的视频状态，使 <strong>Nano</strong> 对另一任务成功率达到 <strong>60.6%</strong>，接近该指令自身水平。</li><li>跨模型结果：<strong>FLUX 3 Action</strong> 中视频查询掩码降至 <strong>25.8%</strong>、动作查询掩码保持 <strong>40.8%</strong>；<strong>Praxis-1</strong> 中视频查询掩码降至 <strong>9.6%</strong>、动作查询掩码保持 <strong>43.8%</strong>。</li><li>跨模型基线：<strong>FLUX 3 Action</strong> default <strong>40.0%</strong>、vague <strong>28.3%</strong>、specific <strong>42.5%</strong>；<strong>Praxis-1</strong> default <strong>45.0%</strong>、vague <strong>26.7%</strong>、specific <strong>48.3%</strong>。</li><li>注意力与 guidance 分析：<strong>Nano</strong> 指令注意力在 <strong>layer 3</strong> 达到峰值 <strong>0.15</strong>，<strong>layers 7 到 13</strong> 只有约 <strong>5%</strong> 的早期质量；<strong>vague</strong> 指令使 relative guidance gap 降低约 <strong>12%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.51061/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">Evolving Physics Simulators via Next-Frame Prediction with Agent Swarms</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.51021/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">CFG-DAgger: Learning from Corrections, Steering Away from Mistakes</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Driving Through Wildfire Smoke: Closed-Loop Benchmarking and Failure Diagnosis of Vision-Language-Action Models for Autonomous Driving - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文围绕 wildfire smoke 低能见度场景构建 closed-loop autonomous driving benchmark，用于系统测试 Vision-Language-Action (VLA) 驾驶模型的行为变化。 在 NVIDIA Isaac Sim 中设计 18 组 paired clear/smoke driving scenarios，覆盖急弯、故障车辆、对向来车、行人等安全关键场景，并用 Cosmos-Transfer 2.5 生成配对的 clear/smoke 视频。 论文评估 7 个开源驾驶模型 和 openpilot，重点解释性能下降来自 visibility degradation、preexisting policy failures，还是 evaluation / execution pipeline artifacts。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.49912">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">Driving Through Wildfire Smoke: Closed-Loop Benchmarking and Failure Diagnosis of Vision-Language-Action Models for Autonomous Driving</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.49912" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.49912" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文围绕 wildfire smoke 低能见度场景构建 closed-loop autonomous driving benchmark，用于系统测试 Vision-Language-Action (VLA) 驾驶模型的行为变化。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.49912.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.49912.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.49912.webp" alt="Driving Through Wildfire Smoke: Closed-Loop Benchmarking and Failure Diagnosis of Vision-Language-Action Models for Autonomous Driving 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">作者所属研究机构为 University of California, Merced（UC Merce…</p>
+        <ul class="article-facts"><li>arXiv 2612.49912</li><li>6 节精读</li><li>约 12 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>作者所属研究机构为 <strong>University of California, Merced</strong>（UC Merced）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文围绕 <strong>wildfire smoke</strong> 低能见度场景构建 <strong>closed-loop autonomous driving benchmark</strong>，用于系统测试 <strong>Vision-Language-Action (VLA)</strong> 驾驶模型的行为变化。</li><li>在 <strong>NVIDIA Isaac Sim</strong> 中设计 <strong>18 组 paired clear/smoke driving scenarios</strong>，覆盖急弯、故障车辆、对向来车、行人等安全关键场景，并用 <strong>Cosmos-Transfer 2.5</strong> 生成配对的 clear/smoke 视频。</li><li>论文评估 <strong>7 个开源驾驶模型</strong> 和 <strong>openpilot</strong>，重点解释性能下降来自 <strong>visibility degradation</strong>、<strong>preexisting policy failures</strong>，还是 <strong>evaluation / execution pipeline artifacts</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>可复现 wildfire-smoke 驾驶基准</strong>：包含 <strong>18 个 Isaac Sim 场景</strong>、<strong>paired clear/smoke 配置</strong>、评估代码，以及 <strong>80 个四相机 clear/smoke driving scenes</strong> 数据集。</li><li>提出 <strong>closed-loop failure diagnosis</strong> 方法：通过 paired clear/smoke 对比、推理检查、轨迹执行检查和受控干预，区分 <strong>smoke-induced failure</strong>、<strong>clear-condition failure</strong> 和 <strong>benchmark artifact</strong>。</li><li>提出 <strong>Lane-Probe Pull (LPP)</strong>：从冻结驾驶模型的 hidden states 估计 <strong>lane-relative offset</strong> 和 <strong>heading error</strong>，用于修正预测轨迹曲率，而不重训练主驾驶模型。</li><li>揭示关键现象：<strong>低碰撞率可能掩盖 premature stalling</strong>，<strong>hazard recognition 不保证 safe action</strong>，且 <strong>better lane centering 不一定带来更少碰撞</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>NVIDIA Isaac Sim</strong> 构建 mountain-highway 闭环环境，地形来自 <strong>USGS</strong>，道路来自 <strong>OpenStreetMap</strong>，并通过 <strong>MPC</strong> 以 <strong>10 Hz</strong> 跟踪模型轨迹。</li><li>每个场景保持 <strong>road geometry、actor 配置、初始状态、随机种子</strong> 一致，仅切换 <strong>clear air</strong> 和 <strong>simulated smoke</strong>，以隔离可见度变化的影响。</li><li>烟渲染基于 <strong>Beer–Lambert law</strong> 和逐像素深度，使用 nominal visibility 控制衰减，并设置 <strong>fog-like、patchy、gradual、localized smoke banks</strong> 等可见度条件。</li><li>评估模型包括 <strong>Alpamayo 1.5</strong>、<strong>Alpamayo 2 Edge</strong>、<strong>ORION</strong>、<strong>SimLingo</strong>、<strong>Qwen-Drive</strong>、<strong>ReCogDrive</strong>、<strong>AutoVLA</strong> 和 <strong>openpilot</strong>，统一适配到共享车辆动力学与闭环执行框架。</li><li>评估指标包括 <strong>route progress</strong>、<strong>collision-free runs</strong>、<strong>lane drift</strong>、<strong>in-lane share</strong> 和组合 <strong>Driving Score</strong>，其中碰撞会直接导致单次运行得零分。</li><li><strong>LPP</strong> 使用 ridge regression 从冻结模型 hidden states 估计 lateral offset 和 heading error，再通过 Bernstein polynomial 修正轨迹曲率，不改变主模型权重、加速度或其他输出。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>主基准包含 <strong>18 个 Isaac Sim 驾驶场景</strong>，主评估中每个模型/条件运行 <strong>54 runs</strong>，即 <strong>18 scenarios × 3 seeds</strong>。</li><li><strong>LPP</strong> 实验使用 <strong>17 个场景</strong>，每个模型/条件运行 <strong>51 runs</strong>，即 <strong>17 scenarios × 3 seeds</strong>。</li><li>发布 <strong>four-camera dataset</strong>：包含 <strong>80 driving scenes</strong>、<strong>880 clips</strong>、<strong>3,520 camera videos</strong>、约 <strong>708k images</strong> 和 <strong>4.9 小时四相机 footage</strong>。</li><li>数据集覆盖 <strong>clear air</strong> 和 <strong>simulated smoke</strong>，smoke visibility 范围为 <strong>12–600 m</strong>，多数场景附带 <strong>depth</strong>、<strong>smoke transmission</strong> 和 <strong>ego trajectories</strong>。</li><li>评估模型规模包括 <strong>Alpamayo 1.5 (10B)</strong>、<strong>Alpamayo 2 Edge (2B)</strong>、<strong>SimLingo (1B)</strong>、<strong>ReCogDrive (2B)</strong>、<strong>AutoVLA (3B)</strong>、<strong>Qwen-Drive (4B)</strong>、<strong>ORION</strong> 和 <strong>openpilot</strong>。</li><li>实验资源来自 <strong>NVIDIA Academic Grant Program</strong>，使用 <strong>NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition</strong>；代码、仿真环境和数据集发布于 <strong>GitHub: Mi3-Lab/driving-through-weather</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为 <strong>NVIDIA Isaac Sim</strong> 中的 <strong>18 paired clear/smoke scenarios</strong>，并补充 <strong>sudden-reveal</strong>、<strong>stalled-vehicle</strong> 和 <strong>open-loop displacement</strong> 等诊断实验。</li><li>主要评估指标包括 <strong>Driving Score</strong>、<strong>route progress</strong>、<strong>collision runs</strong>、<strong>lane drift</strong>、<strong>in-lane share</strong>、<strong>stopping time</strong> 和 <strong>braking onset</strong>。</li><li>八个系统的平均 <strong>Driving Score</strong> 从 clear 的 <strong>35.7%</strong> 降至 smoke 的 <strong>33.1%</strong>，平均 <strong>route progress</strong> 从 <strong>73.2%</strong> 降至 <strong>66.0%</strong>，平均 <strong>lane drift</strong> 从 <strong>1.19 m</strong> 增至 <strong>1.72 m</strong>。</li><li><strong>6/8</strong> 系统在 smoke 下 <strong>Driving Score</strong> 下降，例外为 <strong>Qwen-Drive</strong> 和 <strong>Alpamayo 2 Edge</strong>；<strong>Alpamayo 2 Edge</strong> 在 smoke 下达到 <strong>74.5%</strong>，高于 clear 的 <strong>57.0%</strong>。</li><li><strong>ReCogDrive</strong> 在 <strong>54 个 clear runs</strong> 中均接近停驶且未碰撞，说明低碰撞率可能掩盖 <strong>premature stalling</strong>；smoke 下仍有 <strong>41/54</strong> 运行速度低于 <strong>0.1 m/s</strong>。</li><li><strong>Alpamayo 1.5</strong> 在 sudden-reveal 场景中能在生成推理中识别 stopped vehicle，但 <strong>4/4 trials</strong> 均转向对向车道而非停在障碍物后方，其中一次造成与对向车碰撞。</li><li><strong>LPP</strong> 使 <strong>Alpamayo 1.5</strong> 的前 14 秒平均 lane drift 从 clear 的 <strong>1.20 m</strong> 降至 <strong>0.17 m</strong>，降幅 <strong>85.7%</strong>；从 smoke 的 <strong>1.36 m</strong> 降至 <strong>0.23 m</strong>，降幅 <strong>83.5%</strong>。</li><li>对 <strong>Alpamayo 2 Edge</strong>，<strong>LPP</strong> 在 smoke 下使 lane drift 降低 <strong>62.5%</strong>，但 collision runs 从 <strong>8/51</strong> 增加到 <strong>24/51</strong>，表明车道居中改善可能伴随碰撞增加。</li><li>跨模型 exploratory 结果显示，<strong>LPP</strong> 在 <strong>AutoVLA</strong>、<strong>ReCogDrive</strong>、<strong>Qwen-Drive</strong> 上可能改变失败类型，例如 <strong>Qwen-Drive smoke collision runs</strong> 从 <strong>0/51</strong> 增至 <strong>30/51</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.49918/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">From Actions to Consequences: Consequence-Grounded Action Latents with Test-Time Alignment for Robot Policies</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.49708/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">RoGE: Benchmarking Robot Adaptation in a Changing World</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

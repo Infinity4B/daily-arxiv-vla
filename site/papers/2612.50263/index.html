@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ARMS: Alarm-triggered Routing with Matched Supervision for Frozen Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究冻结 Vision-Language-Action (VLA) 策略在操作任务不同阶段的能力互补性，解决失败后简单切换或恢复效果有限的问题。 提出 ARMS 框架：在失败报警后先执行有界的 GPT/SMAG 恢复，再在实际恢复产生的 post-recovery state 上路由选择下一个冻结 VLA。 核心问题是：失败配置可能同时挑战多个 VLA，因此需要在候选策略真正接管前的同一纠正状态下比较其后续能力。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.50263">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">ARMS: Alarm-triggered Routing with Matched Supervision for Frozen Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.50263" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.50263" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究冻结 Vision-Language-Action (VLA) 策略在操作任务不同阶段的能力互补性，解决失败后简单切换或恢复效果有限的问题。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.50263.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.50263.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.50263.webp" alt="ARMS: Alarm-triggered Routing with Matched Supervision for Frozen Vision-Language-Action Policies 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Harbin Institute of Technology, Shenzhen</p>
+        <ul class="article-facts"><li>arXiv 2612.50263</li><li>6 节精读</li><li>约 10 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Harbin Institute of Technology, Shenzhen</strong></li><li><strong>Peng Cheng Laboratory</strong></li><li><strong>AI2 Robotics</strong></li><li><strong>The Hong Kong University of Science and Technology (Guangzhou)</strong></li><li><strong>The Hong Kong University of Science and Technology</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究冻结 <strong>Vision-Language-Action (VLA)</strong> 策略在操作任务不同阶段的能力互补性，解决失败后简单切换或恢复效果有限的问题。</li><li>提出 <strong>ARMS</strong> 框架：在失败报警后先执行有界的 <strong>GPT/SMAG 恢复</strong>，再在实际恢复产生的 <strong>post-recovery state</strong> 上路由选择下一个冻结 VLA。</li><li>核心问题是：失败配置可能同时挑战多个 VLA，因此需要在候选策略真正接管前的同一纠正状态下比较其后续能力。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出报警触发框架：<strong>SAFER-accel</strong> 失败报警、<strong>SMAG</strong> 有界恢复和 post-recovery routing 协同控制两个冻结 VLA。</li><li>提出匹配反事实监督：从同一 <strong>corrected post-recovery state</strong> 分叉 <strong>retain/switch</strong> 两条继续轨迹，训练路由器的保留/切换增益。</li><li>设计 <strong>SMAG triple-gate query</strong>：按任务/本体、初始场景和局部历史检索成功与失败演示，为 GPT 提供恢复上下文。</li><li>训练 <strong>dual-head gain router</strong>：基于 <strong>RoboMeter</strong> 进度增益预测保留或切换收益，并用阈值完成在线路由。</li><li>在 <strong>RoboCasa365</strong>、<strong>LIBERO-Pro</strong> 和三个真实双臂人形任务上验证，稳定超过 standalone VLA、固定 owner recovery 和启发式切换。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>协调两个冻结 VLA（如 <strong>GR00T N1.5</strong> 与 <strong>π0.5</strong>，或 <strong>π0</strong> 与 <strong>π0.5</strong>），当前 VLA 作为 owner，GPT 仅临时接管纠正。</li><li><strong>SAFER-accel</strong> 将 <strong>SAFE</strong> 与 <strong>accel</strong> 风险分数分别做 <strong>CUSUM</strong>，并用 OR 逻辑触发失败报警，以提高失败召回。</li><li>报警后触发 <strong>SMAG</strong>：通过任务/本体匹配、<strong>DINOv2</strong> 初始场景匹配和 <strong>RoboMeter</strong> 局部历史匹配，检索成功/失败经验并驱动 GPT 输出数值末端执行器动作。</li><li>数据整理采用回滚、GPT 纠正和同一 corrected state 分六条 continuations：3 条保留原 owner，3 条切换到另一个 VLA，用于匹配监督。</li><li>使用 <strong>PCA</strong> 和 <strong>HDBSCAN</strong> 对动作特征聚类，对锚点样本进行 densify/thin rebalancing，减少失败阶段覆盖不均。</li><li><strong>RoboMeter</strong> 经 LoRA 适配后冻结，提供进度标签；dual-head MLP 用 Huber 回归预测 retain/switch gain，在线根据阈值选择切换或保留。</li><li>在线系统设置外部 <strong>GPT budget</strong>，限制 GPT chunk 数量；恢复 2s 或 3s 后根据进度分数 handoff，预算耗尽后直接由 MLP 路由。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>仿真数据集：<strong>RoboCasa365</strong>，包含 <strong>18 Atomic Seen</strong>、<strong>16 Composite Seen</strong> 和 <strong>16 Composite Unseen</strong> 任务。</li><li>仿真数据集：<strong>LIBERO-Pro</strong>，基于 <strong>LIBERO</strong> 任务，使用 <strong>2000 episodes</strong>，按 5 种扰动或 4 个 suite 评估。</li><li>真机部署：使用 <strong>dual-arm humanoid</strong> 在三个真实操作任务上测试，原文未提供具体机器人型号。</li><li>策略模型：冻结 VLA <strong>GR00T N1.5</strong>、<strong>π0</strong>、<strong>π0.5</strong>；外部 <strong>GPT</strong> 用于数值末端执行器恢复；<strong>RoboMeter</strong> 用于进度评估。</li><li>模型规模和参数量：原文未披露 VLA、GPT、RoboMeter 或 dual-head MLP 的具体参数量。</li><li>训练资源：原文未披露 GPU/TPU 数量或训练时长；实验规模包括 <strong>RoboCasa365 2,500 rollouts</strong>、<strong>LIBERO-Pro 2,000 episodes</strong> 和真机三任务。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境：<strong>RoboCasa365</strong>、<strong>LIBERO-Pro</strong> 和真实双臂人形三任务；对比 standalone VLA、fixed-owner <strong>SMAG</strong>、blind switching、<strong>RoboMeter Switch</strong> 等。</li><li>主要评估指标：任务成功率 <strong>SR</strong>、配对 <strong>Rescue/Damage</strong>、<strong>McNemar p</strong>、<strong>VLA switches</strong>、<strong>GPT chunks/rollout</strong> 和 GPT 响应时间。</li><li><strong>RoboCasa365</strong> 关键结果：<strong>ARMS (GR00T start)</strong> 池化成功率为 <strong>52.44%</strong>，超过 <strong>π0.5</strong> 的 <strong>45.60%</strong> 6.84 点、超过 <strong>GR00T N1.5</strong> 的 <strong>40.04%</strong> 12.40 点。</li><li><strong>RoboCasa365</strong> 配对结果：相对 <strong>GR00T-only</strong> 有 <strong>373 Rescue</strong> 和 <strong>63 Damage</strong>，McNemar <strong>p=1.19e-54</strong>；平均 <strong>7.48 GPT chunks/rollout</strong>。</li><li><strong>LIBERO-Pro</strong> 关键结果：<strong>ARMS (π0 start)</strong> 成功率为 <strong>58.70%</strong>，超过 <strong>π0.5</strong> 的 <strong>53.75%</strong> 4.95 点、超过 <strong>π0</strong> 的 <strong>46.15%</strong> 12.55 点。</li><li><strong>LIBERO-Pro</strong> 配对结果：相对 <strong>π0-only</strong> 有 <strong>328 Rescue</strong> 和 <strong>77 Damage</strong>，McNemar <strong>p=5.69e-38</strong>；成功 rollout 平均 <strong>6.37 GPT chunks</strong>。</li><li>真机结果：progress-based post-recovery routing 在三个真实任务达到 <strong>71.67%</strong>，比 standalone <strong>π0.5</strong> 和 <strong>π0</strong> 分别高 <strong>5.00</strong> 和 <strong>10.00</strong> 点。</li><li>消融结果：<strong>w/o GPT</strong>、<strong>GPT-r</strong>、<strong>w/o Rebalance</strong> 均低于完整 <strong>ARMS</strong>，说明 GPT 恢复、SMAG 检索和数据 rebalancing 均贡献性能提升。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.50474/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">L$^2$WAM: Looped Latent World Action Models with Warm-Start Replanning for Manipulation</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.50045/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ConCap: Constraint- and Capability-Aware Brain-Cerebellum Collaboration for Robotic Manipulation</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

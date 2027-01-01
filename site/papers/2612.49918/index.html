@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>From Actions to Consequences: Consequence-Grounded Action Latents with Test-Time Alignment for Robot Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文针对机器人策略中 action chunks 为控制器特定命令、部署时 controller mismatch 导致相同命令产生不同物理后果的问题，提出将策略动作表示与物理后果对齐的方法。 提出 Consequence-Grounded Action Encoder (CGAE)，将动作块编码为可执行的动作隐变量，并联合训练一个后果预测器，使隐变量对应末端执行器运动与夹爪状态等物理后果。 提出 Test-Time Consequence Alignment (TTCA)，在部署 rollout 中复用训练好的后果预测器，根据预期后果与实测后果的差异在线更新轻量适配层，在不修改策略权重的前提下闭环校正动作。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.49918">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">From Actions to Consequences: Consequence-Grounded Action Latents with Test-Time Alignment for Robot Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.49918" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.49918" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文针对机器人策略中 action chunks 为控制器特定命令、部署时 controller mismatch 导致相同命令产生不同物理后果的问题，提出将策略动作表示与物理后果对齐的方法。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.49918.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.49918.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.49918.webp" alt="From Actions to Consequences: Consequence-Grounded Action Latents with Test-Time Alignment for Robot Policies 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">The University of Sydney</p>
+        <ul class="article-facts"><li>arXiv 2612.49918</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>The University of Sydney</strong></li><li><strong>InSpatio</strong></li><li><strong>Huazhong University of Science and Technology</strong></li><li><strong>Peking University</strong></li><li><strong>Zhejiang University</strong></li><li><strong>State Key Lab of CAD&amp;CG, Zhejiang University</strong></li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文针对机器人策略中 <strong>action chunks</strong> 为控制器特定命令、部署时 <strong>controller mismatch</strong> 导致相同命令产生不同物理后果的问题，提出将策略动作表示与物理后果对齐的方法。</li><li>提出 <strong>Consequence-Grounded Action Encoder (CGAE)</strong>，将动作块编码为可执行的动作隐变量，并联合训练一个后果预测器，使隐变量对应末端执行器运动与夹爪状态等物理后果。</li><li>提出 <strong>Test-Time Consequence Alignment (TTCA)</strong>，在部署 rollout 中复用训练好的后果预测器，根据预期后果与实测后果的差异在线更新轻量适配层，在不修改策略权重的前提下闭环校正动作。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出 <strong>CGAE</strong>：在学习端将动作隐变量 grounded to physical consequences，同时保持动作可解码、可执行，并保留后果预测器用于测试时可微校正。</li><li>提出 <strong>TTCA</strong>：引入轻量 <strong>test-time adapter</strong>，利用执行反馈更新补偿参数，无需修改策略权重或预先校准目标控制器。</li><li>将 <strong>consequence grounding</strong> 从仅训练监督扩展到测试时闭环校正，连接动作表示学习与机器人策略 <strong>test-time adaptation</strong>。</li><li>在 <strong>LIBERO</strong> 随机控制器扰动设置下验证方法，将代表性 WAM <strong>FastWAM</strong> 和 VLA <strong>π0.5</strong> 的平均成功率分别提升约 <strong>16.0</strong> 和 <strong>7.3</strong> 个百分点，同时保持标准 <strong>LIBERO</strong> 性能。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>将动作后果 <strong>consequence</strong> 定义为通过正向运动学从关节轨迹得到的末端平移、旋转和夹爪状态，作为控制器无关的物理目标。</li><li><strong>CGAE</strong> 使用 MLP encoder/decoder 将归一化动作块编码为对角高斯隐变量，并用 L1 重建损失和 KL 正则保持动作信息。</li><li>联合训练辅助 MLP 后果预测器 <strong>P</strong>，输入隐变量和初始机器人状态，输出名义后果序列；损失采用标准化后的 SmoothL1，梯度通过采样隐变量回传以约束动作隐变量编码后果。</li><li>冻结 <strong>CGAE</strong> 后，仅微调策略的 <strong>action expert</strong>，使其在原有 flow-matching 目标下预测后果 grounded 的隐变量，并在 rollout 时用冻结 decoder 解码为可执行动作。</li><li><strong>TTCA</strong> 使用线性补偿器对预期后果的平移和旋转分量生成补偿，再数值反演冻结的后果预测器得到校正后的隐变量，解码为动作并保留原夹爪命令。</li><li>每个执行 horizon 结束后，用实测后果与预期后果的 ILC 风格差异构造目标，通过冻结预测器和反卷投影步骤反传更新补偿器，使其作为不可微控制器执行的可微 surrogate。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 <strong>LIBERO</strong> 四个套件： <strong>LIBERO-Spatial</strong>、<strong>LIBERO-Goal</strong>、<strong>LIBERO-Object</strong>、<strong>LIBERO-10</strong>，策略训练使用名义控制器采集的原始演示数据。</li><li>评估采用 <strong>random controller perturbation</strong>，扰动协议受 <strong>RoboTwin-Phys</strong> 启发，改变控制器刚度、关节阻尼、平移/旋转命令缩放、平移坐标系旋转、死区、饱和和延迟等动作到手臂运动的映射。</li><li>模型规模/参数量：未提供具体参数量；策略 backbone 为 <strong>FastWAM</strong>（WAM）和 <strong>π0.5</strong>（VLA），<strong>CGAE</strong> 与 <strong>TTCA adapter</strong> 为轻量 MLP/线性组件。</li><li>训练资源：提供的 HTML 截断内容中未给出 GPU/TPU 等具体训练资源。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境为 <strong>LIBERO</strong> 四个套件下的随机控制器扰动，以及无扰动的标准 <strong>LIBERO</strong>；比较方法包括 vanilla 策略、<strong>FAST</strong>、<strong>VQ-VLA</strong>、<strong>AFCE</strong> 和本文 <strong>CGAE only</strong> / <strong>CGAE + TTCA</strong>。</li><li>主要指标为任务成功率（%，3 个扰动种子均值±标准差）和每个 action chunk 的 wall-clock 延迟（ms）。</li><li><strong>FastWAM</strong> 在扰动 <strong>LIBERO</strong> 上平均成功率从 <strong>59.83</strong> 提升到 <strong>75.80</strong>（<strong>+15.97</strong>，摘要约 <strong>16.0</strong> 个百分点），其中 <strong>CGAE only</strong> 为 <strong>71.70</strong>（<strong>+11.87</strong>）。</li><li><strong>π0.5</strong> 在扰动 <strong>LIBERO</strong> 上平均成功率从 <strong>65.15</strong> 提升到 <strong>72.43</strong>（<strong>+7.28</strong>，摘要约 <strong>7.3</strong> 个百分点），其中 <strong>CGAE only</strong> 为 <strong>71.20</strong>（<strong>+6.05</strong>）。</li><li>标准 <strong>LIBERO</strong> 无扰动设置下性能基本保持：<strong>FastWAM</strong> 平均成功率 <strong>95.28</strong> → <strong>95.53</strong> / <strong>95.18</strong>，<strong>π0.5</strong> 平均成功率 <strong>96.50</strong> → <strong>96.98</strong> / <strong>96.20</strong>。</li><li>延迟方面，TTCA 增加可控开销：<strong>FastWAM</strong> 每 chunk 从 <strong>520.4 ms</strong> 增至 <strong>542.3 ms</strong>，<strong>π0.5</strong> 从 <strong>77.8 ms</strong> 增至 <strong>98.7 ms</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.49933/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">KineBridge-WAM: Bridging 3D Scene Geometry with Robot Actions via Kinematic 3D Velocity for Occlusion-Robust World Action Models</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.49912/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Driving Through Wildfire Smoke: Closed-Loop Benchmarking and Failure Diagnosis of Vision-Language-Action Models for Autonomous Driving</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

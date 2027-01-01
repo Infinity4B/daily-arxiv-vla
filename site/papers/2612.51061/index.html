@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Evolving Physics Simulators via Next-Frame Prediction with Agent Swarms - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文提出用真实机器人视频中的 next-frame prediction 误差来演化 physics simulator，优化对象是模拟器源代码，而不是神经网络权重。 论文用 agent swarms 替代梯度下降，让多智能体自动完成 3D 世界重建、动作 rollout、未来帧渲染、误差分析和代码改写。 研究目标是让机制式物理模拟器获得类似视频世界模型的数据驱动学习能力，同时保持可解释、可验证、可扩展的符号化物理表示。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.51061">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">Evolving Physics Simulators via Next-Frame Prediction with Agent Swarms</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.51061" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.51061" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文提出用真实机器人视频中的 next-frame prediction 误差来演化 physics simulator，优化对象是模拟器源代码，而不是神经网络权重。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.51061.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.51061.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.51061.webp" alt="Evolving Physics Simulators via Next-Frame Prediction with Agent Swarms 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">University of Toronto（作者 Lunjun Zhang、Jimmy Ba）</p>
+        <ul class="article-facts"><li>arXiv 2612.51061</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>University of Toronto</strong>（作者 <strong>Lunjun Zhang</strong>、<strong>Jimmy Ba</strong>）</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文提出用真实机器人视频中的 <strong>next-frame prediction</strong> 误差来演化 <strong>physics simulator</strong>，优化对象是模拟器源代码，而不是神经网络权重。</li><li>论文用 <strong>agent swarms</strong> 替代梯度下降，让多智能体自动完成 3D 世界重建、动作 rollout、未来帧渲染、误差分析和代码改写。</li><li>研究目标是让机制式物理模拟器获得类似视频世界模型的数据驱动学习能力，同时保持可解释、可验证、可扩展的符号化物理表示。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>提出将 <strong>next-frame prediction</strong> 作为整个 <strong>physics simulator</strong> 的预训练目标，实现代码级世界模型的大规模自动演化。</li><li>在约 <strong>10,000 agent hours</strong> 后，<strong>Evolved Sim</strong> 在 held-out validation set 上显著超过 <strong>Cosmos 3 Super (64B)</strong>，像素指标上领先约 <strong>1.2 dB PSNR</strong>。</li><li>智能体构建了超越 <strong>MuJoCo</strong> 和 <strong>Newton</strong> 的新物理求解器，覆盖摩擦接触、布料、颗粒介质、流体和断裂等场景。</li><li><strong>Evolved Sim</strong> 在 <strong>16/20</strong> 个 published lab experiments 中优于 <strong>MuJoCo</strong> 与 <strong>Newton</strong>，并在语义结果上获得 <strong>AI judge</strong> 偏好。</li><li>在 <strong>40 robot tasks</strong> 中，frontier LLMs 基于该模拟器实现 model-free 和 model-based 控制，效果超过 <strong>VLA</strong> 与 <strong>WAM</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用 <strong>agentic data curation</strong>：智能体连接互联网，筛选约 <strong>1M</strong> 公共视频和机器人 episode 元数据，并将数据转换为扩展 <strong>LeRobot</strong> 的统一 schema。</li><li>核心循环是 <strong>AgentRewrite</strong>：从过去帧执行 <strong>Real2Sim</strong> 重建 3D 世界，再按机器人动作 rollout 物理状态，渲染未来帧并与真实视频比较。</li><li><strong>Agent swarms</strong> 包含 world builders、physics agents、reviewers 等角色，通过 message board、email 和 GitHub 协作，并持续维护共享 skill files 与工具库。</li><li>引入 <strong>auditing agents</strong> 防止 reward hacking，包括检查物理合理性、保护 validation sandbox、审查研究记录、监测目标漂移和潜在欺骗行为。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>使用 human-defined gold set <strong>105 episodes</strong>，来自 <strong>12 robots</strong>，其中 <strong>70 episodes</strong> 用于训练，<strong>35 episodes</strong> 用于验证。</li><li>每个 clip 长度为 <strong>16 到 171 秒</strong>，平均约 <strong>54 秒</strong>，包含过去帧和需要预测的未来段。</li><li>智能体额外研究约 <strong>1M</strong> 公共视频和机器人 episode 元数据，并打开数千个样本进行实验，但 validation set 对研究智能体隔离。</li><li><strong>Evolved Sim</strong> 是代码化模拟器，不以固定参数量表示；对比模型包括 <strong>Cosmos 3 Edge (4B)</strong>、<strong>Cosmos 3 Nano (16B)</strong>、<strong>Cosmos 3 Super (64B)</strong>。</li><li>训练与研究资源为共享 GPU cluster，累计约 <strong>10,000 agent hours</strong>，主要比较 checkpoint 为 <strong>9,482 agent hours</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境包括 held-out robot video validation set、training set split、<strong>20 published lab experiments</strong> 和 <strong>40 robot control tasks</strong>。</li><li>主要评估指标包括 <strong>PSNR</strong>、<strong>SSIM</strong>、<strong>LPIPS-AlexNet</strong>、<strong>LPIPS-VGG</strong>、main-camera PSNR、scene win rate、<strong>AI judge preference</strong> 和 robot task success rate。</li><li>在 <strong>9,482 agent hours</strong> 时，<strong>Evolved Sim</strong> 的 validation <strong>PSNR</strong> 为 <strong>14.92</strong>，高于 <strong>Cosmos 3 Super (64B)</strong> 的 <strong>13.72</strong>。</li><li>与 <strong>Baseline Sim</strong> 相比，<strong>Evolved Sim</strong> 在 validation set 上赢得 <strong>80 到 91%</strong> scenes，在 training set 上赢得 <strong>71 到 87%</strong> scenes。</li><li>盲测 <strong>Gemini 4 Neon</strong> 偏好 <strong>Evolved Sim</strong>，其 win rate 为 <strong>49%</strong>，而 <strong>Baseline Sim</strong> 为 <strong>14%</strong>，且两者都优于 <strong>Cosmos 3</strong> 各规模模型。</li><li>在 humanoid whole-body control with dexterous hands 任务中，最佳 LLM 的 model-free success rate 为 <strong>30%</strong>，model-based success rate 为 <strong>60%</strong>，优于 <strong>VLA/WAM</strong> 的最佳 <strong>7%</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.51119/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">It Takes Two: Learning from Replayed Robot Failures via Proactive and Reactive Takeovers</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.51037/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Where Do World Action Models Read Language? Instructions Reach the Action Through Video Tokens</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

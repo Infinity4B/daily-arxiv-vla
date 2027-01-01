@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>L$^2$WAM: Looped Latent World Action Models with Warm-Start Replanning for Manipulation - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="提出 L^2 WAM（Looped Latent World Action Models），一个面向机器人操作任务的紧凑 0.2B 实时闭环策略框架，策略可训练参数约 53–54M。 解决现代动作分块（action chunking）策略在开环执行完整动作序列时，因接触滑移、物体移动或外部扰动导致视觉反馈延迟的问题。 目标是在单张桌面 GPU 上实现高频闭环重规划，同时以更少参数量、更低显存和更低延迟超越更大规模 VLA 与 WAM 基线。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.50474">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">L$^2$WAM: Looped Latent World Action Models with Warm-Start Replanning for Manipulation</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.50474" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.50474" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">提出 L^2 WAM（Looped Latent World Action Models），一个面向机器人操作任务的紧凑 0.2B 实时闭环策略框架，策略可训练参数约 53–54M。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.50474.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.50474.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.50474.webp" alt="L$^2$WAM: Looped Latent World Action Models with Warm-Start Replanning for Manipulation 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">Korea Institute of Machinery and Materials（KIMM），De…</p>
+        <ul class="article-facts"><li>arXiv 2612.50474</li><li>6 节精读</li><li>约 8 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li><strong>Korea Institute of Machinery and Materials（KIMM）</strong>，<strong>Department of AI Machinery</strong>，韩国大田</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>提出 <strong>L^2 WAM</strong>（<strong>Looped Latent World Action Models</strong>），一个面向机器人操作任务的紧凑 <strong>0.2B</strong> 实时闭环策略框架，策略可训练参数约 <strong>53–54M</strong>。</li><li>解决现代动作分块（action chunking）策略在开环执行完整动作序列时，因接触滑移、物体移动或外部扰动导致视觉反馈延迟的问题。</li><li>目标是在单张桌面 GPU 上实现高频闭环重规划，同时以更少参数量、更低显存和更低延迟超越更大规模 <strong>VLA</strong> 与 <strong>WAM</strong> 基线。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li><strong>Looped Latent World Action Model</strong>：在测试时单遍预测冻结潜空间中的未来空间视觉特征，并结合权重共享 flow-matching Transformer 进行动作精化。</li><li><strong>State-Aligned Warm-Start Closed-Loop Replanning</strong>：将上一动作块中未执行的前缀对齐到最新机器人状态，并以非零初始时间 <strong>t_w &gt; 0</strong> 热启动 flow integration。</li><li><strong>跨基准精度、扩展与效率验证</strong>：在 <strong>LIBERO</strong>、动态扰动恢复和 <strong>RoboTwin 2.0</strong> 上验证同一 <strong>0.2B</strong> 模型的高精度与实时性。</li><li><strong>无后验蒸馏的灵活推理深度</strong>：通过共享循环 Transformer 与 skip-connected recurrent supervision，从单一 Stage-2 checkpoint 支持不同循环深度，无需后处理蒸馏。</li><li><strong>高效部署特性</strong>：峰值 GPU 显存约 <strong>0.46GB</strong>，在单张桌面 GPU 上达到 <strong>14.3ms</strong> 推理延迟与 <strong>69.9Hz</strong> 控制频率。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li>使用冻结视觉编码器和冻结文本编码器分别提取当前空间视觉特征 <strong>u_t</strong> 与缓存指令嵌入 <strong>e_l</strong>，避免昂贵的像素级视频生成。</li><li><strong>Stage-1 Latent World Model</strong> 通过逆动力学后验与残差前向解码器 <strong>W_ω(u_t, ẑ_t)</strong> 单遍预测未来视觉特征 <strong>û_{t+T}</strong>，并用 stop-gradient / knowledge insulation 避免动作梯度破坏世界模型。</li><li><strong>Weight-Shared Looped Action Transformer</strong> 使用共享的 <strong>M 个 Alternate-DiT blocks</strong>，在每个 ODE 步骤内循环 <strong>L</strong> 次，对动作速度进行由粗到细的逐步精化。</li><li>动作精化条件于一次投影的多模态 KV 缓存，循环深度 <strong>L</strong> 可在推理时灵活调整，而不增加策略参数量。</li><li>闭环重规划时丢弃已执行的 <strong>k</strong> 步，将剩余 <strong>T−k</strong> 步未执行前缀对齐到最新机器人状态，并以 <strong>t_w &gt; 0</strong> 热启动 ODE；仅对新暴露的后缀从 <strong>t = 0</strong> 开始，减少 <strong>36–50%</strong> 的 ODE 步骤与帧到动作延迟。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>数据集/基准：<strong>LIBERO</strong> 四个单臂任务套件，共 <strong>40 tasks</strong>，每设置 <strong>2,000 rollouts</strong>；<strong>20Hz mid-grasp perturbation</strong> 动态扰动实验，<strong>100 paired trials</strong>；<strong>RoboTwin 2.0</strong> 双臂操作 <strong>12 tasks</strong>，从头训练，约 <strong>600 demos</strong>，对应每任务约 <strong>50 demos</strong>。</li><li>模型规模：<strong>0.2B</strong> 紧凑架构；策略可训练参数 <strong>53–54M</strong>，文中对比 <strong>LoopedWAM</strong> 时使用 <strong>53.9M</strong> 对 <strong>584.5M</strong>。</li><li>显存规模：<strong>0.46GB</strong> 峰值 GPU 显存。</li><li>训练资源：提供片段中未明确列出训练 GPU/TPU 规模；实验强调推理可在<strong>单张桌面 GPU</strong>上实时运行。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>评估环境和基准：<strong>LIBERO</strong> 单臂操作、<strong>20Hz mid-grasp perturbation recovery</strong>、<strong>RoboTwin 2.0</strong> 双臂操作、深度匹配消融、固定参数循环扩展和部署效率实验。</li><li>主要评估指标：任务成功率、扰动恢复率、帧到动作 p50 延迟、控制频率 <strong>Hz</strong>、ODE 步数、峰值显存、参数规模与统计显著性 <strong>p 值</strong>。</li><li><strong>LIBERO</strong> 结果：单个 <strong>0.2B</strong> checkpoint 平均成功率 <strong>97.7%</strong>，<strong>Long</strong> 子集成功率 <strong>98.0%</strong>，延迟 <strong>14.3ms</strong>，频率 <strong>69.9Hz</strong>。</li><li>与基线对比：优于 <strong>3B π_0.5</strong>（<strong>96.9%</strong>）、<strong>7B OpenVLA-OFT</strong>（<strong>97.1%</strong>）和 <strong>0.58B LoopedWAM</strong>（<strong>96.1%</strong>）。</li><li>短间隔重规划 <strong>k=4</strong>：精度提升 <strong>+7.7 pp</strong> 至 <strong>96.0%</strong>，延迟为 <strong>22.3ms</strong>。</li><li>动态扰动恢复：热启动循环使恢复率提升 <strong>+11.0 pp</strong> 至 <strong>87.0%</strong>，<strong>p=0.019</strong>，反应延迟缩短至 <strong>100ms</strong>，约为 <strong>3x</strong> 更快。</li><li><strong>RoboTwin 2.0</strong> 结果：同一 <strong>0.2B</strong> 模型达到 <strong>76.7%</strong>，延迟 <strong>27.0ms</strong>，频率 <strong>37Hz</strong>；相比开环 chunking 提升 <strong>+14.2 pp</strong>，<strong>p=0.0076</strong>。</li><li>固定参数循环 <strong>L=1→2</strong>：在 <strong>RoboTwin 2.0</strong> 上再提升 <strong>+6.7 pp</strong>；单 block 变体可恢复 <strong>3x</strong> 更大深度匹配展开基线 <strong>97.5%</strong> 的性能。</li><li>效率结果：热启动带来 <strong>50–60%</strong> 加速；相比 <strong>LoopedWAM</strong>，策略参数量少约 <strong>10.8x</strong>，峰值 GPU 显存低约 <strong>4.5–5.8x</strong>。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.50536/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">FlowTether: Online Policy Distillation for Flow-Matching Vision-Language-Action Models under Nested Drift</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.50263/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">ARMS: Alarm-triggered Routing with Matched Supervision for Frozen Vision-Language-Action Policies</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>

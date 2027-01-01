@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>StateKV: Visibility-Aware KV Cache Management for Vision-Language-Action Policies - VLA / World Action Model 每日论文卡</title>
+    <meta name="description" content="论文研究面向历史依赖型 Vision-Language-Action（VLA） 操作策略的 bounded visual memory 问题，目标是在固定显存/上下文预算下让机器人策略记住早期视觉证据。 论文指出已有 FrameSamp+Modul 基线在 RoboMME 上的失败并非主要由“证据帧未保留”造成，而是由于静态等待、遮挡后错选对象以及 slot-level attention 选择性不足。 论文提出 StateKV，一个 visibility-aware 的 KV cache manager，通过空间索引、pre-RoPE KV 存储、遮挡迁移和变化触发事件日志，在固定 active slot budget 下提升 VLA 策略的长时记忆与操作成功率。" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111827'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='30' font-family='Arial, sans-serif' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+    <script>
+      (function() {
+        var root = document.documentElement;
+        try {
+          var preference = window.localStorage.getItem('color-theme');
+          if (preference !== 'light' && preference !== 'dark') { preference = 'system'; }
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          root.dataset.theme = 'light';
+          root.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../assets/style.css?v=cc546a9ace" />
+    <script defer src="../../assets/site.js?v=6dd3586935"></script>
+    <script defer src="../../assets/paper.js?v=670fbcf987"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZ2KCV5P7B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WZ2KCV5P7B');
+</script>
+  </head>
+  <body class="detail-page" data-paper-id="2612.50662">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <a class="brand" href="../../" aria-label="返回首页"><span class="brand-mark">VLA<em>/</em>WAM</span><span class="brand-name">每日论文精读</span></a>
+        <div class="masthead-actions">
+          <a class="masthead-back" href="../../">← 全部论文</a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+  <span class="theme-toggle-icons" aria-hidden="true">
+    <svg class="theme-toggle-icon theme-toggle-icon-light" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-dark" viewBox="0 0 24 24" fill="none">
+      <path d="M20 15.2A8.1 8.1 0 0 1 8.8 4a8.2 8.2 0 1 0 11.2 11.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <svg class="theme-toggle-icon theme-toggle-icon-system" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </span>
+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container article-layout">
+      <article class="article">
+        <p class="article-kicker"><strong>论文精读</strong><time datetime="2026-12-31">2026-12-31</time></p>
+        <h1 class="article-title">StateKV: Visibility-Aware KV Cache Management for Vision-Language-Action Policies</h1>
+        <div class="article-links">
+          <a class="pill-link" data-analytics-event="paper_source_click" href="http://arxiv.org/abs/2612.50662" target="_blank" rel="noopener noreferrer">arXiv 原文 ↗</a>
+<a class="pill-link" data-analytics-event="paper_translation_click" href="https://hjfy.top/arxiv/2612.50662" target="_blank" rel="noopener noreferrer">中文翻译 ↗</a>
+        </div>
+        <p class="article-lead">论文研究面向历史依赖型 Vision-Language-Action（VLA） 操作策略的 bounded visual memory 问题，目标是在固定显存/上下文预算下让机器人策略记住早期视觉证据。</p>
+        <figure class="article-figure">
+  <button class="article-figure-zoom" type="button" data-zoom-src="https://raw.githubusercontent.com/Infinity4B/daily-arxiv-vla/master/site/assets/paper-images/2612.50662.webp" data-zoom-fallback="../../assets/paper-images/thumbs/2612.50662.webp" aria-label="放大查看论文首图">
+    <img src="../../assets/paper-images/thumbs/2612.50662.webp" alt="StateKV: Visibility-Aware KV Cache Management for Vision-Language-Action Policies 论文首图" decoding="async" fetchpriority="high" />
+    <span class="article-figure-hint" aria-hidden="true">点击放大</span>
+  </button>
+</figure>
+        <p class="article-unit">论文作者为 Xuji Zhang，作者邮箱为 zhangxuji@mail.ustc.edu.cn，可…</p>
+        <ul class="article-facts"><li>arXiv 2612.50662</li><li>6 节精读</li><li>约 18 分钟</li></ul>
+        <div class="article-sections">
+<section class="article-section" id="section-1">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">01</span>研究单位</h2>
+  <div class="prose"><ul><li>论文作者为 <strong>Xuji Zhang</strong>，作者邮箱为 <strong>zhangxuji@mail.ustc.edu.cn</strong>，可推断其所属机构为 <strong>University of Science and Technology of China（中国科学技术大学，USTC）</strong>。</li><li>提供的 HTML 原文未列出完整作者单位、合作机构或基金资助信息。</li></ul></div>
+</section>
+<section class="article-section" id="section-2">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">02</span>论文概述</h2>
+  <div class="prose"><ul><li>论文研究面向历史依赖型 <strong>Vision-Language-Action（VLA）</strong> 操作策略的 <strong>bounded visual memory</strong> 问题，目标是在固定显存/上下文预算下让机器人策略记住早期视觉证据。</li><li>论文指出已有 <strong>FrameSamp+Modul</strong> 基线在 <strong>RoboMME</strong> 上的失败并非主要由“证据帧未保留”造成，而是由于静态等待、遮挡后错选对象以及 slot-level attention 选择性不足。</li><li>论文提出 <strong>StateKV</strong>，一个 visibility-aware 的 <strong>KV cache manager</strong>，通过空间索引、pre-RoPE KV 存储、遮挡迁移和变化触发事件日志，在固定 active slot budget 下提升 VLA 策略的长时记忆与操作成功率。</li></ul></div>
+</section>
+<section class="article-section" id="section-3">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">03</span>核心贡献</h2>
+  <div class="prose"><ul><li>对 <strong>RoboMME</strong> 中发布的 <strong>FrameSamp+Modul</strong> checkpoint 进行系统诊断，分离了证据保留、错误对象选择、静态延迟退化和 attention selectivity 不足等失败因素。</li><li>提出 <strong>StateKV</strong>，结合 spatially addressed <strong>pre-RoPE native-KV state table</strong> 与 change-triggered <strong>event log</strong>，在固定 active slot budget 下管理 VLA 策略的视觉 KV cache。</li><li>提出基于 <strong>physical re-observability</strong> 的七个确定性 cache 管理规则，包括 arm masking、admission、invalidation、tiering、eviction、allocation 和 migration。</li><li>使用零初始化 rank-16 adapter 和 rotary re-indexing 将缓存 KV 读入标准 VLM self-attention，并仅使用 action loss 进行端到端训练。</li><li>在 <strong>RoboMME</strong> 全部 16 个任务上验证 <strong>StateKV</strong>，包括 budget scaling、fixed-trajectory replay、same-GPU ablation、temporal perturbation、attention probing 和单卡 <strong>A100</strong> runtime profiling。</li></ul></div>
+</section>
+<section class="article-section" id="section-4">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">04</span>方法描述</h2>
+  <div class="prose"><ul><li><strong>StateKV</strong> 实例化在 <strong>π0.5</strong> 上，利用其 <strong>18-layer VLM backbone</strong> 和 <strong>flow-matching action expert</strong>，输入为 <strong>224×224</strong> 图像并划分为 <strong>16×16</strong> 视觉网格，共 <strong>256 cells</strong>。</li><li>方法包含两个核心存储结构：</li></ul>
+<p> - <strong>State table</strong>：按 base-camera 图像网格 cell 存储被遮挡区域出现前的 <strong>pre-RoPE VLM KV entries</strong>，并附带 compact row headers。</p>
+<p> - <strong>Event log</strong>：以 scene change 而非 wall-clock time 为索引，记录机械臂运动和场景变化，并通过标准 modulator 接口被 action expert 读取。</p>
+<ul><li>缓存管理由七个确定性规则组成：<strong>Arm mask</strong>、<strong>Admission</strong>、<strong>Invalidation</strong>、<strong>Tiering</strong>、<strong>Eviction</strong>、<strong>Allocation</strong> 和 <strong>Migration</strong>，用于处理遮挡、cover 移动、重现和预算分配。</li><li><strong>Physical re-observability</strong> 将区域分为三类：当前 cell 可见则零替换成本；其他位置可见则低替换成本；被遮挡或消失则高替换成本并需要缓存。</li><li>读取阶段中，每个 base-camera patch 仅通过 spatial mask 访问对应 cell 的 state table row，并使用零初始化 <strong>rank-16 adapters</strong>、age/status embeddings 和 <strong>RoPE re-indexing</strong> 将历史 KV 对齐到当前空间位置。</li><li>训练采用 offline cache replay：先用 deterministic manager 和 frozen writer 预计算缓存状态，再从预训练 <strong>π0.5</strong> 权重开始，联合优化 VLM backbone、action expert、modulator 和 readout adapters。</li><li>训练只使用 <strong>action loss</strong>，不使用额外 retrieval loss 或 KV-reconstruction loss；训练设置为 <strong>80,000 steps</strong>、batch size <strong>64</strong>、base learning rate <strong>1e-4</strong>。</li></ul></div>
+</section>
+<section class="article-section" id="section-5">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">05</span>数据集与资源</h2>
+  <div class="prose"><ul><li>主要评测基准：<strong>RoboMME</strong>，基于 <strong>ManiSkill</strong> 的 7-DoF <strong>Franka</strong> 桌面操作仿真环境。</li><li><strong>RoboMME</strong> 包含 <strong>16 个 history-dependent tasks</strong>，分为 <strong>Counting</strong>、<strong>Permanence</strong>、<strong>Reference</strong> 和 <strong>Imitation</strong> 四类，每个任务有 <strong>100 demonstrations</strong>，执行上限为 <strong>1,300 steps</strong>。</li><li>测试集规模：主实验使用 <strong>800 test episodes</strong>，即 <strong>16 tasks × 50 episodes</strong>。</li><li>验证集用于多种分析：包括 <strong>400 episodes</strong> 的 object-choice validation、每个扰动条件 <strong>350 episodes</strong> 的 temporal perturbation test，以及 <strong>800 validation episodes</strong> 的 component ablation。</li><li>基座模型：<strong>π0.5</strong>，包含 <strong>18-layer VLM backbone</strong> 和 flow-matching action expert；图像输入为 <strong>224×224</strong>，视觉 token 网格为 <strong>16×16</strong>，base-camera 空间状态表覆盖 <strong>256 cells</strong>。</li><li><strong>StateKV</strong> 新增模块包括 pre-RoPE KV state table、row headers、change-triggered event log、zero-initialized <strong>rank-16 adapters</strong> 和 metadata embeddings；提供的节选未报告总参数量。</li><li>默认 active budget：<strong>B=512</strong> active slots；约束为 <strong>S+L+1 ≤ B</strong> 且 <strong>S ≤ ⌊B/4⌋</strong>。</li><li>内存开销：每个 18-layer KV table entry 约 <strong>18 KiB</strong>，每个 pooled event-log token 约 <strong>4 KiB</strong>，全部 256 个 row headers 小于 <strong>1 KiB</strong>；active feature payload 在 <strong>B=512</strong> 时上界约 <strong>3.75 MiB</strong>，<strong>B=256</strong> 时约 <strong>1.9 MiB</strong>。</li><li>训练资源：训练 <strong>80,000 steps</strong>，batch size <strong>64</strong>，base LR <strong>1e-4</strong>；节选未报告多卡规模或 TPU 使用。</li><li>评测与系统 profiling 硬件：实验在 <strong>RTX PRO 5000</strong> 和 <strong>A100 80GB</strong> GPU 上进行，server runtime 与 peak XLA VRAM 在单卡 <strong>A100 80GB</strong> 上测量。</li></ul></div>
+</section>
+<section class="article-section" id="section-6">
+  <h2 class="article-section-title"><span class="article-section-index" aria-hidden="true">06</span>评估与结果</h2>
+  <div class="prose"><ul><li>主要评测环境为 <strong>RoboMME</strong> 仿真环境，覆盖全部 <strong>16 tasks</strong> 和 <strong>800 test episodes</strong>。</li><li>主要指标包括 task success rate、paired bootstrap <strong>95% CI</strong>、evidence retention、attention ratio、budget scaling、active payload、server runtime 和 peak XLA VRAM。</li><li>在 <strong>512 active slots</strong> 下，<strong>StateKV</strong> 解决 <strong>455/800</strong> 个 test episodes，成功率为 <strong>56.9%</strong>；本地配对的 <strong>FrameSamp+Modul</strong> 为 <strong>364/800</strong>，成功率 <strong>45.5%</strong>，提升 <strong>+11.4 points</strong>，95% CI 为 <strong>[7.9, 14.9]</strong>。</li><li>与 published aggregate 相比，<strong>StateKV</strong> 比 <strong>FrameSamp+Modul</strong> 的 <strong>44.5%</strong> 高 <strong>12.4 points</strong>，比 <strong>MemER</strong> 的 <strong>42.4%</strong> 高 <strong>14.5 points</strong>。</li><li>在更低预算下，<strong>StateKV</strong> 使用 <strong>128 slots</strong> 达到 <strong>55.4%</strong>，仍高于 <strong>512-slot FrameSamp+Modul</strong> 的 published <strong>44.5%</strong>。</li><li>任务类别上，<strong>StateKV</strong> 在 <strong>Permanence</strong> 上提升最大，达到 <strong>83.5%</strong>，较 <strong>FrameSamp+Modul</strong> 的 <strong>24.5%</strong> 提升 <strong>+59.0 points</strong>；在 <strong>Reference</strong> 上达到 <strong>45.0%</strong>，提升 <strong>+9.0 points</strong>。</li><li>在 <strong>Counting</strong> 和 <strong>Imitation</strong> 上，<strong>StateKV</strong> 低于本地 <strong>FrameSamp+Modul</strong>：Counting 为 <strong>58.0%</strong> vs <strong>70.0%</strong>，Imitation 为 <strong>41.0%</strong> vs <strong>51.5%</strong>。</li><li>静态等待实验中，七个 test tasks 下 <strong>300-step static wait</strong> 使 <strong>FrameSamp+Modul</strong> 从 <strong>64.0%</strong> 降至 <strong>22.6%</strong>，而 <strong>StateKV</strong> 保持 <strong>65.7%</strong>，相对无扰动条件仅小幅波动。</li><li>Validation delay sweep 中，<strong>StateKV</strong> 在 <strong>0 / 300 / 700 steps</strong> 的准确率分别为 <strong>65.4% / 63.4% / 61.1%</strong>，而 <strong>FrameSamp+Modul</strong> 为 <strong>65.7% / 20.6% / 20.9%</strong>。</li><li>Object-choice validation 中，八个 permanence/reference 任务的准确率从 <strong>FrameSamp+Modul</strong> 的 <strong>30.5%</strong> 提升到 <strong>StateKV</strong> 的 <strong>63.5%</strong>。</li><li>Attention probing 显示 <strong>StateKV</strong> 的证据 table row 中 <strong>73.7%</strong> 为 pure-evidence rows，说明其性能主要依赖清晰的空间缓存条目，而非强依赖 row 内 sharp attention filtering。</li><li>Ablation 显示 state table 是核心组件：移除 state table 的 <strong>Log only</strong> 变体在 validation 上下降 <strong>20.6 points</strong>，Permanence 从 <strong>83.0%</strong> 降至 <strong>18.5%</strong>。</li><li>替换为 unmanaged queue 会使 validation 准确率下降 <strong>12.4 points</strong>；禁用 cover migration 会使成功率下降 <strong>6.1 points</strong>，其中两个 swap tasks 贡献了大部分下降。</li><li>添加 read supervision 的 schedule 比 action-only schedule 低 <strong>4.0 points</strong>，支持论文仅用 action loss 训练的设定。</li><li>系统评估中，论文报告了 single-GPU <strong>A100 80GB</strong> 上的 server time per step 和 peak XLA VRAM，但提供的 HTML 节选未展示完整数值表格。</li></ul></div>
+</section>
+        </div>
+        <nav class="paper-nav" aria-label="切换论文"><a class="paper-nav-link paper-nav-prev" rel="prev" href="../../papers/2612.50728/"><span class="paper-nav-label"><kbd>←</kbd> 上一篇</span><span class="paper-nav-title">LFO-BTG: A Symbolic Connection Approach for Decoupling Probabilistic VLM Planning and Execution via First-Principles Skills and Typed Behavior Trees</span></a><a class="paper-nav-link paper-nav-next" rel="next" href="../../papers/2612.50598/"><span class="paper-nav-label">下一篇 <kbd>→</kbd></span><span class="paper-nav-title">Serving π0.5 on One Intel Arc Pro B70: Accuracy, Latency and Moving Scenes</span></a></nav>
+      </article>
+      <aside class="article-toc" aria-label="本文目录">
+  <p class="article-toc-title">目录</p>
+  <nav><a href="#section-1"><span>01</span>研究单位</a>
+<a href="#section-2"><span>02</span>论文概述</a>
+<a href="#section-3"><span>03</span>核心贡献</a>
+<a href="#section-4"><span>04</span>方法描述</a>
+<a href="#section-5"><span>05</span>数据集与资源</a>
+<a href="#section-6"><span>06</span>评估与结果</a></nav>
+</aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>论文来自 <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a> · 中文精读由大模型生成，可能存在错漏，请以原文为准</p>
+      </div>
+    </footer>
+  </body>
+</html>
